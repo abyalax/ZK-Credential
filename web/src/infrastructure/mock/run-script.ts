@@ -17,14 +17,14 @@ export interface RunScript {
 
 const STEP_GAP_MS = 450;
 const PROVE_MS: Readonly<Record<string, number>> = { threshold: 300, issuer: 450, holder: 600, full: 800 };
-const PRECONDITION_REASONS = [
+const PRECONDITION_REASONS = new Set([
   'CHALLENGE_UNKNOWN',
   'CHALLENGE_VERIFIER_MISMATCH',
   'CHALLENGE_ALREADY_USED',
   'CHALLENGE_EXPIRED',
   'THRESHOLD_BELOW_REQUIRED',
-];
-const ACCEPT_THEN_REPLAY = ['replay-same-proof', 'replay-relabelled-challenge'];
+]);
+const ACCEPT_THEN_REPLAY = new Set(['replay-same-proof', 'replay-relabelled-challenge']);
 
 type StepExtra = Partial<Pick<RunEvent, 'data' | 'durationMs' | 'reason'>> & { readonly delayMs?: number };
 
@@ -48,10 +48,17 @@ const presentationData = (configuration: ConfigurationId): NonNullable<RunEvent[
 };
 
 const proving = (configuration: ConfigurationId, outcome: Outcome): ScriptedEvent[] => {
-  const prove =
-    PROVE_MS[
-      configuration === 'B1' ? 'threshold' : configuration === 'B2' ? 'issuer' : configuration === 'B3' ? 'holder' : 'full'
-    ] ?? 800;
+  let proveKey: string;
+  if (configuration === 'B1') {
+    proveKey = 'threshold';
+  } else if (configuration === 'B2') {
+    proveKey = 'issuer';
+  } else if (configuration === 'B3') {
+    proveKey = 'holder';
+  } else {
+    proveKey = 'full';
+  }
+  const prove = PROVE_MS[proveKey] ?? 800;
   const head = [
     step('holder', 'witness.computed', 'started'),
     step('holder', 'witness.computed', 'completed', { durationMs: 120, delayMs: 120 }),
@@ -70,7 +77,7 @@ const P6_B4_GAS = 251_374;
 
 const checking = (outcome: Outcome, gasUsed?: number): ScriptedEvent[] => {
   const reason = outcome.reason;
-  if (PRECONDITION_REASONS.includes(reason)) return [step('verifier', 'preconditions.checked', 'rejected', { reason })];
+  if (PRECONDITION_REASONS.has(reason)) return [step('verifier', 'preconditions.checked', 'rejected', { reason })];
   const pre = step('verifier', 'preconditions.checked', 'completed');
   if (reason === 'ISSUER_NOT_REGISTERED') return [pre, step('contract', 'issuer.checked', 'rejected', { reason })];
   const issuer = step('contract', 'issuer.checked', 'completed', { data: { issuerId: 'issuer-simulation' } });
@@ -113,7 +120,7 @@ export const buildRunScript = (configuration: ConfigurationId, scenario: Scenari
       ? []
       : [step('verifier', 'challenge.issued', 'completed', { data: { verifierId: 'verifier-a', challenge: CHALLENGE } })]),
   ];
-  const replay = ACCEPT_THEN_REPLAY.includes(scenario.id) && usesCircuit(configuration);
+  const replay = ACCEPT_THEN_REPLAY.has(scenario.id) && usesCircuit(configuration);
   const rounds = replay
     ? [...round(configuration, ACCEPTED), ...round(configuration, outcome).slice(-4)]
     : round(configuration, outcome);

@@ -62,7 +62,7 @@ export function ProofCard() {
   const now = useNow(250);
   const [startedAt, setStartedAt] = useState(0);
   const proving = state.status === 'loading';
-  const active = challenges.find((item) => item.value === challenge);
+  const active = challenges.some((item) => item.value === challenge);
 
   return (
     <Card>
@@ -107,7 +107,7 @@ export function ProofCard() {
           disabled={proving || !active}
           onClick={() => {
             setStartedAt(Date.now());
-            create();
+            void create();
           }}
         >
           {proving ? `Membuat proof… ${formatMs(now - startedAt)}` : 'Buat proof'}

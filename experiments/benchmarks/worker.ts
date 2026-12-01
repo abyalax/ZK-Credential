@@ -35,6 +35,7 @@ export const runWorker = async (id: string, runs: number, warmup: number): Promi
   let sizes = { proofBytes: 0, payloadBytes: 0 };
 
   try {
+    // eslint-disable-next-line @typescript-eslint/no-loop-func -- Sequential execution is intentional for performance measurement
     for (let index = 0; index < warmup + runs; index++) {
       const issueStart = performance.now();
       await runner.issue();

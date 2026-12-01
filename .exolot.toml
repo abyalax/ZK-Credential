@@ -1,0 +1,16 @@
+
+# Exolot configuration
+
+exclude = [
+    "node_modules",
+    "artifacts",
+    "dist",
+    "build",
+    "coverage",
+    "generated",
+    "*.min.js",
+    "*.min.css",
+    "*.yaml",
+    "*.yml",
+    "*.circom"
+]

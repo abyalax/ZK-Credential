@@ -47,15 +47,17 @@ export function App() {
   const container = useAtomValue(containerAtom);
   // The role pages need a live server, so a replay always shows the simulator.
   const page = container?.mode === 'replay' ? 'simulator' : route;
+  // The simulator canvas benefits from the extra width; the role pages stay at a readable form width.
+  const width = page === 'simulator' ? 'max-w-[100rem]' : 'max-w-7xl';
   return (
     <div className="min-h-screen">
       <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+        <div className={cn('mx-auto flex flex-wrap items-center justify-between gap-3 px-6 py-3', width)}>
           <span className="font-serif text-xl font-semibold">ZK-Credential</span>
           <Nav replay={container?.mode === 'replay'} />
         </div>
       </header>
-      <main className="mx-auto grid max-w-7xl gap-6 px-6 py-8">
+      <main className={cn('mx-auto grid gap-6 px-6 py-8', width)}>
         {PAGES[page]()}
         {container && <DemoLimits container={container} />}
       </main>

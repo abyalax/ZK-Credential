@@ -259,6 +259,7 @@ const main = async (): Promise<void> => {
   await mkdir(DEFAULT_ARTIFACTS_DIR, { recursive: true });
   const sourceHash = await hashSources();
 
+  // eslint-disable-next-line @typescript-eslint/no-loop-func -- Sequential execution is intentional for setup
   for (const variant of variants) {
     log(`[${variant}]`);
     if (!force && (await isUpToDate(variant, sourceHash))) {

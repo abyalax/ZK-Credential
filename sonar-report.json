@@ -1,0 +1,172 @@
+[
+  {
+    "path": "experiments\\benchmarks\\worker.ts",
+    "line": 41,
+    "column": 7,
+    "endLine": 41,
+    "endColumn": 27,
+    "rule": "typescript:S4123",
+    "severity": "warning",
+    "message": "This \"await\" does not apply to a \"Promise\". Remove it or fix the expression."
+  },
+  {
+    "path": "experiments\\benchmarks\\worker.ts",
+    "line": 41,
+    "column": 7,
+    "endLine": 41,
+    "endColumn": 27,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "experiments\\benchmarks\\worker.ts",
+    "line": 43,
+    "column": 28,
+    "endLine": 43,
+    "endColumn": 48,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "experiments\\benchmarks\\worker.ts",
+    "line": 45,
+    "column": 24,
+    "endLine": 45,
+    "endColumn": 57,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "experiments\\configurations\\runner.ts",
+    "line": 122,
+    "column": 53,
+    "endLine": 122,
+    "endColumn": 55,
+    "rule": "typescript:S7503",
+    "severity": "warning",
+    "message": "Review this async function: it has no await expression."
+  },
+  {
+    "path": "experiments\\configurations\\runner.ts",
+    "line": 148,
+    "column": 7,
+    "endLine": 148,
+    "endColumn": 11,
+    "rule": "typescript:S3735",
+    "severity": "warning",
+    "message": "Remove this use of the \"void\" operator."
+  },
+  {
+    "path": "experiments\\scenarios\\run.ts",
+    "line": 42,
+    "column": 21,
+    "endLine": 42,
+    "endColumn": 46,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "experiments\\scenarios\\run.ts",
+    "line": 67,
+    "column": 23,
+    "endLine": 67,
+    "endColumn": 46,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "experiments\\scenarios\\run.ts",
+    "line": 93,
+    "column": 41,
+    "endLine": 93,
+    "endColumn": 57,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "experiments\\scenarios\\run.ts",
+    "line": 93,
+    "column": 60,
+    "endLine": 93,
+    "endColumn": 85,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "scripts\\zk-setup.ts",
+    "line": 265,
+    "column": 20,
+    "endLine": 265,
+    "endColumn": 57,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "scripts\\zk-setup.ts",
+    "line": 269,
+    "column": 5,
+    "endLine": 269,
+    "endColumn": 44,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "src\\infrastructure\\sd-jwt\\sd-jwt.ts",
+    "line": 214,
+    "column": 7,
+    "endLine": 214,
+    "endColumn": 48,
+    "rule": "typescript:S6582",
+    "severity": "warning",
+    "message": "Prefer using an optional chain expression instead, as it's more concise and easier to read."
+  },
+  {
+    "path": "tests\\chain\\support\\local-chain.ts",
+    "line": 37,
+    "column": 42,
+    "endLine": 37,
+    "endColumn": 49,
+    "rule": "typescript:S1874",
+    "severity": "warning",
+    "message": "The signature '(networkOrParams?: string | NetworkConnectionParams<\"generic\"> | undefined): Promise<NetworkConnection<\"generic\">>' of 'hre.network.connect' is deprecated."
+  },
+  {
+    "path": "web\\src\\application\\use-cases\\manual-flow.ts",
+    "line": 19,
+    "column": 15,
+    "endLine": 19,
+    "endColumn": 24,
+    "rule": "typescript:S7763",
+    "severity": "warning",
+    "message": "Use `export…from` to re-export `ProofView`."
+  },
+  {
+    "path": "web\\src\\features\\issuer\\IssueForm.tsx",
+    "line": 30,
+    "column": 32,
+    "endLine": 30,
+    "endColumn": 41,
+    "rule": "typescript:S1874",
+    "severity": "warning",
+    "message": "'FormEvent' is deprecated."
+  },
+  {
+    "path": "web\\src\\infrastructure\\mock\\mock-manual-gateways.ts",
+    "line": 93,
+    "column": 9,
+    "endLine": 93,
+    "endColumn": 52,
+    "rule": "typescript:S6582",
+    "severity": "warning",
+    "message": "Prefer using an optional chain expression instead, as it's more concise and easier to read."
+  }
+]

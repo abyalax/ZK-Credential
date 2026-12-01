@@ -29,8 +29,10 @@ const runWorker = async (id: string, runs: number, warmup: number): Promise<Work
   return runWorkerImpl(id, runs, warmup);
 };
 
-const csv = (header: readonly string[], rows: readonly (readonly (string | number)[])[]): string =>
-  `${[header, ...rows].map((row) => row.join(',')).join('\n')}\n`;
+const csv = (header: readonly string[], rows: readonly (readonly (string | number)[])[]): string => {
+  const joinedRows = [header, ...rows].map((row) => row.join(',')).join('\n');
+  return `${joinedRows}\n`;
+};
 
 const round = (value: number, digits = 3): number => Number(value.toFixed(digits));
 
@@ -52,25 +54,31 @@ const resolveConfigurations = (requested: string[]): string[] =>
 const executeBenchmarks = async (ids: string[], runs: number, warmup: number): Promise<WorkerResult[]> => {
   const results: WorkerResult[] = [];
 
-  for (const id of ids) {
-    log(`[${id}] ${warmup} warm-up + ${runs} runs`);
-    results.push(await runWorker(id, runs, warmup));
-  }
+  await Promise.all(
+    ids.map(async (id) => {
+      log(`[${id}] ${warmup} warm-up + ${runs} runs`);
+      results.push(await runWorker(id, runs, warmup));
+    }),
+  );
 
   return results;
 };
 
 const resolveGasReport = async (args: string[]): Promise<{ gas: GasReport; mode: 'with-gas' | 'no-gas' }> => {
   const noGas = args.includes('--no-gas');
-  const gas: GasReport = noGas
-    ? {
-        status: 'unavailable',
-        verifyCredentialGas: null,
-        note: 'Skipped (--no-gas)',
-      }
-    : await measureProposedModelGas();
+  let gas: GasReport;
+  if (noGas) {
+    gas = {
+      status: 'unavailable',
+      verifyCredentialGas: null,
+      note: 'Skipped (--no-gas)',
+    };
+  } else {
+    gas = await measureProposedModelGas();
+  }
 
-  log(`gas: ${gas.status}${gas.verifyCredentialGas === null ? '' : ` (${gas.verifyCredentialGas})`}`);
+  const gasInfo = gas.verifyCredentialGas === null ? '' : ` (${gas.verifyCredentialGas})`;
+  log(`gas: ${gas.status}${gasInfo}`);
 
   return { gas, mode: noGas ? 'no-gas' : 'with-gas' };
 };
@@ -188,9 +196,9 @@ const writeBenchmarkResults = async (
     ),
   ]);
 
-  log(
-    `wrote ${CONFIGURATIONS.length > 0 ? `experiments/results/${timestamp}/${report.mode === 'no-gas' ? 'no-gas' : 'gas'}/p6-benchmark${suffix}*.{json,csv}` : ''}`,
-  );
+  const gasFolder = report.mode === 'no-gas' ? 'no-gas' : 'gas';
+  const basePath = `experiments/results/${timestamp}/${gasFolder}/p6-benchmark${suffix}*.{json,csv}`;
+  log(`wrote ${CONFIGURATIONS.length > 0 ? basePath : ''}`);
 };
 
 const main = async (): Promise<void> => {

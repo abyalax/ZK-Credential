@@ -30,7 +30,7 @@ export interface Runner {
   /** R1CS constraints; `undefined` for the baseline, which has no circuit. */
   readonly constraints: number | undefined;
   /** Issuer side: produces one signed credential. Measured separately from presentation. */
-  readonly issue: () => Promise<void>;
+  readonly issue: () => void;
   readonly prove: () => Promise<Presentation>;
   readonly verify: (presentation: Presentation) => Promise<boolean>;
   readonly close: () => Promise<void>;
@@ -85,10 +85,10 @@ const createBaselineRunner = async (): Promise<Runner> => {
 
   return {
     constraints: undefined,
-    issue: async () => {
-      await makeSignCredential(parties)();
+    issue: () => {
+      void makeSignCredential(parties)();
     },
-    async prove() {
+    prove() {
       const payload = JSON.stringify({
         credential: signed.credential,
         signature: signed.signature,
@@ -99,7 +99,7 @@ const createBaselineRunner = async (): Promise<Runner> => {
         data: payload,
       };
     },
-    async verify({ data }) {
+    verify({ data }) {
       const disclosed = JSON.parse(data as string) as { credential: Credential; signature: string };
       const { F } = eddsa;
       const { R8x, R8y, S } = parseIssuerSignature(disclosed.signature);
@@ -108,7 +108,7 @@ const createBaselineRunner = async (): Promise<Runner> => {
       const signatureValid = eddsa.verifyPoseidon(commitment, { R8: [F.e(R8x), F.e(R8y)], S }, [F.e(Ax), F.e(Ay)]);
       return signatureValid && disclosed.credential.gpa >= REQUIRED_THRESHOLD;
     },
-    close: async () => {},
+    close: () => {},
   };
 };
 
@@ -144,10 +144,10 @@ const createSdJwtRunner = async (): Promise<Runner> => {
 
   return {
     constraints: undefined,
-    issue: async () => {
-      issueOnce();
+    issue: () => {
+      void issueOnce();
     },
-    async prove() {
+    prove() {
       const presentation = presentSdJwt({
         sdJwt,
         disclose: ['gpa'],
@@ -164,7 +164,7 @@ const createSdJwtRunner = async (): Promise<Runner> => {
         data: presentation,
       };
     },
-    async verify({ data }) {
+    verify({ data }) {
       const presentation = data as string;
       const keyBinding = JSON.parse(Buffer.from(presentation.split('~').at(-1)?.split('.')[1] ?? '', 'base64url').toString()) as {
         nonce: string;
@@ -177,13 +177,16 @@ const createSdJwtRunner = async (): Promise<Runner> => {
       });
       return result.ok && Number(result.value.disclosed.gpa) >= REQUIRED_THRESHOLD;
     },
-    close: async () => {},
+    close: () => {},
   };
 };
 
-export const createRunner = async (configuration: Configuration): Promise<Runner> =>
-  configuration.id === 'SD'
-    ? createSdJwtRunner()
-    : configuration.circuit
-      ? createZkRunner(configuration.circuit)
-      : createBaselineRunner();
+export const createRunner = async (configuration: Configuration): Promise<Runner> => {
+  if (configuration.id === 'SD') {
+    return createSdJwtRunner();
+  }
+  if (configuration.circuit) {
+    return createZkRunner(configuration.circuit);
+  }
+  return createBaselineRunner();
+};

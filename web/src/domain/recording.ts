@@ -30,7 +30,7 @@ export interface RecordingIndex {
 type Json = Record<string, unknown>;
 
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
-const STATUSES: readonly unknown[] = ['started', 'completed', 'rejected'];
+const STATUSES = new Set(['started', 'completed', 'rejected']);
 const isConfiguration = (value: unknown): value is ConfigurationId => (CONFIGURATION_IDS as readonly unknown[]).includes(value);
 
 const eventProblem = (value: unknown, index: number): string | undefined => {
@@ -41,7 +41,7 @@ const eventProblem = (value: unknown, index: number): string | undefined => {
     typeof value.runId === 'string' &&
     typeof value.step === 'string' &&
     (NODE_IDS as readonly unknown[]).includes(value.node) &&
-    STATUSES.includes(value.status);
+    STATUSES.has(value.status);
   if (!valid) return `events[${index}] is missing seq, at, runId, node, step or status`;
   return hasOnlyPublicData(value as unknown as RunEvent) ? undefined : `events[${index}] carries non-public data keys`;
 };

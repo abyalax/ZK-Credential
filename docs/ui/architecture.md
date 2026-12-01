@@ -123,8 +123,23 @@ penggambarannya di `features/simulator/`.
 
 Status node: `idle` (abu), `active` (biru, berdenyut), `done` (hijau), `rejected` (merah, menampilkan `reason` dan
 penjelasannya). Status edge: `idle`, `flowing` (garis putus-putus bergerak), `done`, `blocked` (merah). Animasi hanya
-berjalan saat ada event dan dimatikan oleh `prefers-reduced-motion`. Node tidak bisa digeser, graf tidak di-zoom
-dengan scroll, dan atribusi React Flow dibiarkan tampil.
+berjalan saat ada event dan dimatikan oleh `prefers-reduced-motion`. Atribusi React Flow dibiarkan tampil.
+
+Topologi tetap, tetapi tampilannya bisa diatur penonton:
+
+- **Posisi node** disimpan di `nodePositionsAtom` (`features/simulator/model.ts`) dan diperbarui oleh
+  `applyPositionChanges` (`layout.ts`, fungsi murni dengan tes di `tests/layout.test.ts`). Posisi awal tetap berasal
+  dari `GRAPH_NODES`; tombol "Reset posisi node" mengembalikannya. Posisi bertahan saat pindah halaman, tidak
+  disimpan ke server, dan tidak memengaruhi event atau status graf.
+- **Ukuran node hasil ukur** disimpan di `nodeSizesAtom` (`applyDimensionChanges`). Flow ini terkontrol, jadi React
+  Flow harus menerima ukuran itu kembali lewat prop `nodes`; tanpa itu drag mencatat error 015.
+- **Zoom**: tombol +/-, persentase (klik untuk fit), pinch, dan Ctrl/⌘ + scroll. Scroll biasa tetap menggulir halaman;
+  scroll biasa baru menjadi zoom saat layar penuh. Geser latar untuk pan.
+- **Layar penuh** (`use-fullscreen.ts`): Fullscreen API pada elemen kanvas, dengan lapisan `fixed inset-0` sebagai
+  cadangan bila API tidak ada atau ditolak (iOS Safari). Di mode ini kanvas menampilkan sendiri kontrol Jalankan,
+  Hentikan, dan Langkah berikutnya serta `OutcomeBanner`; konfigurasi dan skenario diganti setelah keluar.
+- **Fit**: `padding` di `@xyflow/react` 13 berarti piksel jika berupa angka, jadi `INITIAL_FIT` memakai `'15%'`
+  (ruang untuk toolbar dan label edge yang menonjol di luar batas node) dengan `maxZoom` 1,5.
 
 `gasUsed` bukan payload edge: reducer menyimpannya di status node Contract (`GraphNodeState.gasUsed`) dan node
 menampilkannya sebagai "Gas N · referensi P6".

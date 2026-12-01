@@ -33,4 +33,4 @@ const start = async (root: HTMLElement): Promise<void> => {
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root tidak ditemukan');
-start(root).catch((error: unknown) => console.error('Gagal memulai UI', error));
+await start(root);

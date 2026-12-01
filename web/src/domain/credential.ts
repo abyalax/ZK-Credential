@@ -43,6 +43,13 @@ const ALL_KEYS: readonly AttributeKey[] = CREDENTIAL_ATTRIBUTES.map((attribute) 
 
 /** What the verifier learns: A = all 8 attributes, SD = exact GPA, B1-B4 = none (only the threshold claim). */
 export const knowledgeFor = (configuration: ConfigurationId): Knowledge => {
-  const revealed: readonly AttributeKey[] = configuration === 'A' ? ALL_KEYS : configuration === 'SD' ? ['gpa'] : [];
+  let revealed: readonly AttributeKey[];
+  if (configuration === 'A') {
+    revealed = ALL_KEYS;
+  } else if (configuration === 'SD') {
+    revealed = ['gpa'];
+  } else {
+    revealed = [];
+  }
   return { revealed, hidden: ALL_KEYS.filter((key) => !revealed.includes(key)) };
 };

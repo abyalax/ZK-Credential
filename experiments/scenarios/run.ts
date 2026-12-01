@@ -36,6 +36,7 @@ const runSdJwt = async (): Promise<ScenarioResult[]> => {
   const world = createSdWorld();
   const categoryOf = new Map(SCENARIOS.map((scenario) => [scenario.id, scenario.category]));
   const results: ScenarioResult[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-loop-func -- Sequential execution is intentional for scenario testing
   for (const scenario of SD_SCENARIOS) {
     const started = performance.now();
     const outcome = await scenario.run(world);
@@ -60,6 +61,7 @@ const runVariant = async (variant: VariantName): Promise<ScenarioResult[]> => {
   const ctx = await createScenarioContext(variant);
   const results: ScenarioResult[] = [];
   try {
+    // eslint-disable-next-line @typescript-eslint/no-loop-func -- Sequential execution is intentional for scenario testing
     for (const scenario of SCENARIOS) {
       const started = performance.now();
       const outcome = await scenario.run(ctx);
@@ -86,6 +88,7 @@ const runVariant = async (variant: VariantName): Promise<ScenarioResult[]> => {
 const main = async (): Promise<void> => {
   const variants = parseVariants(process.argv.slice(2));
   const results: ScenarioResult[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-loop-func -- Sequential execution is intentional for scenario testing
   for (const variant of variants) {
     results.push(...(variant === 'SD' ? await runSdJwt() : await runVariant(variant)));
   }

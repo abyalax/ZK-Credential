@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 
-export function PageHeader({ title, description, actions }: { title: string; description: string; actions?: ReactNode }) {
+interface PageHeaderProps {
+  readonly title: string;
+  readonly description: string;
+  readonly actions?: ReactNode;
+}
+
+export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="max-w-prose">

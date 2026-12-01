@@ -1,5 +1,5 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { parseGpa } from '@/shared';
 import { Button } from '@/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/card';
@@ -27,9 +27,9 @@ export function IssueForm() {
   const set = (key: keyof typeof values) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setValues((previous) => ({ ...previous, [key]: event.target.value }));
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    issue({ ...values, gpa: parseGpa(values.gpa) ?? Number.NaN });
+    void issue({ ...values, gpa: parseGpa(values.gpa) ?? Number.NaN });
   };
 
   return (

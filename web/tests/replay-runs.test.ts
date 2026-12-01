@@ -122,7 +122,7 @@ describe('replay container', () => {
     await expect(container.issuer.profile()).rejects.toThrow('REPLAY_MODE');
     await expect(container.verifier.challenges()).rejects.toThrow('REPLAY_MODE');
     await expect(container.holder.credentials()).rejects.toThrow('REPLAY_MODE');
-    expect((await container.runs.scenarios()).length).toBe(2);
+    await expect(container.runs.scenarios()).resolves.toHaveLength(2);
   });
 });
 

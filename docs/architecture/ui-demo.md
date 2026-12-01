@@ -15,8 +15,8 @@ Tujuan:
 Non-tujuan:
 
 - Bukan produk: tanpa autentikasi, akun, database, atau deployment publik.
-- Bukan editor workflow bebas (drag-and-drop ala n8n). Graph berbentuk tetap; yang realtime adalah
-  eksekusinya.
+- Bukan editor workflow bebas (drag-and-drop ala n8n). Topologi graph tetap dan tidak ada koneksi yang bisa dibuat;
+  node hanya boleh digeser untuk keterbacaan, dan yang realtime adalah eksekusinya.
 - Tidak mengubah klaim penelitian, protokol, circuit, maupun kontrak.
 
 ## Keputusan yang diusulkan (D10, menunggu persetujuan)

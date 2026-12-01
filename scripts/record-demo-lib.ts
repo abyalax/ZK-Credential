@@ -142,7 +142,8 @@ export const recordScenario = async (options: RecordOptions): Promise<Recording>
   const { collected, feed } = collect();
   await readBody(response.body, feed);
   if (!collected.summary) {
-    throw new Error(`RUN_INTERRUPTED: ${scenario.id} ended before run.completed${collected.note ? ` (${collected.note})` : ''}`);
+    const note = collected.note ? ` (${collected.note})` : '';
+    throw new Error(`RUN_INTERRUPTED: ${scenario.id} ended before run.completed${note}`);
   }
   const events = [...collected.events.values()].sort((a, b) => a.seq - b.seq);
   if (events.length === 0) throw new Error(`Run ${runId} of ${scenario.id} produced no events`);

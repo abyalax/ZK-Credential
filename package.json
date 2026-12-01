@@ -35,7 +35,8 @@
     "chain:build": "hardhat build",
     "chain:deploy": "tsx scripts/chain-deploy.ts",
     "chain:test": "pnpm setup:zk full && pnpm chain:sync && pnpm chain:build && vitest run --config vitest.chain.config.ts",
-    "test:e2e": "pnpm setup:zk full && pnpm chain:sync && pnpm chain:build && vitest run --config vitest.e2e.config.ts"
+    "test:e2e": "pnpm setup:zk full && pnpm chain:sync && pnpm chain:build && vitest run --config vitest.e2e.config.ts",
+    "sonar:scan": "pwsh -File scripts/sonar-scan.ps1"
   },
   "dependencies": {
     "@scalar/api-reference": "1.77.0",

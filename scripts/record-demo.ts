@@ -43,11 +43,13 @@ const main = async (): Promise<void> => {
   console.log(`Wrote ${recordings.length} recording(s) to ${outDir}`);
 };
 
-main().catch((error: unknown) => {
+try {
+  await main();
+} catch (error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
   console.error(`record:simulation failed: ${message}`);
   if (/fetch failed|ECONNREFUSED/.test(`${message} ${(error as { cause?: { code?: string } }).cause?.code ?? ''}`)) {
     console.error('Is the simulation server running? Start it with `pnpm serve`.');
   }
   process.exitCode = 1;
-});
+}

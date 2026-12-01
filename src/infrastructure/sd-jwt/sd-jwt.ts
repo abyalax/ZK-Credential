@@ -214,7 +214,7 @@ const verifyIssuerPart = (
   if (!jwt || jwt.header.typ !== ISSUER_JWT_TYP || jwt.payload._sd_alg !== SD_ALG) return err('SD_JWT_MALFORMED');
 
   const issuer = typeof jwt.payload.iss === 'string' ? jwt.payload.iss : undefined;
-  const issuerKey = issuer === undefined ? undefined : trustedIssuers.get(issuer);
+  const issuerKey = issuer ? trustedIssuers.get(issuer) : undefined;
   if (issuer === undefined || !issuerKey) return err('ISSUER_NOT_REGISTERED');
   if (!verifyJwtSignature(jwt, issuerKey)) return err('ISSUER_SIGNATURE_INVALID');
 

@@ -37,8 +37,7 @@ export function RedactedCredential({ credential, revealed, className }: Props) {
               ) : (
                 <span
                   className="inline-block h-4 w-28 rounded-sm bg-redaction align-middle"
-                  role="img"
-                  aria-label="disembunyikan"
+                  aria-hidden="true"
                 />
               )}
             </dd>

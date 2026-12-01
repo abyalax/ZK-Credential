@@ -36,7 +36,7 @@ export const createReplayContainer = (recordings: readonly Recording[]): Contain
   recordedAt:
     recordings
       .map((recording) => recording.recordedAt)
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .at(-1) ?? '',
   issuer: { profile: replayOnly, issued: replayOnly, issue: replayOnly },
   holder: { credentials: replayOnly, createProof: replayOnly },

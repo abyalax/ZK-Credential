@@ -1,10 +1,14 @@
-import { MarkerType, ReactFlow } from '@xyflow/react';
-import { useAtomValue } from 'jotai';
-import { useMemo } from 'react';
+import { Background, MarkerType, type OnNodesChange, ReactFlow } from '@xyflow/react';
+import { useAtom, useAtomValue } from 'jotai';
+import { useCallback, useMemo, useRef } from 'react';
 import { GRAPH_EDGES, GRAPH_NODES, type GraphState } from '@/domain';
-import { graphAtom } from './model';
+import { cn } from '@/ui/lib/cn';
+import { CanvasToolbar, INITIAL_FIT } from './CanvasToolbar';
+import { applyDimensionChanges, applyPositionChanges, type NodePositions, type NodeSizes } from './layout';
+import { graphAtom, nodePositionsAtom, nodeSizesAtom } from './model';
 import { PayloadEdge, type PayloadFlowEdge } from './PayloadEdge';
 import { type RoleFlowNode, RoleNode } from './RoleNode';
+import { useFullscreen } from './use-fullscreen';
 
 const nodeTypes = { role: RoleNode };
 const edgeTypes = { payload: PayloadEdge };
@@ -17,17 +21,17 @@ const ROUTES = {
   'verifier->contract': ['l-s', 'r-t', 'center'],
 } as const;
 
-const useFlowNodes = (graph: GraphState): RoleFlowNode[] =>
+const useFlowNodes = (graph: GraphState, positions: NodePositions, sizes: NodeSizes): RoleFlowNode[] =>
   useMemo(
     () =>
-      GRAPH_NODES.map(({ id, label, caption, x, y }) => ({
+      GRAPH_NODES.map(({ id, label, caption }) => ({
         id,
         type: 'role',
-        position: { x, y },
-        draggable: false,
+        position: positions[id],
+        measured: sizes[id],
         data: { id, label, caption, state: graph.nodes[id] },
       })),
-    [graph.nodes],
+    [graph.nodes, positions, sizes],
   );
 
 const useFlowEdges = (graph: GraphState): PayloadFlowEdge[] =>
@@ -52,12 +56,29 @@ const useFlowEdges = (graph: GraphState): PayloadFlowEdge[] =>
 
 export function FlowCanvas() {
   const graph = useAtomValue(graphAtom);
-  const nodes = useFlowNodes(graph);
+  const [positions, setPositions] = useAtom(nodePositionsAtom);
+  const [sizes, setSizes] = useAtom(nodeSizesAtom);
+  const nodes = useFlowNodes(graph, positions, sizes);
   const edges = useFlowEdges(graph);
+  const section = useRef<HTMLElement>(null);
+  const fullscreen = useFullscreen(section);
+
+  const onNodesChange: OnNodesChange<RoleFlowNode> = useCallback(
+    (changes) => {
+      const list = changes.toArray();
+      setPositions((current) => applyPositionChanges(current, list));
+      setSizes((current) => applyDimensionChanges(current, list));
+    },
+    [setPositions, setSizes],
+  );
 
   return (
     <section
-      className="h-[560px] overflow-hidden rounded-lg border bg-card"
+      ref={section}
+      className={cn(
+        'overflow-hidden bg-card',
+        fullscreen.active ? 'fixed inset-0 z-50 h-dvh w-full' : 'h-[clamp(560px,75vh,920px)] rounded-lg border',
+      )}
       aria-label="Alur Issuer, Holder, Verifier, dan Contract"
     >
       <ReactFlow
@@ -65,17 +86,24 @@ export function FlowCanvas() {
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
+        onNodesChange={onNodesChange}
         fitView
-        fitViewOptions={{ padding: 0.25 }}
-        nodesDraggable={false}
+        fitViewOptions={INITIAL_FIT}
+        nodesDraggable
         nodesConnectable={false}
         elementsSelectable={false}
-        zoomOnScroll={false}
+        panOnDrag
+        // A plain wheel scrolls the page; Ctrl/Cmd + wheel (and trackpad pinch) zooms. Fullscreen has no page to scroll.
+        zoomOnScroll={fullscreen.active}
+        zoomOnPinch
         zoomOnDoubleClick={false}
-        panOnDrag={false}
-        preventScrolling={false}
-        minZoom={0.4}
-      />
+        preventScrolling={fullscreen.active}
+        minZoom={0.3}
+        maxZoom={2.5}
+      >
+        <Background gap={24} size={1.2} color="var(--border)" />
+        <CanvasToolbar fullscreen={fullscreen.active} onToggleFullscreen={fullscreen.toggle} />
+      </ReactFlow>
     </section>
   );
 }

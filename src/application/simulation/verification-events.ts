@@ -13,13 +13,13 @@ export interface VerificationFacts {
 }
 
 /** Rejections the verifier raises before the contract is consulted. */
-const VERIFIER_PRECONDITIONS: readonly RejectionReason[] = [
+const VERIFIER_PRECONDITIONS = new Set<RejectionReason>([
   'CHALLENGE_UNKNOWN',
   'CHALLENGE_VERIFIER_MISMATCH',
   'CHALLENGE_ALREADY_USED',
   'CHALLENGE_EXPIRED',
   'THRESHOLD_BELOW_REQUIRED',
-];
+]);
 
 const issuerData = (facts: VerificationFacts): Record<string, string> => ({
   issuerPublicKey: facts.issuerPublicKey,
@@ -50,7 +50,7 @@ export const verificationEvents = (
   facts: VerificationFacts,
 ): readonly EventDraft[] => {
   const reason = verdict.ok ? undefined : verdict.error;
-  if (reason && VERIFIER_PRECONDITIONS.includes(reason)) return [rejected('verifier', 'preconditions.checked', reason)];
+  if (reason && VERIFIER_PRECONDITIONS.has(reason)) return [rejected('verifier', 'preconditions.checked', reason)];
 
   const preconditions = completed('verifier', 'preconditions.checked');
   if (reason === 'ISSUER_NOT_REGISTERED') {

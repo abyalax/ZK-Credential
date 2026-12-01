@@ -48,15 +48,16 @@ cara tercepat memperlihatkan replay protection tanpa membuka simulator.
 
 ## Simulator
 
-Tata letak: baris kontrol, spanduk hasil, lalu graf (kiri) dan panel samping bertab (kanan, 24rem; di bawah graf pada
-layar sempit).
+Tata letak: baris kontrol, spanduk hasil, lalu graf (kiri) dan panel samping bertab (kanan, 22rem; di bawah graf pada
+layar sempit). Halaman ini memakai lebar maksimum 100rem (halaman peran tetap 7xl) dan tinggi graf mengikuti layar
+(`clamp(560px, 75vh, 920px)`).
 
 ```
 ┌ Konfigurasi ▾   Skenario ▾   [ ] Langkah per langkah        [Langkah berikutnya] [Jalankan] ┐
 ├ Spanduk hasil (muncul setelah run selesai) ─────────────────────────────────────────────────┤
 ├──────────────────────────────────────────────┬───────────────────────────────────────────────┤
 │ Graf: Issuer, Holder, Verifier, Contract     │ Tab: Langkah | Yang diketahui verifier |      │
-│ (React Flow, bentuk tetap)                   │      Bandingkan                               │
+│ (React Flow, topologi tetap)                 │      Bandingkan                               │
 └──────────────────────────────────────────────┴───────────────────────────────────────────────┘
 ```
 
@@ -74,6 +75,19 @@ layar sempit).
 Node: ikon peran, nama, keterangan satu baris, langkah terakhir dengan durasi, dan alasan penolakan beserta
 penjelasannya bila merah. Edge: label payload dan chip nilai publik. Detail graf ada di
 [architecture.md](architecture.md).
+
+### Kanvas graf
+
+| Aksi                | Cara                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| Pindah node         | Seret node. Edge ikut bergerak. "Reset posisi node" di toolbar mengembalikan posisi awal.         |
+| Pan                 | Seret latar kanvas.                                                                               |
+| Zoom                | Tombol + dan -, pinch, atau Ctrl/⌘ + scroll. Klik angka persen untuk menyesuaikan tampilan.      |
+| Sesuaikan tampilan  | Tombol fit di toolbar (juga otomatis saat masuk atau keluar layar penuh).                         |
+| Layar penuh         | Tombol di pojok kanan atas toolbar; Esc untuk keluar. Scroll biasa memperbesar atau memperkecil.  |
+| Menjalankan di sana | Layar penuh menampilkan Jalankan, Hentikan, Langkah berikutnya, dan spanduk hasil di atas kanvas. |
+
+Memindahkan node hanya mengubah tampilan; event, status, dan hasil run tidak berubah.
 
 ## Gas di node Contract
 
@@ -126,6 +140,8 @@ sampai pesan hasilnya. Galat menyebut apa yang terjadi dan cara memperbaikinya.
 - Log event adalah `aria-live="polite"`.
 - Animasi (denyut node, garis putus-putus) dimatikan oleh `prefers-reduced-motion`.
 - Tata letak mengecil sampai layar ponsel; graf tetap terbaca karena `fitView`.
+- Tombol toolbar kanvas (zoom, fit, reset, layar penuh) punya `aria-label` dan `title`, jadi dapat dipakai lewat keyboard.
+  Memindahkan node memerlukan pointer (mouse atau sentuh); belum ada padanan keyboard karena node tidak dapat dipilih.
 
 ## Token desain
 

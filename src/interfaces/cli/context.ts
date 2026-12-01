@@ -8,8 +8,10 @@ import {
   writeJsonFile,
 } from '../../infrastructure/index.js';
 import type { Container } from '../composition/index.js';
-import { createContainer, DEFAULT_STATE_DIR, loadConfig, resolveStateDir } from '../composition/index.js';
+import { createContainer, loadConfig, resolveStateDir } from '../composition/index.js';
 import { CliError } from './args.js';
+
+export { DEFAULT_STATE_DIR } from '../composition/index.js';
 
 export interface CliIo {
   readonly stdout: (text: string) => void;
@@ -24,8 +26,6 @@ export interface CliContext {
   /** Runs the benchmark harness with the given arguments and returns its exit code. */
   readonly runBench: (args: readonly string[]) => Promise<number>;
 }
-
-export { DEFAULT_STATE_DIR };
 
 export const statePath = (context: CliContext, name: string): string => join(context.stateDir, name);
 

@@ -29,7 +29,7 @@ export function SimulatorPage() {
       />
       <ControlsBar />
       <OutcomeBanner />
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <FlowCanvas />
         <Tabs defaultValue="log" className="rounded-lg border bg-card p-4">
           <TabsList>

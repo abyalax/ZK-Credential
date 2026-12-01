@@ -77,128 +77,348 @@ See [docs/architecture/overview.md](docs/architecture/overview.md). The protocol
 [docs/protocol/protocol.md](docs/protocol/protocol.md), toolchain notes in
 [docs/protocol/toolchain.md](docs/protocol/toolchain.md), and the plan in [TODO.md](TODO.md).
 
+# Exolot — Local SonarQube Static Analysis
 
-## SonarQube Scanner
+Run SonarQube for IDE's language analyzers locally from the command line using [Exolot](https://pypi.org/project/exolot/).
 
-The project includes a local SonarQube scanner script that runs analysis in an ephemeral Docker container without requiring a SonarCloud account.
+Exolot enables standalone static analysis without requiring a SonarQube Cloud account or a self-hosted SonarQube Server.
 
-### Prerequisites
+It uses the language server and analyzers distributed with the official SonarQube for IDE VS Code extension.
 
-- **Docker**: Required for running the SonarQube server. The script uses WSL Docker on Windows.
-- **WSL2**: Required for Docker integration on Windows.
-- **sonar-scanner CLI**: Must be installed and available in PATH.
-  - Install via npm: `npm install -g sonar-scanner`
-- **Kernel configuration**: The script automatically configures required WSL kernel settings (`vm.max_map_count`, `fs.file-max`).
+## Features
 
-### Usage
+- Local static analysis without SonarQube Cloud or Server.
+- Detect bugs, code smells, and security-related issues supported by the installed language analyzers.
+- Analyze entire repositories, directories, or individual files.
+- Support machine-readable JSON output.
+- Support Markdown and SARIF reports.
+- Git-aware file discovery and `.gitignore` support.
+- Configurable rule settings and file exclusions.
+- Suitable for local development and CI workflows.
 
-```Shell
-# Full project analysis
-.\scripts\sonar-scan.ps1
+> **Disclaimer:** Exolot is an independent community project. It is not affiliated with or endorsed by SonarSource.
 
-# Display scanner logs in real time
-.\scripts\sonar-scan.ps1 -ShowLog
+## 1. Prerequisites
 
-# Display detailed scanner debug logs
-.\scripts\sonar-scan.ps1 -ShowLog -VerboseScanner
+| Dependency | Requirement |
+|---|---|
+| Operating System | Windows 10/11, Linux, macOS |
+| Python | 3.12 or newer |
+| uv | Latest recommended |
+| Node.js | Required for JavaScript/TypeScript analysis |
+| Git | Required for Git-aware repository scanning |
 
-# Analyze changed files (compared to HEAD)
-.\scripts\sonar-scan.ps1 -Mode Changed
+Windows x64 users can use the bundled Java runtime distributed with the platform-specific SonarQube for IDE extension.
 
-# Analyze changed files (compared to a specific branch)
-.\scripts\sonar-scan.ps1 -Mode Changed -BaseRef main
+## 2. Installation
 
-# Analyze staged files
-.\scripts\sonar-scan.ps1 -Mode Staged
+### 2.1. Install uv
 
-# Analyze a specific folder
-.\scripts\sonar-scan.ps1 -Mode Folder -Path ".\src"
+If uv is not installed:
 
-# Analyze with custom file extensions
-.\scripts\sonar-scan.ps1 -Extensions @("ts", "tsx", "js")
+```powershell
+winget install --id astral-sh.uv -e
 ```
 
-### Analysis Modes
+Verify:
 
-| Mode      | Description                                              | Use Case                               |
-| --------- | -------------------------------------------------------- | -------------------------------------- |
-| `Full`    | Analyzes all source files in the project                 | Complete codebase review, CI pipelines |
-| `Changed` | Analyzes files changed since a reference (default: HEAD) | Pre-commit checks, PR reviews          |
-| `Staged`  | Analyzes files currently staged in git                   | Pre-push checks                        |
-| `Folder`  | Analyzes a specific directory                            | Targeted analysis of specific modules  |
+```powershell
+uv --version
+```
 
-### Parameters
+### 2.2. Install Exolot
 
-| Parameter                | Type     | Default               | Description                                                             |
-| ------------------------ | -------- | --------------------- | ----------------------------------------------------------------------- |
-| `-Mode`                  | String   | `Full`                | Analysis mode: `Full`, `Changed`, `Staged`, or `Folder`                 |
-| `-ShowLog`               | Switch   | `false`               | Display scanner output in real time                                     |
-| `-VerboseScanner`        | Switch   | `false`               | Enable scanner debug output (`-X` flag)                                 |
-| `-Path`                  | String   | `.`                   | Target folder (required for `Folder` mode)                              |
-| `-BaseRef`               | String   | `HEAD`                | Git reference for comparison in `Changed` mode                          |
-| `-ProjectKey`            | String   | `ZK-Credential`       | SonarQube project key (can override with `SONAR_PROJECT_KEY` in `.env`) |
-| `-Extensions`            | String[] | `@("ts", "tsx")`      | File extensions to analyze                                              |
-| `-SonarUrl`              | String   | `""`                  | Use existing SonarQube server URL (skips Docker, e.g., `http://localhost:9000`) |
-| `-SonarImage`            | String   | `sonarqube:lts-community` | Docker image for SonarQube server (ignored if `-SonarUrl` is set) |
-| `-StartupTimeoutSeconds` | Int      | `600`                 | Maximum wait time for SonarQube startup                                 |
-| `-TaskTimeoutSeconds`    | Int      | `300`                 | Maximum wait time for compute engine processing                         |
+Install Exolot as a persistent CLI tool:
 
-### How It Works
+```powershell
+uv tool install --python 3.12 exolot
+```
 
-If `-SonarUrl` is provided:
-1. **Environment Setup**: Loads configuration from `.env` (optional `SONAR_PROJECT_KEY`)
-2. **Scanner Execution**: Runs `sonar-scanner` against the provided SonarQube server
-3. **Result Processing**: Displays dashboard URL
+Verify:
 
-If `-SonarUrl` is not provided (default Docker mode):
-1. **Environment Setup**: Loads configuration from `.env` (optional `SONAR_PROJECT_KEY`)
-2. **Docker Check**: Validates WSL Docker availability
-3. **Kernel Configuration**: Automatically sets required WSL kernel parameters for Elasticsearch
-4. **Server Startup**: Launches an ephemeral SonarQube container on a random port
-5. **Authentication**: Sets up temporary admin credentials and generates a user token
-6. **Scanner Execution**: Runs `sonar-scanner` with auto-generated configuration
-7. **Result Processing**: Waits for server-side analysis and displays dashboard URL
-8. **Cleanup**: Revokes tokens, stops container, and restores environment
+```powershell
+exolot --help
+exolot --version
+```
 
-### Output
+Alternatively, run it without persistent installation:
 
-The script runs the analysis and displays a SonarQube dashboard URL where you can view results in your browser:
-- Code quality metrics
-- Code smells, bugs, vulnerabilities
-- Security hotspots
-- Duplications
-- Code coverage (if configured)
+```powershell
+uvx exolot --help
+```
 
-Exit codes:
-- `0`: Analysis completed successfully
-- `1`: Analysis failed or error occurred
+### 2.3. Download SonarQube analyzers
 
-After analysis completes, open the provided dashboard URL to view detailed results and code quality reports.
+Run:
 
-### Configuration Files
+```powershell
+exolot install
+```
 
-- **`sonar-project.properties`**: SonarCloud configuration for remote analysis (optional)
-  - Used when analyzing directly on SonarCloud.io
-  - Requires `SONAR_TOKEN` and `SONAR_ORGANIZATION` in `.env`
-- **`.env.example`**: Template for environment variables including SonarCloud credentials
+This downloads and extracts the SonarQube for IDE VS Code extension, including its language server, language analyzers, and bundled Java runtime.
 
-### Troubleshooting
+The downloaded components are stored in Exolot's cache directory.
 
-**SonarQube startup timeout**
-- Increase `-StartupTimeoutSeconds` if your system is slow
-- Check Docker is running with `wsl docker info`
+Inspect the cache location:
 
-**Kernel configuration errors**
-- Ensure WSL2 is properly configured
-- The script automatically applies required settings; manual intervention is rarely needed
+```powershell
+exolot cache-dir
+```
 
-**No issues found but code has problems**
-- Verify file extensions match your project with `-Extensions`
-- Check exclusions in the script (node_modules, dist, build, etc.)
+**Note:** An internet connection is required for the initial download. Subsequent analyses use the locally cached components. Some analyzers, notably C/C++ and C#, may require additional downloads.
 
-**Container cleanup fails**
-- Manually remove containers: `wsl docker ps -a` and `wsl docker rm <container>`
-- The script uses unique container names each run
+## 3. Usage
+
+Run commands from the repository root.
+
+### 3.1. Analyze the entire repository
+
+```powershell
+exolot .
+```
+
+Exolot discovers files using `git ls-files` when running inside a Git repository. This respects `.gitignore`.
+
+Outside a Git repository, it walks the directory tree.
+
+### 3.2. Analyze specific directories
+
+```powershell
+exolot src/
+```
+
+Analyze multiple paths:
+
+```powershell
+exolot src/ tests/
+```
+
+### 3.3. Analyze individual files
+
+```powershell
+exolot src/index.ts
+```
+
+### 3.4. Enable detailed logging
+
+```powershell
+exolot --log-level info .
+```
+
+For debugging:
+
+```powershell
+exolot --log-level debug .
+```
+
+### 3.5. Specify Node.js explicitly
+
+If Node.js cannot be detected automatically:
+
+```powershell
+exolot --node (Get-Command node).Source .
+```
+
+## 4. Output Formats
+
+Exolot supports several output formats.
+
+### Default output
+
+```powershell
+exolot .
+```
+
+### JSON
+
+Useful for programmatic processing and integration with other tools.
+
+```powershell
+exolot --format json . > exolot-report.json
+```
+
+### Markdown
+
+Useful for readable reports and pull request comments.
+
+```powershell
+exolot --format markdown . > exolot-report.md
+```
+
+### SARIF
+
+Useful for GitHub Code Scanning integration.
+
+```powershell
+exolot --format sarif . > exolot-report.sarif
+```
+
+### GitHub comment
+
+Generate a report formatted for a pull request comment:
+
+```powershell
+exolot --format github-comment .
+```
+
+Exolot generates the report but does not publish the comment automatically.
+
+## 5. Configuration
+
+Create `.exolot.toml` in the repository root.
+
+Example:
+
+```toml
+# Exolot configuration
+
+# Exclude generated files and dependencies
+exclude = [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage",
+    ".next",
+    ".turbo",
+    "out",
+    "vendor",
+    "generated",
+    "*.min.js",
+    "*.min.css"
+]
+```
+
+Exclusions are applied in addition to `.gitignore`.
+
+### Configure individual rules
+
+Rules can be configured directly in `.exolot.toml`.
+
+Example:
+
+```toml
+[rules]
+
+# Disable a specific rule
+"typescript:S1764" = { level = "off" }
+
+# Enable a rule and configure its parameters
+"typescript:S107" = {
+    level = "on",
+    parameters = { max = 5 }
+}
+```
+
+Alternatively, use a separate JSON rules file:
+
+```powershell
+exolot --rules sonarlint-rules.json .
+```
+
+## 6. Advanced Analysis
+
+### Analyze only changed lines
+
+Compare against the main branch:
+
+```powershell
+exolot --diff-base origin/main .
+```
+
+### Analyze only changed files and lines
+
+```powershell
+exolot --diff-base origin/main --changed-only .
+```
+
+### Analyze specific rules
+
+```powershell
+exolot --select typescript:S1764 .
+```
+
+Multiple rules:
+
+```powershell
+exolot --select typescript:S1764,typescript:S107 .
+```
+
+### Display issue statistics
+
+```powershell
+exolot --statistics .
+```
+
+### Continue execution even when issues exist
+
+```powershell
+exolot --exit-zero .
+```
+
+This is useful for generating reports without failing an automation step.
+
+## 7. Exit Codes
+
+| Exit Code | Description |
+|---|---|
+| `0` | No issues found |
+| `1` | Issues found |
+| `2` | Analysis error |
+
+Use these exit codes to integrate Exolot into scripts and CI pipelines.
+
+## 8. Limitations
+
+Exolot uses the SonarQube for IDE language server, not the complete SonarQube Server analysis engine.
+
+Important limitations:
+
+- Not every SonarQube Server rule is available in standalone analysis.
+- Advanced server-side analysis, including some injection and taint analysis capabilities, is not equivalent to full SonarQube Server analysis.
+- Binary files are skipped.
+- Files larger than 2 MiB are skipped.
+- C and C++ analysis requires a compilation database (`compile_commands.json`).
+- C/C++ and C# analyzers may require additional downloads.
+- Each run starts a fresh JVM and loads the analyzers, so even small scans can take approximately 15 seconds.
+
+A successful scan does not necessarily mean every file was analyzed. Always inspect the summary and warnings for files that were skipped or could not be analyzed.
+
+## 9. Recommended Workflow
+
+For normal local development:
+
+```powershell
+# Update Exolot when needed
+uv tool upgrade exolot
+
+# Analyze the entire repository
+exolot --log-level info .
+
+# Generate a JSON report
+exolot --format json . > exolot-report.json
+
+# Generate a Markdown report
+exolot --format markdown . > exolot-report.md
+```
+
+For CI:
+
+```powershell
+exolot --format sarif --exit-zero . > exolot.sarif
+```
+
+The SARIF report can then be uploaded to GitHub Code Scanning using the appropriate GitHub Actions workflow.
+
+## 10. References
+
+- [Exolot — PyPI](https://pypi.org/project/exolot/)
+- [SonarQube for IDE — VS Code Extension](https://github.com/SonarSource/sonarlint-vscode)
+- [uv Documentation](https://docs.astral.sh/uv/)
+- [SonarQube for IDE Documentation](https://docs.sonarsource.com/sonarqube-for-vs-code/)
+
+---
+
+**Local-first static analysis powered by SonarQube for IDE analyzers.**
 
 ### CI Integration
 

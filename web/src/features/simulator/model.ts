@@ -15,6 +15,7 @@ import {
   setMode,
 } from '@/domain';
 import { containerOf } from '../container';
+import { defaultPositions, type NodePositions, type NodeSizes } from './layout';
 
 export type RunState =
   | { readonly status: 'idle' }
@@ -30,6 +31,9 @@ export const runAtom = atom<RunState>({ status: 'idle' });
 export const graphAtom = atom((get) => replay(get(playbackAtom).applied));
 export const compareRowsAtom = atom<readonly ComparisonRow[]>([]);
 export const comparingAtom = atom(false);
+/** Kept in an atom so a moved layout survives leaving and re-entering the Simulator page. */
+export const nodePositionsAtom = atom<NodePositions>(defaultPositions());
+export const nodeSizesAtom = atom<NodeSizes>({});
 
 const handleAtom = atom<SimulationHandle | undefined>(undefined);
 

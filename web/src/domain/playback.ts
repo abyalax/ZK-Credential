@@ -16,12 +16,15 @@ const seen = (state: PlaybackState, event: RunEvent): boolean =>
   [...state.applied, ...state.pending].some((known) => known.seq === event.seq);
 
 /** Auto mode shows an event at once; step mode holds it until `advance`. A `seq` seen before is dropped (stream replays). */
-export const receive = (state: PlaybackState, event: RunEvent): PlaybackState =>
-  seen(state, event)
-    ? state
-    : state.mode === 'auto'
-      ? { ...state, applied: orderBySeq([...state.applied, event]) }
-      : { ...state, pending: orderBySeq([...state.pending, event]) };
+export const receive = (state: PlaybackState, event: RunEvent): PlaybackState => {
+  if (seen(state, event)) {
+    return state;
+  }
+  if (state.mode === 'auto') {
+    return { ...state, applied: orderBySeq([...state.applied, event]) };
+  }
+  return { ...state, pending: orderBySeq([...state.pending, event]) };
+};
 
 export const advance = (state: PlaybackState): PlaybackState => {
   const [next, ...rest] = state.pending;

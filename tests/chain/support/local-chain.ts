@@ -33,6 +33,7 @@ export const startLocalChain = async (): Promise<LocalChain> => {
     { config: join(REPOSITORY_ROOT, 'contracts', 'hardhat.config.ts') },
     REPOSITORY_ROOT,
   );
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Hardhat API requires this method
   const { provider } = await hre.network.connect('hardhat');
   const transport = custom(provider as unknown as { request: EIP1193RequestFn });
   const publicClient = createPublicClient({ chain: hardhat, transport });

@@ -31,9 +31,10 @@ keeps `domain/` free of packages and Node built-ins.
 - Domain identifiers are branded strings; GPA is an integer scaled by 100 to fit a circuit field element.
 - Replay protection: challenges are verifier-scoped, single-use and time-limited. A challenge is
   consumed only after the proof verifies, so a forged proof cannot burn it.
+- always run `uvx exolot .` to analyze codebase after change, or spesific on file that u changed. see docs on README.md
 
 ## Avoid
-
+`
 - `await` inside a loop
 - multiple params more than 4, consider to single object params
 - function with more than 50 lines, split it by responsibility

@@ -39,8 +39,12 @@ const fixed = (value: number, digits = 1): string => value.toFixed(digits);
 const orDash = (value: number | null): string => (value === null ? '-' : String(value));
 
 /** Relative change from `from` to `to` as a signed percentage string. */
-const percent = (from: number, to: number): string =>
-  from === 0 ? '-' : `${to >= from ? '+' : ''}${fixed(((to - from) / from) * 100)}%`;
+const percent = (from: number, to: number): string => {
+  if (from === 0) return '-';
+  const sign = to >= from ? '+' : '';
+  const value = fixed(((to - from) / from) * 100);
+  return `${sign}${value}%`;
+};
 
 const markdownTable = (header: readonly string[], rows: readonly (readonly string[])[]): string =>
   [
@@ -336,7 +340,8 @@ const main = async (): Promise<void> => {
   await writeBenchmarkResults(report, timestampArg);
 
   const suffix = report.mode === 'no-gas' ? '-nogas' : '';
-  const pathSuffix = timestampArg ? `/${timestampArg}/${report.mode === 'no-gas' ? 'no-gas' : 'gas'}` : '';
+  const gasFolder = report.mode === 'no-gas' ? 'no-gas' : 'gas';
+  const pathSuffix = timestampArg ? `/${timestampArg}/${gasFolder}` : '';
   process.stdout.write(
     `wrote experiments/results${pathSuffix}/p6-table${suffix}.md, p6-overhead${suffix}.csv, p6-*${suffix}.svg\n`,
   );

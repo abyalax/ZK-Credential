@@ -13,8 +13,10 @@ export const CardHeader = ({ className, ...props }: React.ComponentProps<'div'>)
   <div data-slot="card-header" className={cn('grid gap-1 px-5', className)} {...props} />
 );
 
-export const CardTitle = ({ className, ...props }: React.ComponentProps<'h3'>) => (
-  <h3 data-slot="card-title" className={cn('text-lg leading-tight font-semibold', className)} {...props} />
+export const CardTitle = ({ className, children, ...props }: React.ComponentProps<'h3'>) => (
+  <h3 data-slot="card-title" className={cn('text-lg leading-tight font-semibold', className)} {...props}>
+    {children}
+  </h3>
 );
 
 export const CardDescription = ({ className, ...props }: React.ComponentProps<'p'>) => (
