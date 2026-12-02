@@ -82,7 +82,7 @@ penjelasannya bila merah. Edge: label payload dan chip nilai publik. Detail graf
 | ------------------- | ------------------------------------------------------------------------------------------------- |
 | Pindah node         | Seret node. Edge ikut bergerak. "Reset posisi node" di toolbar mengembalikan posisi awal.         |
 | Pan                 | Seret latar kanvas.                                                                               |
-| Zoom                | Tombol + dan -, pinch, atau Ctrl/⌘ + scroll. Klik angka persen untuk menyesuaikan tampilan.      |
+| Zoom                | Tombol + dan -, pinch, atau Ctrl/⌘ + scroll. Klik angka persen untuk menyesuaikan tampilan.       |
 | Sesuaikan tampilan  | Tombol fit di toolbar (juga otomatis saat masuk atau keluar layar penuh).                         |
 | Layar penuh         | Tombol di pojok kanan atas toolbar; Esc untuk keluar. Scroll biasa memperbesar atau memperkecil.  |
 | Menjalankan di sana | Layar penuh menampilkan Jalankan, Hentikan, Langkah berikutnya, dan spanduk hasil di atas kanvas. |
@@ -119,7 +119,7 @@ konfigurasi lain, pada penolakan, atau bila server tidak menemukan run P6 dengan
 | Galat server    | Pesan kode galat; tidak ada permintaan maaf                                                          |
 | Aliran terputus | Spanduk "Run gagal" dengan `STREAM_INTERRUPTED`                                                      |
 | Mode mock       | Banner kuning di dasar halaman, selalu tampil                                                        |
-| Mode rekaman    | Banner amber \"Rekaman cadangan, bukan simulation live\" dengan tanggal rekaman                            |
+| Mode rekaman    | Banner amber \"Rekaman cadangan, bukan simulation live\" dengan tanggal rekaman                      |
 
 Batasan simulation (proof di server, event hanya data publik, tanpa autentikasi, trusted setup lokal, satu simulasi sekali
 waktu) tampil di dasar setiap halaman sebagai bagian yang dapat dibuka.

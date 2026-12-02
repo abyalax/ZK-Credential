@@ -1,8 +1,9 @@
 /**
- * P6.2: benchmark harness. Runs every configuration in its own process (warm-up + N measured
- * repetitions, default 5 + 30) and writes structured results to experiments/results/.
+ * P6.2: benchmark harness. Runs every configuration in its own child process, one at a time, in
+ * interleaved rounds with a seeded shuffle of the order (default 3 rounds x 10 runs, 5 warm-up per
+ * process), and writes structured results to experiments/results/.
  *
- * Usage: pnpm experiment:p6 [--runs=30] [--warmup=5] [--no-gas] [A B1 B2 B3 B4 SD]
+ * Usage: pnpm experiment:p6 [--runs=30] [--warmup=5] [--rounds=3] [--seed=N] [--no-gas] [A B1 B2 B3 B4 SD]
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -11,8 +12,9 @@ import { CONFIGURATION_IDS, CONFIGURATIONS, findConfiguration } from '../configu
 import { generateTimestamp, resolveResultsPath } from '../results-utils.js';
 import { describeEnvironment } from './environment.js';
 import { type GasReport, measureProposedModelGas } from './gas.js';
+import { executePlan, type InterleavedPlan, planRounds } from './isolated.js';
 import { summarize } from './stats.js';
-import { runWorker as runWorkerImpl, type WorkerResult } from './worker.js';
+import type { WorkerResult } from './worker.js';
 
 const log = (message: string): void => {
   process.stdout.write(`${message}\n`);
@@ -25,10 +27,6 @@ const numberFlag = (args: readonly string[], name: string, fallback: number): nu
   return value;
 };
 
-const runWorker = async (id: string, runs: number, warmup: number): Promise<WorkerResult> => {
-  return runWorkerImpl(id, runs, warmup);
-};
-
 const csv = (header: readonly string[], rows: readonly (readonly (string | number)[])[]): string => {
   const joinedRows = [header, ...rows].map((row) => row.join(',')).join('\n');
   return `${joinedRows}\n`;
@@ -39,30 +37,21 @@ const round = (value: number, digits = 3): number => Number(value.toFixed(digits
 interface BenchmarkOptions {
   runs: number;
   warmup: number;
+  rounds: number;
+  seed: number;
   requested: string[];
 }
 
 const parseArguments = (args: string[]): BenchmarkOptions => ({
   runs: numberFlag(args, 'runs', 30),
   warmup: numberFlag(args, 'warmup', 5),
+  rounds: numberFlag(args, 'rounds', 3),
+  seed: numberFlag(args, 'seed', Date.now() % 2 ** 31),
   requested: args.filter((arg) => !arg.startsWith('--')),
 });
 
 const resolveConfigurations = (requested: string[]): string[] =>
   requested.length > 0 ? requested.map((id) => findConfiguration(id).id) : CONFIGURATION_IDS;
-
-const executeBenchmarks = async (ids: string[], runs: number, warmup: number): Promise<WorkerResult[]> => {
-  const results: WorkerResult[] = [];
-
-  await Promise.all(
-    ids.map(async (id) => {
-      log(`[${id}] ${warmup} warm-up + ${runs} runs`);
-      results.push(await runWorker(id, runs, warmup));
-    }),
-  );
-
-  return results;
-};
 
 const resolveGasReport = async (args: string[]): Promise<{ gas: GasReport; mode: 'with-gas' | 'no-gas' }> => {
   const noGas = args.includes('--no-gas');
@@ -107,6 +96,7 @@ const buildSummary = (results: WorkerResult[], gas: GasReport) => {
 const buildReport = (reportParams: {
   runs: number;
   warmup: number;
+  plan: InterleavedPlan;
   gas: GasReport;
   mode: 'with-gas' | 'no-gas';
   summary: ReturnType<typeof buildSummary>;
@@ -118,7 +108,11 @@ const buildReport = (reportParams: {
   protocol: {
     runs: reportParams.runs,
     warmup: reportParams.warmup,
-    isolation: 'one process per configuration',
+    rounds: reportParams.plan.rounds,
+    runsPerRound: reportParams.plan.runsPerRound,
+    seed: reportParams.plan.seed,
+    order: reportParams.plan.order,
+    isolation: 'one child process per configuration per round, run one at a time',
   },
   environment: describeEnvironment(),
   gas: reportParams.gas,
@@ -182,11 +176,12 @@ const writeBenchmarkResults = async (
     writeFile(
       join(resultsDir, `p6-benchmark-raw${suffix}.csv`),
       csv(
-        ['configuration', 'run', 'issue_ms', 'prove_ms', 'verify_ms'],
+        ['configuration', 'run', 'round', 'issue_ms', 'prove_ms', 'verify_ms'],
         results.flatMap((result) =>
           result.proveMs.map((prove, index) => [
             result.configuration,
             index + 1,
+            result.round?.[index] ?? 1,
             round(result.issueMs[index] ?? 0),
             round(prove),
             round(result.verifyMs[index] ?? 0),
@@ -207,7 +202,8 @@ const main = async (): Promise<void> => {
   const options = parseArguments(args);
   const ids = resolveConfigurations(options.requested);
 
-  const results = await executeBenchmarks(ids, options.runs, options.warmup);
+  const plan = planRounds(ids, options.runs, options.rounds, options.seed);
+  const results = await executePlan(plan, options.warmup, log);
 
   const { gas, mode } = await resolveGasReport(args);
   const summary = buildSummary(results, gas);
@@ -215,6 +211,7 @@ const main = async (): Promise<void> => {
   const report = buildReport({
     runs: options.runs,
     warmup: options.warmup,
+    plan,
     gas,
     mode,
     summary,

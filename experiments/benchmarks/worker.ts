@@ -4,6 +4,7 @@
  *
  * Usage: node --import tsx experiments/benchmarks/worker.ts <args-file-path>
  */
+import { pathToFileURL } from 'node:url';
 import { findConfiguration } from '../configurations/index.js';
 import { createRunner } from '../configurations/runner.js';
 
@@ -23,6 +24,8 @@ export interface WorkerResult {
   issueMs: number[];
   proveMs: number[];
   verifyMs: number[];
+  /** 1-based round of each sample; absent in reports written before interleaved rounds existed. */
+  round?: number[];
 }
 
 export const runWorker = async (id: string, runs: number, warmup: number): Promise<WorkerResult> => {
@@ -68,3 +71,12 @@ export const runWorker = async (id: string, runs: number, warmup: number): Promi
     verifyMs,
   };
 };
+
+/** Child-process entry used by `isolated.ts`: `worker.ts <id> <runs> <warmup>`. */
+const entry = process.argv[1];
+if (entry && import.meta.url === pathToFileURL(entry).href) {
+  const [id, runs, warmup] = process.argv.slice(2);
+  if (!(id && runs && warmup)) throw new Error('Usage: worker.ts <configuration> <runs> <warmup>');
+  const result = await runWorker(id, Number(runs), Number(warmup));
+  process.stdout.write(`${RESULT_PREFIX}${JSON.stringify(result)}\n`, () => process.exit(0));
+}

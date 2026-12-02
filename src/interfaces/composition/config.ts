@@ -1,4 +1,6 @@
 import type { Address, Hex } from 'viem';
+import type { DisclosurePolicy } from '../../domain/index.js';
+import { createDisclosurePolicy } from '../../domain/index.js';
 import { DEFAULT_LOCAL_RPC_URL } from '../../infrastructure/index.js';
 
 export interface AppConfig {
@@ -52,4 +54,25 @@ export const loadConfig = (env: Env): AppConfig => {
       privateKey: required(env, 'ISSUER_PRIVATE_KEY'),
     },
   };
+};
+
+const integer = (env: Env, name: string, fallback: number): number => {
+  const raw = env[name]?.trim();
+  if (!raw) return fallback;
+  if (!/^\d+$/.test(raw)) throw new TypeError(`${name} must be a non-negative integer`);
+  return Number(raw);
+};
+
+/**
+ * Holder-side cumulative disclosure control (P10). Off unless `ZK_THRESHOLD_STEP` or
+ * `ZK_MIN_ANONYMITY_SET` is set, so existing flows keep answering every threshold.
+ */
+export const loadDisclosurePolicy = (env: Env): DisclosurePolicy | undefined => {
+  if (!(env.ZK_THRESHOLD_STEP?.trim() || env.ZK_MIN_ANONYMITY_SET?.trim())) return undefined;
+  const policy = createDisclosurePolicy({
+    thresholdStep: integer(env, 'ZK_THRESHOLD_STEP', 1),
+    minAnonymitySet: integer(env, 'ZK_MIN_ANONYMITY_SET', 1),
+  });
+  if (!policy.ok) throw new TypeError(`Invalid disclosure policy: ${policy.error}`);
+  return policy.value;
 };

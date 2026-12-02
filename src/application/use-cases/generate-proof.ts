@@ -1,12 +1,27 @@
-import type { CredentialId, HolderPrivateKey, Proof, ProofRequest } from '../../domain/index.js';
-import { satisfiesGpaThreshold } from '../../domain/index.js';
+import type {
+  CredentialId,
+  DisclosurePolicy,
+  DisclosureRejection,
+  HolderPrivateKey,
+  Proof,
+  ProofRequest,
+} from '../../domain/index.js';
+import { evaluateDisclosure, narrowKnowledge, satisfiesGpaThreshold } from '../../domain/index.js';
 import type { Result } from '../../shared/index.js';
 import { err, ok } from '../../shared/index.js';
-import type { CredentialRepository, ProofEngine } from '../ports/index.js';
+import type { CredentialRepository, DisclosureLedger, ProofEngine } from '../ports/index.js';
+
+/** Holder-side cumulative disclosure control; see `domain/credential/disclosure.ts`. */
+export interface DisclosureControl {
+  readonly policy: DisclosurePolicy;
+  readonly ledger: DisclosureLedger;
+}
 
 export interface GenerateProofDeps {
   readonly credentials: CredentialRepository;
   readonly proofEngine: ProofEngine;
+  /** Omit to answer every request, which lets a verifier bisect the exact GPA in 9 adaptive requests. */
+  readonly disclosure?: DisclosureControl;
 }
 
 export interface GenerateProofInput {
@@ -15,7 +30,7 @@ export interface GenerateProofInput {
   readonly request: ProofRequest;
 }
 
-export type GenerateProofError = 'CREDENTIAL_NOT_FOUND' | 'ATTRIBUTE_BELOW_THRESHOLD';
+export type GenerateProofError = 'CREDENTIAL_NOT_FOUND' | 'ATTRIBUTE_BELOW_THRESHOLD' | DisclosureRejection;
 
 /** Holder side: builds a proof for a verifier's request. */
 export const makeGenerateProof =
@@ -24,10 +39,21 @@ export const makeGenerateProof =
     const signedCredential = await deps.credentials.findById(input.credentialId);
     if (!signedCredential) return err('CREDENTIAL_NOT_FOUND');
 
-    // Fail fast: an unsatisfiable statement can never yield a valid proof.
-    if (!satisfiesGpaThreshold(signedCredential.credential, input.request.gpaThreshold)) {
-      return err('ATTRIBUTE_BELOW_THRESHOLD');
+    const { gpaThreshold } = input.request;
+    const satisfied = satisfiesGpaThreshold(signedCredential.credential, gpaThreshold);
+
+    if (deps.disclosure) {
+      const { policy, ledger } = deps.disclosure;
+      // Recorded before proving, so a crash or a refusal below can only over-count what leaked.
+      const decision = await ledger.update<Result<number, DisclosureRejection>>(input.credentialId, (knowledge) => {
+        const allowed = evaluateDisclosure({ policy, knowledge, threshold: gpaThreshold });
+        return allowed.ok ? { next: narrowKnowledge(knowledge, gpaThreshold, satisfied), result: allowed } : { result: allowed };
+      });
+      if (!decision.ok) return err(decision.error);
     }
+
+    // Fail fast: an unsatisfiable statement can never yield a valid proof.
+    if (!satisfied) return err('ATTRIBUTE_BELOW_THRESHOLD');
 
     const proof = await deps.proofEngine.generate({
       signedCredential,

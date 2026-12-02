@@ -10,7 +10,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { REPOSITORY_ROOT } from '../../src/infrastructure/index.js';
 import type { Summary } from '../benchmarks/stats.js';
+import type { WorkerResult } from '../benchmarks/worker.js';
 import { findLatestTimestamp } from '../results-utils.js';
+import { buildSignificance, buildStability, significanceCsv, significanceMarkdown, stabilityCsv } from './significance.js';
 
 const RESULTS_DIR = join(REPOSITORY_ROOT, 'experiments', 'results');
 
@@ -33,6 +35,8 @@ interface Report {
   environment: Record<string, unknown>;
   gas: { note: string };
   summary: Row[];
+  /** Per-run samples; present in every report written by the harness. */
+  raw?: WorkerResult[];
 }
 
 const fixed = (value: number, digits = 1): string => value.toFixed(digits);
@@ -316,9 +320,21 @@ const writeBenchmarkResults = async (report: Report, timestamp?: string): Promis
   const csv = buildOverheadCsv(report);
   const charts = buildChartData(report);
 
+  const statistics = report.raw
+    ? [
+        writeFile(
+          join(outputDir, `p6-statistics${suffix}.md`),
+          significanceMarkdown(buildSignificance(report.raw), buildStability(report.raw)),
+        ),
+        writeFile(join(outputDir, `p6-significance${suffix}.csv`), significanceCsv(buildSignificance(report.raw))),
+        writeFile(join(outputDir, `p6-stability${suffix}.csv`), stabilityCsv(buildStability(report.raw))),
+      ]
+    : [];
+
   await Promise.all([
     writeFile(join(outputDir, `p6-table${suffix}.md`), markdown),
     writeFile(join(outputDir, `p6-overhead${suffix}.csv`), csv),
+    ...statistics,
     ...charts.map((chart) =>
       writeFile(join(outputDir, chart.filename.replace('.svg', `${suffix}.svg`)), barChart(chart.title, chart.unit, chart.data)),
     ),

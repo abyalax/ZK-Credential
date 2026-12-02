@@ -107,7 +107,7 @@ export function ProofCard() {
           disabled={proving || !active}
           onClick={() => {
             setStartedAt(Date.now());
-            void create();
+            create();
           }}
         >
           {proving ? `Membuat proof… ${formatMs(now - startedAt)}` : 'Buat proof'}

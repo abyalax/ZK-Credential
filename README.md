@@ -62,6 +62,7 @@ Commands are documented in [docs/command/cli.md](docs/command/cli.md).
 | `pnpm test:zk`                  | `setup:zk` + tests with real circuits and proofs                 |
 | `pnpm test:security`            | `setup:zk` + security tests with real Groth16 proofs             |
 | `pnpm experiment:p5`            | `setup:zk` + P5 attack-scenario experiments (generates JSON/CSV) |
+| `pnpm experiment:privacy`       | P10 threshold-leakage experiment (pure, seconds, no setup)       |
 | `pnpm chain:node`               | Local Hardhat node (offline)                                     |
 | `pnpm chain:deploy`             | Deploy registry + verifier contracts to the node                 |
 | `pnpm chain:test`               | Build circuit and contracts, run contract tests                  |
@@ -100,13 +101,13 @@ It uses the language server and analyzers distributed with the official SonarQub
 
 ## 1. Prerequisites
 
-| Dependency | Requirement |
-|---|---|
-| Operating System | Windows 10/11, Linux, macOS |
-| Python | 3.12 or newer |
-| uv | Latest recommended |
-| Node.js | Required for JavaScript/TypeScript analysis |
-| Git | Required for Git-aware repository scanning |
+| Dependency       | Requirement                                 |
+| ---------------- | ------------------------------------------- |
+| Operating System | Windows 10/11, Linux, macOS                 |
+| Python           | 3.12 or newer                               |
+| uv               | Latest recommended                          |
+| Node.js          | Required for JavaScript/TypeScript analysis |
+| Git              | Required for Git-aware repository scanning  |
 
 Windows x64 users can use the bundled Java runtime distributed with the platform-specific SonarQube for IDE extension.
 
@@ -359,11 +360,11 @@ This is useful for generating reports without failing an automation step.
 
 ## 7. Exit Codes
 
-| Exit Code | Description |
-|---|---|
-| `0` | No issues found |
-| `1` | Issues found |
-| `2` | Analysis error |
+| Exit Code | Description     |
+| --------- | --------------- |
+| `0`       | No issues found |
+| `1`       | Issues found    |
+| `2`       | Analysis error  |
 
 Use these exit codes to integrate Exolot into scripts and CI pipelines.
 
@@ -423,6 +424,7 @@ The SARIF report can then be uploaded to GitHub Code Scanning using the appropri
 ### CI Integration
 
 For CI pipelines:
+
 ```yaml
 - name: Run SonarQube Analysis
   run: ./scripts/sonar-scan.ps1 -Mode Changed -BaseRef origin/main
@@ -431,8 +433,10 @@ For CI pipelines:
 ### SonarCloud (Optional)
 
 For remote analysis on SonarCloud.io instead of local Docker:
+
 1. Create a SonarCloud account and project
 2. Add credentials to `.env`:
+
    ```
    SONAR_TOKEN=your_token_here
    SONAR_ORGANIZATION=your_org

@@ -199,3 +199,17 @@ Notes:
 - [ ] Kunci holder berbentuk `holderPublicKey = Poseidon(holderPrivateKey)`, bukan perkalian BabyJubJub, karena lebih hemat constraint.
 - [ ] Revocation tetap out of scope, sesuai `overview.md`.
 - [ ] Fakes tetap dipakai untuk unit test cepat, sedangkan test proof nyata dipisah.
+
+## P10 - Celah riset yang ditemukan saat audit (2026-12-02)
+
+- [x] Pulihkan baseline CI: rename `demo` -> `simulation` yang setengah jalan (6 file, `package.json`, `web/`), tipe `Runner`, `web/biome.json` (dua root Biome), `void` di dua handler jotai
+- [x] Harness P6: `issue()` konfigurasi A tidak lagi fire-and-forget (waktu issue hanya mengukur penjadwalan)
+- [x] Harness P6: hentikan `Promise.all` (semua konfigurasi berjalan bersamaan) dan panggilan in-process; satu child process per konfigurasi per ronde, ronde berselang-seling dengan urutan acak berbenih (`--rounds`, `--seed`)
+- [x] Statistik P6: p95, bootstrap CI selisih median, Mann-Whitney + Holm, Cliff's delta, autokorelasi dan pergeseran per run; divalidasi terhadap scipy/numpy
+- [x] Kebocoran IPK lewat threshold adaptif (9 query): `domain/credential/disclosure.ts`, `DisclosureLedger`, gate di `generateProof`, `ZK_THRESHOLD_STEP` dan `ZK_MIN_ANONYMITY_SET`, eksperimen `pnpm experiment:privacy`
+- [x] Perbaiki komentar urutan public signal `variants/issuer.circom` dan salah ketik `simulationnstrates` di `protocol.md`
+- [x] Tulis naskah IMRaD (`docs/research/imrad.md`)
+- [ ] Ulang P6 dengan harness baru pada mesin idle: `pnpm experiment:p6 --runs=30 --rounds=3`, lalu `pnpm experiment:p6:analyze`
+- [ ] Hardening opsional: cek on-curve untuk `R8` di `EdDSAPoseidonVerifier` (mengubah jumlah constraint dan verifier, sehingga seluruh P5/P6 harus diulang)
+- [ ] Putuskan kebijakan default disclosure (saat ini mati) dan tampilkan di UI simulasi
+- [ ] Jalankan `pnpm test:security` (termasuk `tests/security/mutation-soundness.test.ts`, belum pernah dieksekusi) dan isi hasilnya di bagian 3.2 `docs/research/imrad.md`

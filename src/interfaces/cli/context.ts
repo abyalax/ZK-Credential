@@ -4,11 +4,12 @@ import { asHolderPrivateKey, asHolderPublicKey } from '../../domain/index.js';
 import {
   createFileChallengeStore,
   createFileCredentialRepository,
+  createFileDisclosureLedger,
   readJsonFile,
   writeJsonFile,
 } from '../../infrastructure/index.js';
 import type { Container } from '../composition/index.js';
-import { createContainer, loadConfig, resolveStateDir } from '../composition/index.js';
+import { createContainer, loadConfig, loadDisclosurePolicy, resolveStateDir } from '../composition/index.js';
 import { CliError } from './args.js';
 
 export { DEFAULT_STATE_DIR } from '../composition/index.js';
@@ -37,11 +38,14 @@ export const createDefaultContext = (
   return {
     stateDir,
     runBench,
-    openContainer: () =>
-      createContainer(loadConfig(env), {
+    openContainer: () => {
+      const policy = loadDisclosurePolicy(env);
+      return createContainer(loadConfig(env), {
         credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),
         challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
-      }),
+        ...(policy ? { disclosure: { policy, ledger: createFileDisclosureLedger(join(stateDir, 'disclosure.json')) } } : {}),
+      });
+    },
   };
 };
 

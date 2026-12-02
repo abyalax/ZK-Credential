@@ -1,5 +1,6 @@
 import {
   type CredentialSigner,
+  type DisclosureControl,
   makeGenerateProof,
   makeIssueChallenge,
   makeIssueCredential,
@@ -49,12 +50,16 @@ export interface HarnessOptions {
   readonly issuer?: Issuer;
   /** Holder key pair. Defaults to the fake keys, which only the fake engine accepts. */
   readonly holder?: { readonly publicKey: HolderPublicKey; readonly privateKey: HolderPrivateKey };
+  /** Holder-side cumulative disclosure control (P10). Omitted: every threshold is answered. */
+  readonly disclosure?: DisclosureControl;
 }
 
 const withDefaultParties = (options: HarnessOptions) => ({
   issuer: options.issuer ?? testIssuer,
   holder: options.holder ?? { publicKey: testHolderPublicKey, privateKey: testHolderPrivateKey },
 });
+
+const disclosureDeps = (options: HarnessOptions) => (options.disclosure ? { disclosure: options.disclosure } : {});
 
 /** Wires the use cases to in-memory adapters and fakes, as a composition root would. */
 export const createHarness = (options: HarnessOptions = {}) => {
@@ -68,7 +73,7 @@ export const createHarness = (options: HarnessOptions = {}) => {
 
   const issueCredential = makeIssueCredential({ credentials, issuers, signer, clock, randomness });
   const issueChallenge = makeIssueChallenge({ challenges, clock, randomness });
-  const generateProof = makeGenerateProof({ credentials, proofEngine });
+  const generateProof = makeGenerateProof({ credentials, proofEngine, ...disclosureDeps(options) });
   const verifyCredential = makeVerifyCredential({ challenges, issuers, proofEngine, clock });
 
   /** Issues a credential with the given GPA and returns its id. */

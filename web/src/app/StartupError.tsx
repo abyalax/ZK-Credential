@@ -2,7 +2,7 @@ import { TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/ui/components/alert';
 
 const NO_RECORDINGS =
-  'Rekaman cadangan belum ada. Jalankan server (pnpm serve), lalu pnpm record:demo, dan muat ulang halaman ini.';
+  'Rekaman cadangan belum ada. Jalankan server (pnpm serve), lalu pnpm record:simulation, dan muat ulang halaman ini.';
 
 const explain = (code: string): string => (code.startsWith('RECORDINGS_') ? NO_RECORDINGS : code);
 

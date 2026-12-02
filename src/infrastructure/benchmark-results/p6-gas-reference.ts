@@ -32,7 +32,7 @@ export const loadP6GasReference = (resultsDir: string = P6_RESULTS_DIR): GasRefe
   const runs = readdirSync(resultsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .sort((a,b) => a.localeCompare(b))
+    .sort((a, b) => a.localeCompare(b))
     .reverse();
   for (const runId of runs) {
     const gas = gasOf(join(resultsDir, runId, 'gas', 'p6-benchmark.json'));

@@ -21,8 +21,8 @@ Non-tujuan:
 
 ## Keputusan yang diusulkan (D10, menunggu persetujuan)
 
-| ID  | Keputusan       | Opsi                                                      | Usulan                                                                  |
-| --- | --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| ID  | Keputusan             | Opsi                                                      | Usulan                                                                  |
+| --- | --------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
 | D10 | Cakupan UI simulation | (a) tidak ada UI; (b) role page + simulator; (c) UI penuh | (b), dikerjakan setelah P6 dan Bab 4/5; rencana v1.6 mencatat perubahan |
 
 Bila disetujui, D4 berubah dari "CLI + test suite dulu; Express menyusul" menjadi "CLI + test suite,
@@ -94,7 +94,7 @@ dengan `reason` (mis. `KEY_BINDING_INVALID`), dan node penolak menyala merah.
 | `POST /api/verifier/challenges`    | `makeIssueChallenge`   | Body: verifier, TTL                                          |
 | `POST /api/holder/proofs`          | `makeGenerateProof`    | Body: credentialId, challenge, threshold                     |
 | `POST /api/verifier/verifications` | `makeVerifyCredential` | Body: proof dan public signals                               |
-| `POST /api/runs`                   | orkestrator simulation       | Body: konfigurasi (A, SD, B1-B4), skenario (normal/serangan) |
+| `POST /api/runs`                   | orkestrator simulation | Body: konfigurasi (A, SD, B1-B4), skenario (normal/serangan) |
 | `GET  /api/runs/:id/events`        | SSE                    | Event di atas                                                |
 | `GET  /api/scenarios`              | katalog serangan       | 22 serangan + 4 honest, dan padanan SD                       |
 

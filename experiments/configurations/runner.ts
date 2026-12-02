@@ -26,14 +26,21 @@ export interface Presentation {
   readonly data: unknown;
 }
 
+/** Sync runners (A, SD) and async runners (B1-B4) share one interface; the harness always awaits. */
+type Awaitable<T> = T | Promise<T>;
+
 export interface Runner {
   /** R1CS constraints; `undefined` for the baseline, which has no circuit. */
   readonly constraints: number | undefined;
-  /** Issuer side: produces one signed credential. Measured separately from presentation. */
-  readonly issue: () => void;
-  readonly prove: () => Promise<Presentation>;
-  readonly verify: (presentation: Presentation) => Promise<boolean>;
-  readonly close: () => Promise<void>;
+  /**
+   * Issuer side: produces one signed credential. Measured separately from presentation, so an
+   * implementation must finish the signing before it returns (or before its promise resolves).
+   * Never fire and forget: a floating promise would make the harness time only the scheduling.
+   */
+  readonly issue: () => Awaitable<void>;
+  readonly prove: () => Awaitable<Presentation>;
+  readonly verify: (presentation: Presentation) => Awaitable<boolean>;
+  readonly close: () => Awaitable<void>;
 }
 
 const REQUIRED_THRESHOLD = 300;
@@ -85,8 +92,8 @@ const createBaselineRunner = async (): Promise<Runner> => {
 
   return {
     constraints: undefined,
-    issue: () => {
-      void makeSignCredential(parties)();
+    issue: async () => {
+      await makeSignCredential(parties)();
     },
     prove() {
       const payload = JSON.stringify({
@@ -145,7 +152,7 @@ const createSdJwtRunner = async (): Promise<Runner> => {
   return {
     constraints: undefined,
     issue: () => {
-      void issueOnce();
+      issueOnce();
     },
     prove() {
       const presentation = presentSdJwt({

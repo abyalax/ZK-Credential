@@ -141,6 +141,16 @@ Configuration comes from `.env` (see `.env.example`; `ISSUER_PRIVATE_KEY` is req
 GPA flags are decimals (`3.75`), never the scaled integer. Exit codes: `0` success, `1` error,
 `2` proof rejected by `verify`.
 
+Optional holder-side disclosure control (see [protocol.md](../protocol/protocol.md#cumulative-disclosure-p10)).
+It is off unless one variable is set; the state lives in `.zk-state/disclosure.json`.
+
+| Variable               | Default | Meaning                                                                    |
+| ---------------------- | ------- | -------------------------------------------------------------------------- |
+| `ZK_THRESHOLD_STEP`    | `1`     | `prove` only accepts thresholds that are multiples of this (scaled by 100) |
+| `ZK_MIN_ANONYMITY_SET` | `1`     | smallest GPA range the answers may leave open (scaled by 100)              |
+
+`prove` then also fails with `THRESHOLD_NOT_ON_GRID` or `DISCLOSURE_BUDGET_EXHAUSTED`.
+
 Run the CLI end-to-end test (real proofs, in-process Hardhat):
 
 ```bash

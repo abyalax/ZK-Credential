@@ -29,7 +29,7 @@ export function IssueForm() {
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void issue({ ...values, gpa: parseGpa(values.gpa) ?? Number.NaN });
+    issue({ ...values, gpa: parseGpa(values.gpa) ?? Number.NaN });
   };
 
   return (

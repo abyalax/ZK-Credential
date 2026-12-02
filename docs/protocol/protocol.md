@@ -54,7 +54,7 @@ must be provisioned outside source control.
 ## Circuit variants
 
 The variants form the ablation ladder of the evaluation. Each adds mechanisms to the previous one.
-Public signal order is the declaration order in the template (outputs first; none are used).
+Public signals follow circom's order: outputs first, then public inputs, each in declaration order.
 
 | Variant     | Private inputs                      | Public signals                                                | Proves                                                               | Status      |
 | ----------- | ----------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------- | ----------- |
@@ -71,7 +71,7 @@ Public signal order is the declaration order in the template (outputs first; non
   `LessEqThan` against 400 close that, and `circuits/tests/gpa-threshold.test.ts` fails if they are removed.
 - The circuit bound `400` must match `GPA_MAX` in `src/domain/credential/gpa.ts`; a test enforces it.
 - **Known gap by design:** nothing ties the proof to an issuer, a holder, a challenge or a verifier.
-  `tests/zk/proof-engine.test.ts` simulationnstrates it ("known gap" tests) and the `issuer`, `holder` and
+  `tests/zk/proof-engine.test.ts` demonstrates it ("known gap" tests) and the `issuer`, `holder` and
   `full` variants exist to close it.
 
 ### `issuer` (implemented, P1 ablation)
@@ -174,3 +174,39 @@ threshold at least the policy requirement. A challenge is consumed only after ve
 - The local ceremony in `pnpm setup:zk` has one contributor and is for research only. Groth16 needs a
   trusted setup; a real deployment needs a multi-party ceremony.
 - All data in this repository is synthetic.
+
+## Cumulative disclosure (P10)
+
+One proof reveals one bit about the GPA, namely $\text{GPA} \ge T$. That is the per-proof claim and it
+holds. It does not bound what a verifier learns from several proofs: the GPA is an integer in
+$[0, 400]$, so a verifier that may pick $T$ adaptively bisects it and recovers the exact value in
+$\lceil \log_2 401 \rceil = 9$ requests, and verifiers can pool transcripts or mint fresh verifier ids.
+See [docs/research/threshold-leakage.md](../research/threshold-leakage.md) for the analysis and numbers.
+
+The holder side therefore has an optional gate in `generateProof` (off unless configured):
+
+- **Grid.** Requested thresholds must be multiples of `thresholdStep` (25 = 0.25 grade points).
+- **Anonymity set.** The ledger keeps, per credential and not per verifier, the interval
+  $[lo, hi]$ that all answers given so far leave possible. A request is refused when either answer that
+  is still possible would shrink $hi - lo + 1$ below `minAnonymitySet`, unless that answer adds no
+  information. The decision uses only public knowledge and $T$, never the GPA, so a refusal leaks nothing.
+- **Failed attempts count.** "Cannot prove" tells the verifier $\text{GPA} < T$, so it narrows the interval too.
+
+This is holder policy, not a circuit property: a verifier cannot be forced to ask sensible questions, and
+a holder who disables the gate (or uses several credentials with the same GPA) is not protected.
+
+## Assumptions the proof does not enforce
+
+- **Channel authentication.** `verifierId` is a public input chosen by the holder when it builds the proof.
+  It stops a proof made for verifier V from being accepted by V', but only if the holder sets it from the
+  party it is actually talking to. A malicious verifier M that forwards V's challenge to the holder as if
+  it were its own (relay) gets a proof valid for V, not for M; it is useful to M only if the holder fills
+  `verifierId` from M's message. The holder UI must show the verifier id it is answering.
+- **Signature gadget.** circomlib's `EdDSAPoseidonVerifier` checks $S <$ subgroup order and rejects a
+  small-order public key (it multiplies $A$ by 8 and tests the result), but it does not check that $A$ or
+  $R_8$ lie on the curve. $A$ is covered by the registry (only registered key hashes verify). $R_8$ is
+  supplied by the prover. No attack was found, and none was attempted beyond the catalogue; an on-curve
+  check on $R_8$ is a hardening step that was not applied because it changes the published constraint
+  counts and the generated verifier.
+- **Secret sharing.** `holderPrivateKey` is a static secret, so anyone who is given it can present the
+  credential. Knowledge-based binding cannot tell a student from a friend holding the secret.

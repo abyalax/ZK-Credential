@@ -115,7 +115,9 @@ const round = (configuration: ConfigurationId, outcome: Outcome): ScriptedEvent[
 export const buildRunScript = (configuration: ConfigurationId, scenario: Scenario): RunScript => {
   const outcome = decideOutcome(configuration, scenario);
   const setup: ScriptedEvent[] = [
-    step('issuer', 'credential.issued', 'completed', { data: { credentialId: 'cred-simulation', issuerId: 'issuer-simulation' } }),
+    step('issuer', 'credential.issued', 'completed', {
+      data: { credentialId: 'cred-simulation', issuerId: 'issuer-simulation' },
+    }),
     ...(configuration === 'A'
       ? []
       : [step('verifier', 'challenge.issued', 'completed', { data: { verifierId: 'verifier-a', challenge: CHALLENGE } })]),

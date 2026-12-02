@@ -93,7 +93,7 @@ Tanda **(+)** berarti tambahan terhadap sketsa di `ui-simulation.md`.
 | `POST /api/verifier/challenges`         | `makeIssueChallenge`   | `{ verifierId, ttlMs }`                                    | `ChallengeView`                                                      |
 | `POST /api/verifier/verifications`      | `makeVerifyCredential` | `{ proof: ProofView, verifierId, requiredThreshold }`      | `Outcome & { durationMs }`                                           |
 | `GET  /api/scenarios`                   | katalog serangan       | -                                                          | `Scenario[]` (22 serangan dan 4 honest)                              |
-| `POST /api/runs`                        | orkestrator simulation       | `{ configuration, scenarioId }`                            | 202 `{ runId }`                                                      |
+| `POST /api/runs`                        | orkestrator simulation | `{ configuration, scenarioId }`                            | 202 `{ runId }`                                                      |
 | `GET  /api/runs/:id/events`             | SSE                    | -                                                          | aliran event (bagian berikut)                                        |
 
 Galat per endpoint:

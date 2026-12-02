@@ -1,4 +1,5 @@
 export type {
+  DisclosureControl,
   GenerateProofDeps,
   GenerateProofError,
   GenerateProofInput,

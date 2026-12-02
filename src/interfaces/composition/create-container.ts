@@ -6,6 +6,7 @@ import type {
   Clock,
   CredentialRepository,
   CredentialSigner,
+  DisclosureControl,
   HolderKeyring,
   IssuerRegistry,
   ProofEngine,
@@ -46,6 +47,8 @@ export interface ContainerOverrides {
   /** Persistent stores for the CLI; default to in-memory. */
   readonly credentials?: CredentialRepository;
   readonly challenges?: ChallengeStore;
+  /** Holder-side cumulative disclosure control (P10); omit to answer every threshold request. */
+  readonly disclosure?: DisclosureControl;
   /** Holder key source for the HTTP simulation server; defaults to a key that lives only in memory. */
   readonly holderKeyring?: HolderKeyring;
   /** Injected chain clients (e.g. the in-process Hardhat network in e2e tests). */
@@ -65,16 +68,17 @@ interface UseCaseParts {
   readonly holderKeyring: HolderKeyring;
   readonly clock: Clock;
   readonly randomness: Randomness;
+  readonly disclosure?: DisclosureControl;
   readonly verifyCredentialGas?: number;
 }
 
 /** Binds the use cases to their ports. Pure wiring: it opens no connection and reads no file. */
 const wireUseCases = (parts: UseCaseParts) => {
   const { issuer, issuers, signer, proofEngine, credentials, challenges, holderKeyring, clock, randomness } = parts;
-  const { verifyCredentialGas } = parts;
+  const { verifyCredentialGas, disclosure } = parts;
   const issueCredential = makeIssueCredential({ credentials, issuers, signer, clock, randomness });
   const issueChallenge = makeIssueChallenge({ challenges, clock, randomness });
-  const generateProof = makeGenerateProof({ credentials, proofEngine });
+  const generateProof = makeGenerateProof({ credentials, proofEngine, ...(disclosure ? { disclosure } : {}) });
   const verifyCredential = makeVerifyCredential({ challenges, issuers, proofEngine, clock });
   return {
     issuer,
@@ -143,6 +147,7 @@ export const createContainer = async (config: AppConfig, overrides: ContainerOve
     holderKeyring: overrides.holderKeyring ?? createInMemoryHolderKeyring(),
     clock: systemClock,
     randomness: cryptoRandomness,
+    ...(overrides.disclosure ? { disclosure: overrides.disclosure } : {}),
     ...(overrides.verifyCredentialGas === undefined ? {} : { verifyCredentialGas: overrides.verifyCredentialGas }),
   });
 

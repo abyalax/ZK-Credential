@@ -35,10 +35,7 @@ export function RedactedCredential({ credential, revealed, className }: Props) {
               {visible ? (
                 displayValue(credential, key)
               ) : (
-                <span
-                  className="inline-block h-4 w-28 rounded-sm bg-redaction align-middle"
-                  aria-hidden="true"
-                />
+                <span className="inline-block h-4 w-28 rounded-sm bg-redaction align-middle" aria-hidden="true" />
               )}
             </dd>
           </div>

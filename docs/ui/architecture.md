@@ -24,7 +24,7 @@ infrastructure  -> application -> domain -> shared     (mengimplementasikan port
 | `infrastructure/`  | Gateway HTTP, klien SSE, gateway mock, `createContainer(mode)`.                                            | `application`, `domain`, `shared`       |
 | `features/`        | Satu folder per modul: atom Jotai, komponen, halaman. Hanya memakai gateway lewat `containerAtom`.         | `application`, `domain`, `shared`, `ui` |
 | `ui/`              | Komponen shadcn dan `cn`. Tidak tahu domain.                                                               | paket pihak ketiga saja                 |
-| `app/`, `main.tsx` | Shell, routing hash, batasan simulation. `main.tsx` memilih gateway dan memasang `containerAtom`.                | semua                                   |
+| `app/`, `main.tsx` | Shell, routing hash, batasan simulation. `main.tsx` memilih gateway dan memasang `containerAtom`.          | semua                                   |
 
 `domain/` dan `shared/` tidak mengimpor paket apa pun, sama seperti `domain/` di `src/`. Aturan ini diuji di
 `web/tests/boundaries.test.ts`, termasuk larangan modul fitur mengimpor modul fitur lain.
