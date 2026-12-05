@@ -18,7 +18,7 @@ const gasOf = (file: string): number | undefined => {
     const gas = report?.verifyCredentialGas;
     return report?.status === 'measured' && typeof gas === 'number' && Number.isInteger(gas) && gas > 0 ? gas : undefined;
   } catch {
-    return undefined;
+    return;
   }
 };
 
@@ -28,7 +28,7 @@ const gasOf = (file: string): number | undefined => {
  * example before `pnpm experiment:p6` or when only `--no-gas` runs exist.
  */
 export const loadP6GasReference = (resultsDir: string = P6_RESULTS_DIR): GasReference | undefined => {
-  if (!existsSync(resultsDir)) return undefined;
+  if (!existsSync(resultsDir)) return;
   const runs = readdirSync(resultsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
@@ -38,5 +38,5 @@ export const loadP6GasReference = (resultsDir: string = P6_RESULTS_DIR): GasRefe
     const gas = gasOf(join(resultsDir, runId, 'gas', 'p6-benchmark.json'));
     if (gas !== undefined) return { verifyCredentialGas: gas, runId };
   }
-  return undefined;
+  return;
 };

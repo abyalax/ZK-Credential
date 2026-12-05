@@ -1,5 +1,6 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { CircleCheck, CircleX } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { explainReason } from '@/domain';
 import { formatGpa, formatMs, shorten } from '@/shared';
 import { Alert, AlertDescription, AlertTitle } from '@/ui/components/alert';
@@ -15,26 +16,27 @@ import { pastedProofAtom, requiredThresholdAtom, resultAtom, VERIFIER_ID, verify
 const THRESHOLDS = [200, 250, 300, 350, 375];
 
 export function PolicyCard() {
+  const { t } = useTranslation();
   const [threshold, setThreshold] = useAtom(requiredThresholdAtom);
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Kebijakan</CardTitle>
-        <CardDescription>Apa yang dituntut verifier, terlepas dari apa yang disodorkan holder.</CardDescription>
+        <CardTitle>{t('verifier.policyCard.title')}</CardTitle>
+        <CardDescription>{t('verifier.policyCard.description')}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 text-sm">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-muted-foreground">Verifier</span>
+          <span className="text-muted-foreground">{t('verifier.policyCard.verifier')}</span>
           <span>{VERIFIER_ID}</span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-muted-foreground">Konfigurasi</span>
-          <Badge variant="secondary">B4 (model yang diusulkan)</Badge>
+          <span className="text-muted-foreground">{t('verifier.policyCard.configuration')}</span>
+          <Badge variant="secondary">{t('verifier.policyCard.configLabel')}</Badge>
         </div>
         <div className="grid gap-1.5">
-          <Label>IPK minimum</Label>
+          <Label>{t('verifier.policyCard.minimumGpa')}</Label>
           <Select value={String(threshold)} onValueChange={(value) => setThreshold(Number(value))}>
-            <SelectTrigger aria-label="IPK minimum">
+            <SelectTrigger aria-label={t('verifier.policyCard.minimumGpa')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -52,6 +54,7 @@ export function PolicyCard() {
 }
 
 export function PresentationCard() {
+  const { t } = useTranslation();
   const inbox = useAtomValue(presentationInboxAtom);
   const [pasted, setPasted] = useAtom(pastedProofAtom);
   const verify = useSetAtom(verifyAtom);
@@ -59,35 +62,42 @@ export function PresentationCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Presentasi dan hasil</CardTitle>
-        <CardDescription>
-          Presentasi dari holder di tab ini masuk otomatis. Dari tab lain, tempel JSON yang disalin holder.
-        </CardDescription>
+        <CardTitle>{t('verifier.presentationCard.title')}</CardTitle>
+        <CardDescription>{t('verifier.presentationCard.description')}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
         {inbox ? (
           <p className="rounded-md border bg-secondary/50 px-3 py-2 text-sm">
-            Presentasi diterima: IPK ≥ {formatGpa(inbox.publicSignals.gpaThreshold)}, challenge{' '}
-            <code className="font-mono text-xs">{shorten(inbox.publicSignals.challenge, 8, 4)}</code>.
+            {t('verifier.presentationCard.presentationReceived', {
+              gpa: formatGpa(inbox.publicSignals.gpaThreshold),
+              challenge: shorten(inbox.publicSignals.challenge, 8, 4),
+            })}
           </p>
         ) : (
           <Textarea
-            aria-label="JSON presentasi"
-            placeholder="Tempel JSON presentasi"
+            aria-label={t('verifier.presentationCard.ariaLabel')}
+            placeholder={t('verifier.presentationCard.placeholder')}
             value={pasted}
             onChange={(event) => setPasted(event.target.value)}
           />
         )}
         <Button disabled={result.status === 'loading'} onClick={() => verify()}>
-          {result.status === 'loading' ? 'Memeriksa…' : 'Periksa presentasi'}
+          {result.status === 'loading'
+            ? t('verifier.presentationCard.checking')
+            : t('verifier.presentationCard.checkPresentation')}
         </Button>
         {result.status === 'error' && <p className="text-sm text-rejected">{result.message}</p>}
         {result.status === 'done' && (
           <Alert variant={result.value.accepted ? 'accepted' : 'rejected'}>
             {result.value.accepted ? <CircleCheck /> : <CircleX />}
-            <AlertTitle>{result.value.accepted ? 'Diterima' : `Ditolak: ${result.value.reason}`}</AlertTitle>
+            <AlertTitle>
+              {result.value.accepted
+                ? t('verifier.presentationCard.accepted')
+                : t('verifier.presentationCard.rejected', { reason: result.value.reason })}
+            </AlertTitle>
             <AlertDescription>
-              {explainReason(result.value.reason)} Pemeriksaan {formatMs(result.value.durationMs)}.
+              {explainReason(result.value.reason)}{' '}
+              {t('verifier.presentationCard.checkDuration', { time: formatMs(result.value.durationMs) })}
             </AlertDescription>
           </Alert>
         )}

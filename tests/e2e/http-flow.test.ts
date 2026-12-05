@@ -33,7 +33,7 @@ beforeAll(async () => {
   );
   await container.issuers.addIssuer(container.issuer.publicKey);
 
-  const { app } = createApp({ services: container });
+  const { app } = await createApp({ services: container });
   server = await new Promise((resolve) => {
     const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
   });

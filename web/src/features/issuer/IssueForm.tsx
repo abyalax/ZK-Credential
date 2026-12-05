@@ -1,5 +1,6 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { parseGpa } from '@/shared';
 import { Button } from '@/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/card';
@@ -15,6 +16,7 @@ const field = (id: string, label: string, props: React.ComponentProps<typeof Inp
 );
 
 export function IssueForm() {
+  const { t } = useTranslation();
   const issue = useSetAtom(issueCredentialAtom);
   const state = useAtomValue(issueStateAtom);
   const [values, setValues] = useState({
@@ -35,28 +37,38 @@ export function IssueForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Terbitkan kredensial</CardTitle>
-        <CardDescription>Data sintetis. IPK disimpan sebagai bilangan bulat × 100 agar muat di circuit.</CardDescription>
+        <CardTitle>{t('issuer.issueForm.title')}</CardTitle>
+        <CardDescription>{t('issuer.issueForm.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="grid gap-3">
-          {field('studentNumber', 'NIM', { value: values.studentNumber, onChange: set('studentNumber') })}
-          {field('fullName', 'Nama', { value: values.fullName, onChange: set('fullName') })}
-          {field('degree', 'Gelar', { value: values.degree, onChange: set('degree') })}
+          {field('studentNumber', t('issuer.issueForm.studentNumber'), {
+            value: values.studentNumber,
+            onChange: set('studentNumber'),
+          })}
+          {field('fullName', t('issuer.issueForm.fullName'), { value: values.fullName, onChange: set('fullName') })}
+          {field('degree', t('issuer.issueForm.degree'), { value: values.degree, onChange: set('degree') })}
           <div className="grid grid-cols-2 gap-3">
-            {field('graduationDate', 'Tanggal lulus', {
+            {field('graduationDate', t('issuer.issueForm.graduationDate'), {
               type: 'date',
               value: values.graduationDate,
               onChange: set('graduationDate'),
             })}
-            {field('gpa', 'IPK', { type: 'number', step: '0.01', min: '0', max: '4', value: values.gpa, onChange: set('gpa') })}
+            {field('gpa', t('issuer.issueForm.gpa'), {
+              type: 'number',
+              step: '0.01',
+              min: '0',
+              max: '4',
+              value: values.gpa,
+              onChange: set('gpa'),
+            })}
           </div>
           <Button type="submit" disabled={state.status === 'loading'}>
-            {state.status === 'loading' ? 'Menandatangani…' : 'Terbitkan kredensial'}
+            {state.status === 'loading' ? t('issuer.issueForm.signing') : t('issuer.issueForm.issueCredential')}
           </Button>
           {state.status === 'error' && <p className="text-sm text-rejected">{state.message}</p>}
           {state.status === 'done' && (
-            <p className="text-sm text-accepted">Kredensial {state.value.id} diterbitkan dan masuk ke wallet holder.</p>
+            <p className="text-sm text-accepted">{t('issuer.issueForm.issued', { id: state.value.id })}</p>
           )}
         </form>
       </CardContent>

@@ -1,23 +1,25 @@
 import { useAtom, useAtomValue } from 'jotai';
+import { useTranslation } from 'react-i18next';
 import { formatGpa } from '@/shared';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/card';
 import { cn } from '@/ui/lib/cn';
 import { selectedCredentialIdAtom, walletAtom } from './model';
 
 export function WalletCard() {
+  const { t } = useTranslation();
   const wallet = useAtomValue(walletAtom);
   const [selected, select] = useAtom(selectedCredentialIdAtom);
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Wallet</CardTitle>
-        <CardDescription>Kredensial yang diterima dari issuer. Hanya holder yang melihat isi lengkapnya.</CardDescription>
+        <CardTitle>{t('holder.walletCard.title')}</CardTitle>
+        <CardDescription>{t('holder.walletCard.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {wallet.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Wallet kosong. Terbitkan kredensial lewat halaman Issuer.</p>
+          <p className="text-sm text-muted-foreground">{t('holder.walletCard.empty')}</p>
         ) : (
-          <ul className="grid gap-2" aria-label="Kredensial di wallet">
+          <ul className="grid gap-2" aria-label={t('holder.walletCard.ariaLabel')}>
             {wallet.map((credential) => (
               <li key={credential.id}>
                 <button

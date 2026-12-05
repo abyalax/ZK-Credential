@@ -13,6 +13,44 @@ Circuits compile with the pnpm-installed `circom2` package. On Windows, setup us
 `circom` binary when available because the WASM compiler cannot emit the witness generator there.
 The repository TypeScript and Hardhat configuration are checked with `pnpm check`.
 
+## Native circom setup (Windows)
+
+Linux and macOS can skip this: `circom2` alone produces the WASM witness generator there. On
+Windows it cannot, so `pnpm setup:zk` needs a native `circom` binary to generate it (background in
+[docs/protocol/toolchain.md](docs/protocol/toolchain.md)).
+
+1. Install Rust: run `rustup-init.exe` from [rustup.rs](https://rustup.rs) (or
+   `winget install Rustlang.Rustup`), accept the defaults, and accept the MSVC Build Tools prompt if
+   it appears. Reopen your terminal afterward so `cargo` is on `PATH`.
+2. Build and install circom from source:
+
+   ```bash
+   git clone https://github.com/iden3/circom.git
+   cd circom
+   cargo build --release
+   cargo install --path circom
+   ```
+
+   This installs the binary to `%USERPROFILE%\.cargo\bin\circom.exe`
+   (`$HOME/.cargo/bin/circom` on Linux/macOS). Verify with `circom --version`.
+
+3. Point this repo's setup script at it. `scripts/zk-setup.ts` only checks the `CIRCOM_PATH`
+   environment variable or `node_modules/.bin/circom(.exe)` — not `~/.cargo/bin` automatically —
+   so set it explicitly:
+
+   ```powershell
+   # PowerShell, persists across terminals; reopen the terminal after running this
+   setx CIRCOM_PATH "$env:USERPROFILE\.cargo\bin\circom.exe"
+   ```
+
+   ```bash
+   # bash/zsh; add to ~/.bashrc or ~/.zshrc to persist
+   export CIRCOM_PATH="$HOME/.cargo/bin/circom"
+   ```
+
+4. Run (or re-run) `pnpm setup:zk`. Compilation now goes through the native binary and produces
+   `<variant>_js/<variant>.wasm` alongside the other artifacts.
+
 ## Getting started
 
 ```bash
@@ -81,9 +119,7 @@ See [docs/architecture/overview.md](docs/architecture/overview.md). The protocol
 # Exolot — Local SonarQube Static Analysis
 
 Run SonarQube for IDE's language analyzers locally from the command line using [Exolot](https://pypi.org/project/exolot/).
-
 Exolot enables standalone static analysis without requiring a SonarQube Cloud account or a self-hosted SonarQube Server.
-
 It uses the language server and analyzers distributed with the official SonarQube for IDE VS Code extension.
 
 ## Features

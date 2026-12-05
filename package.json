@@ -44,11 +44,14 @@
     "@scalar/express-api-reference": "0.10.35",
     "circomlibjs": "0.1.7",
     "express": "5.3.0",
+    "i18next": "^27.2.10",
+    "i18next-fs-backend": "^2.7.3",
+    "i18next-http-middleware": "^3.11.1",
     "snarkjs": "0.7.6",
     "viem": "2.58.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": " 2.4.11",
     "@types/express": "5.0.6",
     "@types/node": "26.6.6",
     "@types/snarkjs": "0.7.9",

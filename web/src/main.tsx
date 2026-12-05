@@ -6,6 +6,7 @@ import { type ApiMode, bootstrapContainer } from '@/infrastructure';
 import { App } from './app/App';
 import { StartupError } from './app/StartupError';
 import './app/styles.css';
+import './i18n';
 
 /** `?mode=` wins over `VITE_API_MODE`, so one build can switch to the backup recordings during the defense. */
 const resolveMode = (): ApiMode => {

@@ -1,4 +1,5 @@
 import { useAtomValue, useSetAtom } from 'jotai';
+import { useTranslation } from 'react-i18next';
 import type { ChallengeStatus } from '@/domain';
 import { formatCountdown, shorten } from '@/shared';
 import { Badge } from '@/ui/components/badge';
@@ -8,28 +9,26 @@ import { useNow } from '../shared/hooks';
 import { CHALLENGE_TTL_MS, challengesAtom, issueChallengeAtom } from './model';
 
 const STATUS: Record<ChallengeStatus, { label: string; variant: 'running' | 'accepted' | 'pending' }> = {
-  issued: { label: 'Dibuat', variant: 'running' },
-  consumed: { label: 'Dikonsumsi', variant: 'accepted' },
-  expired: { label: 'Kedaluwarsa', variant: 'pending' },
+  issued: { label: 'verifier.challengeCard.status.issued', variant: 'running' },
+  consumed: { label: 'verifier.challengeCard.status.consumed', variant: 'accepted' },
+  expired: { label: 'verifier.challengeCard.status.expired', variant: 'pending' },
 };
 
 export function ChallengeCard() {
+  const { t } = useTranslation();
   const challenges = useAtomValue(challengesAtom);
   const issue = useSetAtom(issueChallengeAtom);
   const now = useNow();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Challenge</CardTitle>
-        <CardDescription>
-          Nonce sekali pakai milik verifier ini, berlaku {CHALLENGE_TTL_MS / 60000} menit. Dikonsumsi hanya setelah proof
-          terverifikasi.
-        </CardDescription>
+        <CardTitle>{t('verifier.challengeCard.title')}</CardTitle>
+        <CardDescription>{t('verifier.challengeCard.description', { minutes: CHALLENGE_TTL_MS / 60000 })}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
-        <Button onClick={() => issue()}>Buat challenge</Button>
+        <Button onClick={() => issue()}>{t('verifier.challengeCard.createChallenge')}</Button>
         {challenges.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Belum ada challenge.</p>
+          <p className="text-sm text-muted-foreground">{t('verifier.challengeCard.noChallenge')}</p>
         ) : (
           <ul className="divide-y text-sm">
             {challenges.map((challenge) => {
@@ -42,7 +41,7 @@ export function ChallengeCard() {
                     {challenge.status === 'issued' && !expired && (
                       <span className="tabular-nums text-muted-foreground">{formatCountdown(challenge.expiresAt - now)}</span>
                     )}
-                    <Badge variant={status.variant}>{status.label}</Badge>
+                    <Badge variant={status.variant}>{t(status.label)}</Badge>
                   </span>
                 </li>
               );

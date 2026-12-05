@@ -1,6 +1,8 @@
 import { useAtom, useAtomValue } from 'jotai';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { containerAtom, HolderPage, IssuerPage, SimulatorPage, VerifierPage } from '@/features';
+import { LanguageToggle } from '@/ui/components/language-toggle';
 import { cn } from '@/ui/lib/cn';
 import { DemoLimits } from './DemoLimits';
 import { ROUTES, type RouteId, routeAtom } from './route';
@@ -13,6 +15,7 @@ const PAGES: Record<RouteId, () => ReactNode> = {
 };
 
 function Nav({ replay }: { readonly replay: boolean }) {
+  const { t } = useTranslation();
   const [route, setRoute] = useAtom(routeAtom);
   const link = (id: RouteId, label: string) => (
     <button
@@ -29,13 +32,13 @@ function Nav({ replay }: { readonly replay: boolean }) {
     </button>
   );
   return (
-    <nav aria-label="Halaman" className="flex flex-wrap items-center gap-1">
-      {link('simulator', 'Simulator')}
+    <nav aria-label={t('nav.ariaLabel')} className="flex flex-wrap items-center gap-1">
+      {link('simulator', t('nav.simulator'))}
       {!replay && (
         <>
           <span className="mx-2 h-5 w-px bg-border" aria-hidden />
-          <span className="mr-1 text-sm text-muted-foreground">Coba sendiri:</span>
-          {ROUTES.filter((item) => item.group === 'role').map((item) => link(item.id, item.label))}
+          <span className="mr-1 text-sm text-muted-foreground">{t('nav.tryYourself')}</span>
+          {ROUTES.filter((item) => item.group === 'role').map((item) => link(item.id, t(`pages.${item.id}.title`)))}
         </>
       )}
     </nav>
@@ -54,7 +57,10 @@ export function App() {
       <header className="border-b bg-card">
         <div className={cn('mx-auto flex flex-wrap items-center justify-between gap-3 px-6 py-3', width)}>
           <span className="font-serif text-xl font-semibold">ZK-Credential</span>
-          <Nav replay={container?.mode === 'replay'} />
+          <div className="flex items-center gap-3">
+            <Nav replay={container?.mode === 'replay'} />
+            <LanguageToggle />
+          </div>
         </div>
       </header>
       <main className={cn('mx-auto grid gap-6 px-6 py-8', width)}>

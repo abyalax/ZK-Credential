@@ -32,7 +32,7 @@ interface CanvasToolbarProps {
 }
 
 /** The canvas changes size when fullscreen toggles, and React Flow does not refit by itself. */
-function useRefitOnToggle(fullscreen: boolean) {
+function useRefitOnToggle(_fullscreen: boolean) {
   const { fitView } = useReactFlow();
   const first = useRef(true);
   useEffect(() => {
@@ -42,7 +42,7 @@ function useRefitOnToggle(fullscreen: boolean) {
     }
     const timer = setTimeout(() => fitView(FIT_OPTIONS), 80);
     return () => clearTimeout(timer);
-  }, [fullscreen, fitView]);
+  }, [fitView]);
 }
 
 function ToolButton({

@@ -1,18 +1,17 @@
 import { Info } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { Container } from '@/application';
 import { Alert, AlertDescription, AlertTitle } from '@/ui/components/alert';
 
 const LINK = 'font-medium underline underline-offset-4';
 
 function MockBanner() {
+  const { t } = useTranslation();
   return (
     <Alert variant="pending">
       <Info />
-      <AlertTitle>Mode mock</AlertTitle>
-      <AlertDescription>
-        Event dan proof di halaman ini dibuat skrip di browser, bukan Groth16 sungguhan. Waktu dan ukuran hanya contoh. Jalankan
-        demo server dan set VITE_API_MODE=http untuk proof sungguhan.
-      </AlertDescription>
+      <AlertTitle>{t('demoLimits.mockMode')}</AlertTitle>
+      <AlertDescription>{t('demoLimits.mockDescription')}</AlertDescription>
     </Alert>
   );
 }
@@ -23,16 +22,15 @@ const recordedOn = (iso: string | undefined): string =>
     : 'tanggal tidak diketahui';
 
 function ReplayBanner({ recordedAt }: { readonly recordedAt: string | undefined }) {
+  const { t } = useTranslation();
   return (
     <Alert variant="pending">
       <Info />
-      <AlertTitle>Rekaman cadangan, bukan demo live</AlertTitle>
+      <AlertTitle>{t('demoLimits.replayMode')}</AlertTitle>
       <AlertDescription>
-        Event di halaman ini adalah rekaman run sungguhan pada server demo ({recordedOn(recordedAt)}), diputar ulang dengan jeda
-        aslinya yang dibatasi. Tidak ada proof yang dibuat sekarang, dan hanya skenario yang direkam yang bisa dipilih. Halaman
-        Issuer, Holder, dan Verifier butuh server live.{' '}
+        {t('demoLimits.replayDescription', { date: recordedOn(recordedAt) })}{' '}
         <a className={LINK} href="?mode=http#/simulator">
-          Kembali ke server live
+          {t('demoLimits.backToLive')}
         </a>
       </AlertDescription>
     </Alert>
@@ -40,11 +38,12 @@ function ReplayBanner({ recordedAt }: { readonly recordedAt: string | undefined 
 }
 
 function LiveFallback() {
+  const { t } = useTranslation();
   return (
     <p className="text-sm text-muted-foreground">
-      Demo live bermasalah?{' '}
+      {t('demoLimits.liveFallback')}{' '}
       <a className={LINK} href="?mode=replay#/simulator">
-        Buka rekaman cadangan
+        {t('demoLimits.openBackup')}
       </a>
       .
     </p>
@@ -53,26 +52,20 @@ function LiveFallback() {
 
 /** The limits that ui-demo.md requires to be stated in the UI, plus the way to the backup when the live demo fails. */
 export function DemoLimits({ container }: { readonly container: Container }) {
+  const { t } = useTranslation();
   return (
     <div className="grid gap-3">
       {container.mode === 'mock' && <MockBanner />}
       {container.mode === 'replay' && <ReplayBanner recordedAt={container.recordedAt} />}
       {container.mode === 'http' && <LiveFallback />}
       <details className="rounded-lg border bg-card px-4 py-3 text-sm">
-        <summary className="cursor-pointer font-medium">Batasan demo</summary>
+        <summary className="cursor-pointer font-medium">{t('demoLimits.limitations')}</summary>
         <ul className="mt-2 grid list-disc gap-1 pl-5 text-muted-foreground">
-          <li>
-            Proof dibuat di server (Node saja), jadi kunci privat holder ada di server. Ini penyederhanaan demo, bukan arsitektur
-            klien yang sebenarnya.
-          </li>
-          <li>Event hanya membawa data publik. Kunci privat, atribut kredensial, dan secret tidak dikirim ke klien lewat SSE.</li>
-          <li>Tanpa autentikasi: server hanya untuk localhost, bukan untuk jaringan publik.</li>
-          <li>
-            Trusted setup dan chain bersifat lokal dan tidak mewakili produksi. Gas di node Contract adalah angka referensi hasil
-            P6 (<code className="font-mono text-xs">estimateGas</code>, hanya B4), bukan pengukuran run ini dan tidak dihitung
-            ulang.
-          </li>
-          <li>Satu simulasi pada satu waktu. B4 membutuhkan sekitar 850 MB memori puncak.</li>
+          <li>{t('demoLimits.limit1')}</li>
+          <li>{t('demoLimits.limit2')}</li>
+          <li>{t('demoLimits.limit3')}</li>
+          <li>{t('demoLimits.limit4')}</li>
+          <li>{t('demoLimits.limit5')}</li>
         </ul>
       </details>
     </div>

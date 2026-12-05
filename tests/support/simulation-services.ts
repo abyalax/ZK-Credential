@@ -51,7 +51,7 @@ const parse = (payload: string): unknown => {
   try {
     return JSON.parse(payload);
   } catch {
-    return undefined;
+    return;
   }
 };
 

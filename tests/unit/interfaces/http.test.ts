@@ -15,7 +15,7 @@ interface Harness {
 const quietLogger = { error: () => undefined };
 
 const start = async (services: HttpServices): Promise<Harness> => {
-  const { app, runs } = createApp({ services, logger: quietLogger });
+  const { app, runs } = await createApp({ services, logger: quietLogger });
   const server: Server = await new Promise((resolve) => {
     const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
   });

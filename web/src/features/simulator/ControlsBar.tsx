@@ -1,5 +1,6 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { Play, SkipForward, Square } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { CATEGORY_LABEL, CONFIGURATIONS, type ConfigurationId, groupByCategory, isApplicable } from '@/domain';
 import { Button } from '@/ui/components/button';
 import { Label } from '@/ui/components/label';
@@ -18,6 +19,7 @@ import {
 } from './model';
 
 export function ControlsBar() {
+  const { t } = useTranslation();
   const [configuration, setConfiguration] = useAtom(configurationAtom);
   const [scenarioId, setScenarioId] = useAtom(scenarioIdAtom);
   const scenarios = useAtomValue(scenariosAtom);
@@ -40,9 +42,9 @@ export function ControlsBar() {
   return (
     <div className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4">
       <div className="grid gap-1.5 flex-1 sm:w-96">
-        <Label>Konfigurasi</Label>
+        <Label>{t('simulator.controls.configuration')}</Label>
         <Select value={configuration} onValueChange={changeConfiguration} disabled={running}>
-          <SelectTrigger aria-label="Konfigurasi">
+          <SelectTrigger aria-label={t('simulator.controls.configuration')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -55,9 +57,9 @@ export function ControlsBar() {
         </Select>
       </div>
       <div className="grid gap-1.5 flex-1 sm:w-96">
-        <Label>Skenario</Label>
+        <Label>{t('simulator.controls.scenario')}</Label>
         <Select value={scenarioId} onValueChange={setScenarioId} disabled={running}>
-          <SelectTrigger aria-label="Skenario">
+          <SelectTrigger aria-label={t('simulator.controls.scenario')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -76,21 +78,21 @@ export function ControlsBar() {
       </div>
       <div className="flex items-center gap-2 pb-1.5">
         <Switch id="step-mode" checked={stepping} onCheckedChange={(checked) => setMode(checked ? 'step' : 'auto')} />
-        <Label htmlFor="step-mode">Langkah per langkah</Label>
+        <Label htmlFor="step-mode">{t('simulator.controls.stepByStep')}</Label>
       </div>
       <div className="ml-auto flex gap-2">
         {stepping && (
           <Button variant="outline" onClick={() => next()} disabled={playback.pending.length === 0}>
-            <SkipForward /> Langkah berikutnya
+            <SkipForward /> {t('simulator.controls.nextStep')}
           </Button>
         )}
         {running ? (
           <Button variant="destructive" onClick={() => stop()}>
-            <Square /> Hentikan
+            <Square /> {t('simulator.controls.stop')}
           </Button>
         ) : (
           <Button onClick={() => start()} disabled={scenarios.length === 0}>
-            <Play /> Jalankan
+            <Play /> {t('simulator.controls.run')}
           </Button>
         )}
       </div>

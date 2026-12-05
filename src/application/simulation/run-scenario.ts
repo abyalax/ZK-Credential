@@ -137,7 +137,7 @@ const tryGenerate = async (run: Run, input: ProveInput): Promise<Proof | undefin
     });
     return result.ok ? result.value : undefined;
   } catch (error) {
-    if (error instanceof InfrastructureError) return undefined;
+    if (error instanceof InfrastructureError) return;
     throw error;
   }
 };
@@ -152,7 +152,7 @@ const provePhase = async (run: Run, input: ProveInput): Promise<Proof | undefine
   run.emit({ node: 'holder', step: 'witness.computed', status: 'completed' });
   if (!proof) {
     run.emit({ node: 'holder', step: 'proof.generated', status: 'rejected', durationMs, reason: PROVE_FAILED_OUTCOME.reason });
-    return undefined;
+    return;
   }
   run.emit({
     node: 'holder',

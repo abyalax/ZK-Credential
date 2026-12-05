@@ -50,7 +50,5 @@ export const findLatestTimestamp = async (repositoryRoot: string): Promise<strin
       .sort((a, b) => a.localeCompare(b))
       .reverse();
     return timestampFolders[0];
-  } catch {
-    return undefined;
-  }
+  } catch {}
 };

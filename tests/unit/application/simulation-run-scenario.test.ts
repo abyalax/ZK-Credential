@@ -88,15 +88,14 @@ describe('run orchestrator', () => {
     expect(summary.outcome).toEqual({ accepted: true, stage: 'verify', reason: 'ACCEPTED' });
   });
 
-  it.each(applicable.map((scenario) => [scenario.id, scenario.fullReason] as const))(
-    '%s ends with the reason P5 expects on B4 (%s)',
-    async (id, fullReason) => {
-      const { summary } = await runOn(id);
-      expect(summary.outcome.reason).toBe(fullReason);
-      expect(summary.outcome.accepted).toBe(fullReason === 'ACCEPTED');
-      expect(summary.outcome.stage).toBe(fullReason === 'PROVE_FAILED' ? 'prove' : 'verify');
-    },
-  );
+  it.each(
+    applicable.map((scenario) => [scenario.id, scenario.fullReason] as const),
+  )('%s ends with the reason P5 expects on B4 (%s)', async (id, fullReason) => {
+    const { summary } = await runOn(id);
+    expect(summary.outcome.reason).toBe(fullReason);
+    expect(summary.outcome.accepted).toBe(fullReason === 'ACCEPTED');
+    expect(summary.outcome.stage).toBe(fullReason === 'PROVE_FAILED' ? 'prove' : 'verify');
+  });
 
   it.each(applicable.map((scenario) => scenario.id))('%s keeps event order, public data and the rejecting node', async (id) => {
     const { events, summary } = await runOn(id);

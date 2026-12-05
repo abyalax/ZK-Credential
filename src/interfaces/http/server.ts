@@ -25,7 +25,7 @@ const closeServer = (server: Server): Promise<void> =>
   });
 
 export const startHttpServer = async (options: AppOptions, config: HttpConfig): Promise<RunningServer> => {
-  const { app, runs } = createApp(options);
+  const { app, runs } = await createApp(options);
   const server = await listening(app, config);
   const { port } = server.address() as AddressInfo;
   return {

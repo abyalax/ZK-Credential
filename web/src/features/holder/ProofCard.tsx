@@ -1,6 +1,7 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { Check, Copy, Send } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { formatCountdown, formatGpa, formatMs, shorten } from '@/shared';
 import { Button } from '@/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/card';
@@ -19,6 +20,7 @@ import {
 const THRESHOLDS = [200, 250, 300, 350, 375];
 
 function ProofResult() {
+  const { t } = useTranslation();
   const state = useAtomValue(proofStateAtom);
   const send = useSetAtom(sendPresentationAtom);
   const [sent, setSent] = useState(false);
@@ -32,8 +34,11 @@ function ProofResult() {
   return (
     <div className="grid gap-3 rounded-md border bg-secondary/50 p-3 text-sm">
       <p>
-        Proof dibuat dalam <strong>{formatMs(value.durationMs)}</strong>. Ukuran {value.sizeBytes} byte, payload{' '}
-        <code className="font-mono text-xs">{shorten(value.payload, 12, 6)}</code>.
+        {t('holder.proofCard.proofCreated', {
+          time: formatMs(value.durationMs),
+          size: value.sizeBytes,
+          payload: shorten(value.payload, 12, 6),
+        })}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -43,10 +48,10 @@ function ProofResult() {
             setSent(true);
           }}
         >
-          {sent ? <Check /> : <Send />} {sent ? 'Terkirim ke verifier' : 'Kirim ke verifier'}
+          {sent ? <Check /> : <Send />} {sent ? t('holder.proofCard.sentToVerifier') : t('holder.proofCard.sendToVerifier')}
         </Button>
         <Button size="sm" variant="outline" onClick={copy}>
-          {copied ? <Check /> : <Copy />} Salin presentasi
+          {copied ? <Check /> : <Copy />} {t('holder.proofCard.copyPresentation')}
         </Button>
       </div>
     </div>
@@ -54,6 +59,7 @@ function ProofResult() {
 }
 
 export function ProofCard() {
+  const { t } = useTranslation();
   const challenges = useAtomValue(openChallengesAtom);
   const [challenge, selectChallenge] = useAtom(selectedChallengeAtom);
   const [threshold, setThreshold] = useAtom(thresholdAtom);
@@ -67,16 +73,16 @@ export function ProofCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Buat proof</CardTitle>
-        <CardDescription>Bukti bahwa IPK memenuhi threshold, terikat ke satu challenge milik satu verifier.</CardDescription>
+        <CardTitle>{t('holder.proofCard.title')}</CardTitle>
+        <CardDescription>{t('holder.proofCard.description')}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <div className="grid gap-1.5">
-          <Label>Challenge dari verifier</Label>
+          <Label>{t('holder.proofCard.challengeFromVerifier')}</Label>
           <Select value={challenge} onValueChange={selectChallenge} disabled={challenges.length === 0}>
-            <SelectTrigger aria-label="Challenge dari verifier">
+            <SelectTrigger aria-label={t('holder.proofCard.challengeFromVerifier')}>
               <SelectValue
-                placeholder={challenges.length === 0 ? 'Belum ada challenge. Minta dari halaman Verifier.' : 'Pilih challenge'}
+                placeholder={challenges.length === 0 ? t('holder.proofCard.noChallenge') : t('holder.proofCard.selectChallenge')}
               />
             </SelectTrigger>
             <SelectContent>
@@ -89,9 +95,9 @@ export function ProofCard() {
           </Select>
         </div>
         <div className="grid gap-1.5">
-          <Label>Threshold IPK</Label>
+          <Label>{t('holder.proofCard.gpaThreshold')}</Label>
           <Select value={String(threshold)} onValueChange={(value) => setThreshold(Number(value))}>
-            <SelectTrigger aria-label="Threshold IPK">
+            <SelectTrigger aria-label={t('holder.proofCard.gpaThreshold')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -105,12 +111,12 @@ export function ProofCard() {
         </div>
         <Button
           disabled={proving || !active}
-          onClick={() => {
+          onClick={async () => {
             setStartedAt(Date.now());
-            create();
+            await create();
           }}
         >
-          {proving ? `Membuat proof… ${formatMs(now - startedAt)}` : 'Buat proof'}
+          {proving ? t('holder.proofCard.creating', { time: formatMs(now - startedAt) }) : t('holder.proofCard.createProof')}
         </Button>
         {state.status === 'error' && <p className="text-sm text-rejected">{state.message}</p>}
         <ProofResult />

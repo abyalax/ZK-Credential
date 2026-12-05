@@ -98,23 +98,32 @@ const isUpToDate = async (variant: string, sourceHash: string): Promise<boolean>
  */
 const compile = (variant: string): void => {
   const circom2 = require.resolve('circom2/cli.js');
-  const args = [
-    join('circuits', 'src', 'variants', `${variant}.circom`),
+  const inputFile = join(REPOSITORY_ROOT, 'circuits', 'src', 'variants', `${variant}.circom`);
+  const argsNative = [
+    `${variant}.circom`,
     '--r1cs',
     '--sym',
     ...(GENERATE_WASM ? ['--wasm'] : []),
-    '-o',
-    join('circuits', 'src', 'variants'),
     '-l',
-    join('circuits', 'src', 'templates'),
+    '..',
+    '-l',
+    join(REPOSITORY_ROOT, 'node_modules'),
+  ];
+  const argsCircom2 = [
+    inputFile,
+    '--r1cs',
+    '--sym',
+    ...(GENERATE_WASM ? ['--wasm'] : []),
+    '-l',
+    join('circuits', 'src'),
     '-l',
     'node_modules',
   ];
   try {
     if (NATIVE_CIRCOM) {
-      execFileSync(NATIVE_CIRCOM, args, { cwd: REPOSITORY_ROOT, stdio: 'inherit' });
+      execFileSync(NATIVE_CIRCOM, argsNative, { cwd: VARIANTS_DIR, stdio: 'inherit' });
     } else {
-      execFileSync(process.execPath, [circom2, ...args], {
+      execFileSync(process.execPath, [circom2, ...argsCircom2], {
         cwd: REPOSITORY_ROOT,
         stdio: 'inherit',
       });

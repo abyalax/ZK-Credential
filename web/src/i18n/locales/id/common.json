@@ -1,0 +1,189 @@
+{
+  "welcome": "Selamat Datang",
+  "error": "Error",
+  "success": "Berhasil",
+  "loading": "Memuat...",
+  "notFound": "Tidak Ditemukan",
+  "nav": {
+    "ariaLabel": "Halaman",
+    "simulator": "Simulator",
+    "tryYourself": "Coba sendiri:"
+  },
+  "demoLimits": {
+    "mockMode": "Mode mock",
+    "mockDescription": "Event dan proof di halaman ini dibuat skrip di browser, bukan Groth16 sungguhan. Waktu dan ukuran hanya contoh. Jalankan demo server dan set VITE_API_MODE=http untuk proof sungguhan.",
+    "replayMode": "Rekaman cadangan, bukan demo live",
+    "replayDescription": "Event di halaman ini adalah rekaman run sungguhan pada server demo ({{date}}), diputar ulang dengan jeda aslinya yang dibatasi. Tidak ada proof yang dibuat sekarang, dan hanya skenario yang direkam yang bisa dipilih. Halaman Issuer, Holder, dan Verifier butuh server live.",
+    "backToLive": "Kembali ke server live",
+    "liveFallback": "Demo live bermasalah?",
+    "openBackup": "Buka rekaman cadangan",
+    "limitations": "Batasan demo",
+    "limit1": "Proof dibuat di server (Node saja), jadi kunci privat holder ada di server. Ini penyederhanaan demo, bukan arsitektur klien yang sebenarnya.",
+    "limit2": "Event hanya membawa data publik. Kunci privat, atribut kredensial, dan secret tidak dikirim ke klien lewat SSE.",
+    "limit3": "Tanpa autentikasi: server hanya untuk localhost, bukan untuk jaringan publik.",
+    "limit4": "Trusted setup dan chain bersifat lokal dan tidak mewakili produksi. Gas di node Contract adalah angka referensi hasil P6 (estimateGas, hanya B4), bukan pengukuran run ini dan tidak dihitung ulang.",
+    "limit5": "Satu simulasi pada satu waktu. B4 membutuhkan sekitar 850 MB memori puncak."
+  },
+  "startupError": {
+    "title": "Demo tidak bisa dimulai",
+    "noRecordings": "Rekaman cadangan belum ada. Jalankan server (pnpm serve), lalu pnpm record:simulation, dan muat ulang halaman ini.",
+    "tryLive": "Coba server live",
+    "or": "atau",
+    "mockMode": "mode mock"
+  },
+  "pages": {
+    "simulator": {
+      "title": "Simulator",
+      "description": "Graf tetap dengan eksekusi realtime. Pilih konfigurasi dan skenario, lalu lihat node mana yang menolak dan kenapa."
+    },
+    "issuer": {
+      "title": "Issuer",
+      "description": "Institusi menerbitkan kredensial dan menandatanganinya. Holder menerima kredensial di wallet-nya."
+    },
+    "holder": {
+      "title": "Holder",
+      "description": "Mahasiswa menyimpan kredensial dan membuktikan IPK tanpa membuka nilai aslinya."
+    },
+    "verifier": {
+      "title": "Verifier",
+      "description": "Pihak penerima menentukan kebijakan, menerbitkan challenge, dan memeriksa presentasi dari holder."
+    }
+  },
+  "issuer": {
+    "issueForm": {
+      "title": "Terbitkan kredensial",
+      "description": "Data sintetis. IPK disimpan sebagai bilangan bulat × 100 agar muat di circuit.",
+      "studentNumber": "NIM",
+      "fullName": "Nama",
+      "degree": "Gelar",
+      "graduationDate": "Tanggal lulus",
+      "gpa": "IPK",
+      "signing": "Menandatangani...",
+      "issueCredential": "Terbitkan kredensial",
+      "issued": "Kredensial {{id}} diterbitkan dan masuk ke wallet holder."
+    },
+    "profileCard": {
+      "title": "Issuer",
+      "description": "Kunci publik issuer dan status registrasinya di kontrak IssuerRegistry.",
+      "id": "ID",
+      "publicKey": "Kunci publik",
+      "registration": "Registrasi",
+      "registered": "Terdaftar",
+      "notRegistered": "Belum terdaftar",
+      "loading": "Memuat profil issuer..."
+    },
+    "issuedList": {
+      "title": "Kredensial yang diterbitkan",
+      "empty": "Belum ada. Isi form di samping untuk menerbitkan kredensial pertama."
+    }
+  },
+  "holder": {
+    "walletCard": {
+      "title": "Wallet",
+      "description": "Kredensial yang diterima dari issuer. Hanya holder yang melihat isi lengkapnya.",
+      "empty": "Wallet kosong. Terbitkan kredensial lewat halaman Issuer.",
+      "ariaLabel": "Kredensial di wallet"
+    },
+    "proofCard": {
+      "title": "Buat proof",
+      "description": "Bukti bahwa IPK memenuhi threshold, terikat ke satu challenge milik satu verifier.",
+      "challengeFromVerifier": "Challenge dari verifier",
+      "noChallenge": "Belum ada challenge. Minta dari halaman Verifier.",
+      "selectChallenge": "Pilih challenge",
+      "gpaThreshold": "Threshold IPK",
+      "creating": "Membuat proof... {{time}}",
+      "createProof": "Buat proof",
+      "proofCreated": "Proof dibuat dalam {{time}}. Ukuran {{size}} byte, payload {{payload}}.",
+      "sentToVerifier": "Terkirim ke verifier",
+      "sendToVerifier": "Kirim ke verifier",
+      "copyPresentation": "Salin presentasi"
+    },
+    "disclosureCard": {
+      "title": "Yang dilihat verifier",
+      "description": "Blok hitam adalah nilai yang tidak pernah meninggalkan holder.",
+      "gpaClaim": "IPK pemegang kredensial ≥ {{gpa}}",
+      "selectCredential": "Pilih kredensial di wallet untuk melihat apa yang disembunyikan.",
+      "verifier": "Verifier",
+      "challenge": "Challenge",
+      "issuer": "Issuer"
+    }
+  },
+  "verifier": {
+    "challengeCard": {
+      "title": "Challenge",
+      "description": "Nonce sekali pakai milik verifier ini, berlaku {{minutes}} menit. Dikonsumsi hanya setelah proof terverifikasi.",
+      "createChallenge": "Buat challenge",
+      "noChallenge": "Belum ada challenge.",
+      "status": {
+        "issued": "Dibuat",
+        "consumed": "Dikonsumsi",
+        "expired": "Kedaluwarsa"
+      }
+    },
+    "policyCard": {
+      "title": "Kebijakan",
+      "description": "Apa yang dituntut verifier, terlepas dari apa yang disodorkan holder.",
+      "verifier": "Verifier",
+      "configuration": "Konfigurasi",
+      "configLabel": "B4 (model yang diusulkan)",
+      "minimumGpa": "IPK minimum"
+    },
+    "presentationCard": {
+      "title": "Presentasi dan hasil",
+      "description": "Presentasi dari holder di tab ini masuk otomatis. Dari tab lain, tempel JSON yang disalin holder.",
+      "ariaLabel": "JSON presentasi",
+      "placeholder": "Tempel JSON presentasi",
+      "presentationReceived": "Presentasi diterima: IPK ≥ {{gpa}}, challenge {{challenge}}.",
+      "checking": "Memeriksa...",
+      "checkPresentation": "Periksa presentasi",
+      "accepted": "Diterima",
+      "rejected": "Ditolak: {{reason}}",
+      "checkDuration": "Pemeriksaan {{time}}."
+    }
+  },
+  "simulator": {
+    "controls": {
+      "configuration": "Konfigurasi",
+      "scenario": "Skenario",
+      "stepByStep": "Langkah per langkah",
+      "nextStep": "Langkah berikutnya",
+      "stop": "Hentikan",
+      "run": "Jalankan"
+    },
+    "eventLog": {
+      "selectConfig": "Pilih konfigurasi dan skenario, lalu tekan Jalankan.",
+      "stepsWaiting": "{{count}} langkah menunggu.",
+      "status": {
+        "started": "Mulai",
+        "completed": "Selesai",
+        "rejected": "Ditolak"
+      }
+    },
+    "tabs": {
+      "steps": "Langkah",
+      "knowledge": "Yang diketahui verifier",
+      "compare": "Bandingkan"
+    },
+    "outcome": {
+      "runFailed": "Run gagal",
+      "runInProgress": "Server sedang menjalankan simulasi lain. Tunggu sampai selesai."
+    },
+    "steps": {
+      "credentialIssued": "Kredensial diterbitkan",
+      "challengeIssued": "Challenge diterbitkan",
+      "witnessComputed": "Witness dihitung",
+      "proofGenerated": "Proof dibuat",
+      "presentationSent": "Presentasi dikirim",
+      "preconditionsChecked": "Prasyarat diperiksa",
+      "issuerChecked": "Issuer dicek di registry",
+      "proofVerified": "Proof diverifikasi",
+      "challengeConsumed": "Challenge dikonsumsi"
+    },
+    "nodes": {
+      "issuer": "Issuer",
+      "holder": "Holder",
+      "verifier": "Verifier",
+      "contract": "Contract"
+    }
+  }
+}

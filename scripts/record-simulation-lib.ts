@@ -38,7 +38,7 @@ export interface SseMessage {
 
 const parseBlock = (block: string): SseMessage | undefined => {
   const lines = block.split(/\r?\n/).filter((line) => line !== '');
-  if (lines.length === 0) return undefined;
+  if (lines.length === 0) return;
   if (lines.every((line) => line.startsWith(':')))
     return { event: 'comment', data: lines.map((line) => line.slice(1).trim()).join(' ') };
   const field = (name: string): string[] =>
@@ -174,7 +174,7 @@ const readIndex = async (file: string): Promise<RecordingIndex | undefined> => {
   try {
     text = await readFile(file, 'utf8');
   } catch {
-    return undefined;
+    return;
   }
   const parsed = JSON.parse(text) as Partial<RecordingIndex>;
   if (parsed.version !== RECORDING_VERSION || !Array.isArray(parsed.recordings)) {

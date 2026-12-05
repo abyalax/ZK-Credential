@@ -46,7 +46,7 @@ const decodeJson = (value: string): Record<string, unknown> | undefined => {
       ? (parsed as Record<string, unknown>)
       : undefined;
   } catch {
-    return undefined;
+    return;
   }
 };
 
@@ -134,7 +134,7 @@ const disclosureName = (disclosure: string): string | undefined => {
     const parsed: unknown = JSON.parse(fromBase64url(disclosure).toString('utf8'));
     return Array.isArray(parsed) && typeof parsed[1] === 'string' ? parsed[1] : undefined;
   } catch {
-    return undefined;
+    return;
   }
 };
 

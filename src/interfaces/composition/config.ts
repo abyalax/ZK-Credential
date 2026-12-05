@@ -68,7 +68,7 @@ const integer = (env: Env, name: string, fallback: number): number => {
  * `ZK_MIN_ANONYMITY_SET` is set, so existing flows keep answering every threshold.
  */
 export const loadDisclosurePolicy = (env: Env): DisclosurePolicy | undefined => {
-  if (!(env.ZK_THRESHOLD_STEP?.trim() || env.ZK_MIN_ANONYMITY_SET?.trim())) return undefined;
+  if (!(env.ZK_THRESHOLD_STEP?.trim() || env.ZK_MIN_ANONYMITY_SET?.trim())) return;
   const policy = createDisclosurePolicy({
     thresholdStep: integer(env, 'ZK_THRESHOLD_STEP', 1),
     minAnonymitySet: integer(env, 'ZK_MIN_ANONYMITY_SET', 1),

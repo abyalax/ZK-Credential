@@ -1,0 +1,189 @@
+{
+  "welcome": "Welcome",
+  "error": "Error",
+  "success": "Success",
+  "loading": "Loading...",
+  "notFound": "Not Found",
+  "nav": {
+    "ariaLabel": "Pages",
+    "simulator": "Simulator",
+    "tryYourself": "Try yourself:"
+  },
+  "demoLimits": {
+    "mockMode": "Mock mode",
+    "mockDescription": "Events and proofs on this page are created by browser scripts, not real Groth16. Time and size are examples only. Run the demo server and set VITE_API_MODE=http for real proofs.",
+    "replayMode": "Backup recording, not live demo",
+    "replayDescription": "Events on this page are recordings of real runs on the demo server ({{date}}), replayed with original limited delays. No proofs are created now, and only recorded scenarios can be selected. Issuer, Holder, and Verifier pages need a live server.",
+    "backToLive": "Back to live server",
+    "liveFallback": "Live demo having issues?",
+    "openBackup": "Open backup recording",
+    "limitations": "Demo limitations",
+    "limit1": "Proofs are created on the server (Node only), so holder private keys are on the server. This is a demo simplification, not the actual client architecture.",
+    "limit2": "Events only carry public data. Private keys, credential attributes, and secrets are not sent to the client via SSE.",
+    "limit3": "No authentication: server is for localhost only, not for public networks.",
+    "limit4": "Trusted setup and chain are local and do not represent production. Gas on the Contract node is a reference number from P6 (estimateGas, B4 only), not a measurement of this run and not recalculated.",
+    "limit5": "One simulation at a time. B4 requires about 850 MB peak memory."
+  },
+  "startupError": {
+    "title": "Demo cannot start",
+    "noRecordings": "Backup recordings do not exist yet. Run the server (pnpm serve), then pnpm record:simulation, and reload this page.",
+    "tryLive": "Try live server",
+    "or": "or",
+    "mockMode": "mock mode"
+  },
+  "pages": {
+    "simulator": {
+      "title": "Simulator",
+      "description": "Fixed graph with realtime execution. Select configuration and scenario, then see which nodes reject and why."
+    },
+    "issuer": {
+      "title": "Issuer",
+      "description": "Institution issues credentials and signs them. Holder receives credentials in their wallet."
+    },
+    "holder": {
+      "title": "Holder",
+      "description": "Student stores credentials and proves GPA without revealing the actual value."
+    },
+    "verifier": {
+      "title": "Verifier",
+      "description": "Receiving party determines policy, issues challenges, and checks presentations from holder."
+    }
+  },
+  "issuer": {
+    "issueForm": {
+      "title": "Issue credential",
+      "description": "Synthetic data. GPA is stored as integer × 100 to fit in circuit.",
+      "studentNumber": "Student Number",
+      "fullName": "Name",
+      "degree": "Degree",
+      "graduationDate": "Graduation Date",
+      "gpa": "GPA",
+      "signing": "Signing...",
+      "issueCredential": "Issue credential",
+      "issued": "Credential {{id}} issued and added to holder wallet."
+    },
+    "profileCard": {
+      "title": "Issuer",
+      "description": "Issuer public key and its registration status in the IssuerRegistry contract.",
+      "id": "ID",
+      "publicKey": "Public key",
+      "registration": "Registration",
+      "registered": "Registered",
+      "notRegistered": "Not registered",
+      "loading": "Loading issuer profile..."
+    },
+    "issuedList": {
+      "title": "Issued credentials",
+      "empty": "None yet. Fill the form on the side to issue the first credential."
+    }
+  },
+  "holder": {
+    "walletCard": {
+      "title": "Wallet",
+      "description": "Credentials received from issuer. Only holder sees the full content.",
+      "empty": "Wallet is empty. Issue credentials through the Issuer page.",
+      "ariaLabel": "Credentials in wallet"
+    },
+    "proofCard": {
+      "title": "Create proof",
+      "description": "Proof that GPA meets threshold, bound to one challenge from one verifier.",
+      "challengeFromVerifier": "Challenge from verifier",
+      "noChallenge": "No challenge yet. Request from Verifier page.",
+      "selectChallenge": "Select challenge",
+      "gpaThreshold": "GPA Threshold",
+      "creating": "Creating proof... {{time}}",
+      "createProof": "Create proof",
+      "proofCreated": "Proof created in {{time}}. Size {{size}} bytes, payload {{payload}}.",
+      "sentToVerifier": "Sent to verifier",
+      "sendToVerifier": "Send to verifier",
+      "copyPresentation": "Copy presentation"
+    },
+    "disclosureCard": {
+      "title": "What verifier sees",
+      "description": "Black blocks are values that never leave the holder.",
+      "gpaClaim": "Credential holder GPA ≥ {{gpa}}",
+      "selectCredential": "Select a credential in the wallet to see what is hidden.",
+      "verifier": "Verifier",
+      "challenge": "Challenge",
+      "issuer": "Issuer"
+    }
+  },
+  "verifier": {
+    "challengeCard": {
+      "title": "Challenge",
+      "description": "One-time nonce belonging to this verifier, valid for {{minutes}} minutes. Consumed only after proof is verified.",
+      "createChallenge": "Create challenge",
+      "noChallenge": "No challenge yet.",
+      "status": {
+        "issued": "Created",
+        "consumed": "Consumed",
+        "expired": "Expired"
+      }
+    },
+    "policyCard": {
+      "title": "Policy",
+      "description": "What the verifier demands, regardless of what the holder offers.",
+      "verifier": "Verifier",
+      "configuration": "Configuration",
+      "configLabel": "B4 (proposed model)",
+      "minimumGpa": "Minimum GPA"
+    },
+    "presentationCard": {
+      "title": "Presentation and result",
+      "description": "Presentations from holder in this tab come in automatically. From other tabs, paste the JSON copied by holder.",
+      "ariaLabel": "Presentation JSON",
+      "placeholder": "Paste presentation JSON",
+      "presentationReceived": "Presentation received: GPA ≥ {{gpa}}, challenge {{challenge}}.",
+      "checking": "Checking...",
+      "checkPresentation": "Check presentation",
+      "accepted": "Accepted",
+      "rejected": "Rejected: {{reason}}",
+      "checkDuration": "Check took {{time}}."
+    }
+  },
+  "simulator": {
+    "controls": {
+      "configuration": "Configuration",
+      "scenario": "Scenario",
+      "stepByStep": "Step by step",
+      "nextStep": "Next step",
+      "stop": "Stop",
+      "run": "Run"
+    },
+    "eventLog": {
+      "selectConfig": "Select configuration and scenario, then press Run.",
+      "stepsWaiting": "{{count}} steps waiting.",
+      "status": {
+        "started": "Start",
+        "completed": "Complete",
+        "rejected": "Rejected"
+      }
+    },
+    "tabs": {
+      "steps": "Steps",
+      "knowledge": "Verifier knowledge",
+      "compare": "Compare"
+    },
+    "outcome": {
+      "runFailed": "Run failed",
+      "runInProgress": "Server is running another simulation. Wait until it finishes."
+    },
+    "steps": {
+      "credentialIssued": "Credential issued",
+      "challengeIssued": "Challenge issued",
+      "witnessComputed": "Witness computed",
+      "proofGenerated": "Proof generated",
+      "presentationSent": "Presentation sent",
+      "preconditionsChecked": "Preconditions checked",
+      "issuerChecked": "Issuer checked in registry",
+      "proofVerified": "Proof verified",
+      "challengeConsumed": "Challenge consumed"
+    },
+    "nodes": {
+      "issuer": "Issuer",
+      "holder": "Holder",
+      "verifier": "Verifier",
+      "contract": "Contract"
+    }
+  }
+}
