@@ -1,0 +1,25 @@
+import { OPERATIONS, type Operation } from './operations.js';
+
+const cell = (values: readonly string[] | string | undefined): string => {
+  if (values === undefined) return 'none';
+  const list = typeof values === 'string' ? [values] : values;
+  return list.map((value) => `\`${value}\``).join('<br>');
+};
+
+/** Markdown of `docs/ui/operations.md`, generated from the manifest so the table cannot drift (test T6). */
+export const renderOperationsDoc = (operations: readonly Operation[] = OPERATIONS): string =>
+  [
+    '# Operations',
+    '',
+    'Generated from `src/interfaces/operations.ts` by `pnpm docs:operations`. Do not edit by hand:',
+    'the test `tests/unit/interfaces/operations.test.ts` fails when this file differs from the manifest.',
+    '',
+    'Rule: every HTTP route has a CLI command (`docs/architecture/cli-first.md`).',
+    '',
+    '| Operation | Use case | CLI | HTTP |',
+    '| --- | --- | --- | --- |',
+    ...operations.map(
+      ({ id, useCase, cli, http }) => `| \`${id}\` | \`${useCase}\` | ${cell(`pnpm cli ${cli}`)} | ${cell(http)} |`,
+    ),
+    '',
+  ].join('\n');

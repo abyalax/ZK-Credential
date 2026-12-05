@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import type { Proof } from '../../../domain/index.js';
 import { asChallengeValue, asIssuerPublicKey, asProofPayload, asVerifierId, challengeStatus } from '../../../domain/index.js';
+import { challengeListingView, challengeView, verificationView } from '../../presenters/index.js';
 import { parseIssueChallenge, parseVerify } from '../parsing.js';
 import type { HttpServices } from '../services.js';
-import { challengeListingView, challengeView } from '../views.js';
 
 /** `GET|POST /api/verifier/challenges`, `POST /api/verifier/verifications`. */
 export const verifierRoutes = (services: HttpServices): Router => {
@@ -39,11 +39,7 @@ export const verifierRoutes = (services: HttpServices): Router => {
     });
     const durationMs = services.clock.now() - startedAt;
     // A protocol rejection is a normal result (HTTP 200), not a server error.
-    res.json(
-      verdict.ok
-        ? { accepted: true, stage: 'verify', reason: 'ACCEPTED', durationMs }
-        : { accepted: false, stage: 'verify', reason: verdict.error, durationMs },
-    );
+    res.json(verificationView(verdict, durationMs));
   });
 
   return router;

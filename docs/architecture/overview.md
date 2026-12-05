@@ -31,6 +31,11 @@ keeps `domain/` free of packages and Node built-ins.
 - Domain identifiers are branded strings; GPA is an integer scaled by 100 to fit a circuit field element.
 - Replay protection: challenges are verifier-scoped, single-use and time-limited. A challenge is
   consumed only after the proof verifies, so a forged proof cannot burn it.
+- CLI first (`docs/architecture/cli-first.md`): delivery order is domain, use case, CLI command, HTTP route, UI.
+  An HTTP route or UI operation without a CLI command is a defect; adapters stay thin and share presenters.
+  Definition of Done for an operation: use case with a `Result` error type and tests; CLI command with a
+  `runCli` test; entry in `src/interfaces/operations.ts` (T1 to T3 pass); shared presenter output and an entry
+  in `docs/command/cli.md`; no secret in flags; only then the HTTP route, gateway and UI.
 - always run `uvx exolot .` to analyze codebase after change, or spesific on file that u changed. see docs on README.md
 
 ## Avoid

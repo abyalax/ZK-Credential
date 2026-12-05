@@ -2,10 +2,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { makeListChallenges, makeListCredentials } from '../../src/application/index.js';
 import {
   createFileChallengeStore,
   createFileCredentialRepository,
   deployCredentialVerifierStack,
+  systemClock,
 } from '../../src/infrastructure/index.js';
 import type { CliContext } from '../../src/interfaces/cli/index.js';
 import { runCli } from '../../src/interfaces/cli/index.js';
@@ -49,6 +51,13 @@ beforeAll(async () => {
   context = {
     stateDir,
     runBench: async () => 0,
+    openReadSlice: () => ({
+      listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),
+      listChallenges: makeListChallenges({
+        challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
+        clock: systemClock,
+      }),
+    }),
     openContainer: () =>
       createContainer(config, {
         credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),
@@ -105,7 +114,7 @@ describe('CLI -> local chain -> rejected', () => {
   it('rejects replay of the same proof (exit code 2)', async () => {
     const replay = await run('verify', `--proof=${proofFile}`, `--verifier-id=${VERIFIER}`, '--threshold=3.50');
     expect(replay.code).toBe(2);
-    expect(replay.json).toEqual({ accepted: false, reason: 'CHALLENGE_ALREADY_USED' });
+    expect(replay.json).toMatchObject({ accepted: false, stage: 'verify', reason: 'CHALLENGE_ALREADY_USED' });
   });
 
   it('refuses to prove a threshold above the GPA', async () => {

@@ -32,6 +32,9 @@ describe('runCli', () => {
     let closed = false;
     const context = {
       stateDir: '.',
+      openReadSlice: () => {
+        throw new Error('read slice must not open for this command');
+      },
       openContainer: async () =>
         ({
           close: async () => {
@@ -43,6 +46,55 @@ describe('runCli', () => {
     expect(await runCli(['challenge'], io, context)).toBe(1);
     expect(errors.join('')).toContain('Missing required flag --verifier-id');
     expect(closed).toBe(true);
+  });
+});
+
+describe('read-only and catalog commands', () => {
+  const noContainer = (): Promise<Container> => {
+    throw new Error('container must not open');
+  };
+  const context = (slice: object) => ({
+    stateDir: '.',
+    openContainer: noContainer,
+    openReadSlice: () => slice as never,
+    runBench: async () => 0,
+  });
+
+  it('lists scenarios without a container and filters by configuration', async () => {
+    const all = capture();
+    expect(await runCli(['scenarios'], all.io, context({}))).toBe(0);
+    const catalog = JSON.parse(all.out.join('')) as { applicableConfigurations: string[] }[];
+    const served = capture();
+    await runCli(['scenarios', '--configuration=B4'], served.io, context({}));
+    const filtered = JSON.parse(served.out.join('')) as unknown[];
+    expect(filtered.length).toBeGreaterThan(0);
+    expect(filtered.length).toBeLessThan(catalog.length);
+  });
+
+  it('passes the verifier filter to the challenge listing', async () => {
+    const { io } = capture();
+    const seen: unknown[] = [];
+    const slice = {
+      listChallenges: async (filter: unknown) => {
+        seen.push(filter);
+        return [];
+      },
+    };
+    expect(await runCli(['challenges', '--verifier-id=v1'], io, context(slice))).toBe(0);
+    expect(await runCli(['challenges'], io, context(slice))).toBe(0);
+    expect(seen).toEqual([{ verifierId: 'v1' }, {}]);
+  });
+
+  it('rejects an unknown configuration or scenario before opening the container', async () => {
+    const bad = capture();
+    expect(await runCli(['scenarios', '--configuration=Z9'], bad.io, context({}))).toBe(1);
+    expect(bad.errors.join('')).toContain('--configuration must be one of');
+    const unknown = capture();
+    expect(await runCli(['run', '--configuration=B4', '--scenario=nope'], unknown.io, context({}))).toBe(1);
+    expect(unknown.errors.join('')).toContain('Operation failed: SCENARIO_UNKNOWN');
+    const notApplicable = capture();
+    expect(await runCli(['run', '--configuration=A', '--scenario=valid-accepted'], notApplicable.io, context({}))).toBe(1);
+    expect(notApplicable.errors.join('')).toContain('Operation failed: SCENARIO_NOT_APPLICABLE');
   });
 });
 

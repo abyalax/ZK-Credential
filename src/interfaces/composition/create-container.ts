@@ -13,6 +13,7 @@ import type {
   Randomness,
 } from '../../application/index.js';
 import {
+  listScenarios,
   makeGenerateProof,
   makeGetIssuerProfile,
   makeIssueChallenge,
@@ -91,6 +92,8 @@ const wireUseCases = (parts: UseCaseParts) => {
     getIssuerProfile: makeGetIssuerProfile({ issuer, issuers }),
     listCredentials: makeListCredentials({ credentials }),
     listChallenges: makeListChallenges({ challenges, clock }),
+    // Pure catalog read; kept on the container so every operation names one use case (operations.ts).
+    listScenarios,
     runScenario: makeRunScenario({
       issuer,
       issuers,

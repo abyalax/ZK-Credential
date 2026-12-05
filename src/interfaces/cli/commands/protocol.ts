@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { asChallengeValue, asCredentialId, asVerifierId, type Proof } from '../../../domain/index.js';
+import { asChallengeValue, asCredentialId, asVerifierId, challengeStatus, type Proof } from '../../../domain/index.js';
 import { writeJsonFile } from '../../../infrastructure/index.js';
+import { challengeView, credentialView, proofView, verificationView } from '../../presenters/index.js';
 import { CliError, parseGpa, requireFlag } from '../args.js';
 import { loadHolderKeys, printJson, statePath, withContainer } from '../context.js';
 import type { Command } from './types.js';
@@ -31,8 +32,8 @@ export const issue: Command = {
         gpa: parseGpa(requireFlag(args, 'gpa'), 'gpa'),
       });
       if (!result.ok) throw new CliError(`Issuing failed: ${result.error}`);
-      const { credential } = result.value;
-      printJson(io, { credentialId: credential.id, issuerId: credential.issuerId });
+      // `credentialId` is the key scripts already read; the rest is the shared `CredentialView`.
+      printJson(io, { credentialId: result.value.credential.id, ...credentialView(result.value) });
       return 0;
     }),
 };
@@ -47,7 +48,8 @@ export const challenge: Command = {
         verifierId: asVerifierId(requireFlag(args, 'verifier-id')),
         ...(ttl ? { ttlMs: Number(ttl) } : {}),
       });
-      printJson(io, issued);
+      const status = challengeStatus({ challenge: issued, consumedAt: undefined }, container.clock.now());
+      printJson(io, challengeView(issued, status));
       return 0;
     }),
 };
@@ -59,6 +61,7 @@ export const prove: Command = {
     withContainer(context, async (container) => {
       const holder = await loadHolderKeys(context);
       const challengeValue = requireFlag(args, 'challenge');
+      const startedAt = container.clock.now();
       const result = await container.generateProof({
         credentialId: asCredentialId(requireFlag(args, 'credential-id')),
         holderPrivateKey: holder.privateKey,
@@ -71,7 +74,9 @@ export const prove: Command = {
       if (!result.ok) throw new CliError(`Proving failed: ${result.error}`);
       const out = args.flags.get('out') ?? statePath(context, join('proofs', `${challengeValue}.json`));
       await writeJsonFile(out, result.value);
-      printJson(io, { proofFile: out, publicSignals: result.value.publicSignals });
+      // `proofFile` and `publicSignals` keep their place; size and duration come from the shared `proofView`.
+      const { publicSignals, sizeBytes, durationMs } = proofView(result.value, container.clock.now() - startedAt);
+      printJson(io, { proofFile: out, publicSignals, sizeBytes, durationMs });
       return 0;
     }),
 };
@@ -82,6 +87,7 @@ export const verify: Command = {
   run: (args, context, io) =>
     withContainer(context, async (container) => {
       const proof = parseProof(await readFile(requireFlag(args, 'proof'), 'utf8'));
+      const startedAt = container.clock.now();
       const result = await container.verifyCredential({
         proof,
         policy: {
@@ -89,11 +95,9 @@ export const verify: Command = {
           requiredGpaThreshold: parseGpa(requireFlag(args, 'threshold'), 'threshold'),
         },
       });
-      if (!result.ok) {
-        printJson(io, { accepted: false, reason: result.error });
-        return 2;
-      }
-      printJson(io, { accepted: true, ...result.value });
-      return 0;
+      const view = verificationView(result, container.clock.now() - startedAt);
+      // Accepted keeps the domain fields it printed before (issuerId, verifierId, gpaThreshold, verifiedAt).
+      printJson(io, result.ok ? { ...view, ...result.value } : view);
+      return result.ok ? 0 : 2;
     }),
 };

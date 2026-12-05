@@ -130,13 +130,25 @@ Configuration comes from `.env` (see `.env.example`; `ISSUER_PRIVATE_KEY` is req
 
 | Command           | Role           | Flags                                                                            |
 | ----------------- | -------------- | -------------------------------------------------------------------------------- |
+| `help`            | any            | none. Lists the commands                                                         |
 | `keygen`          | holder         | none. Writes `holder.json`, prints only the public key                           |
 | `register-issuer` | registry owner | none. Needs `REGISTRY_OWNER_PRIVATE_KEY`                                         |
 | `issue`           | issuer         | `--student-number --name --degree --graduation-date --gpa [--holder-public-key]` |
 | `challenge`       | verifier       | `--verifier-id [--ttl-ms]`                                                       |
 | `prove`           | holder         | `--credential-id --challenge --verifier-id --threshold [--out]`                  |
 | `verify`          | verifier       | `--proof --verifier-id --threshold`                                              |
+| `issuer-info`     | issuer         | none. Reads the on-chain registry, so the local chain must be running            |
+| `credentials`     | issuer, holder | `[--mine]`. `--mine` keeps credentials bound to the key in `holder.json`         |
+| `challenges`      | verifier       | `[--verifier-id]`. Newest first, status computed at the current time             |
+| `scenarios`       | researcher     | `[--configuration A\|SD\|B1\|B2\|B3\|B4]`. Catalog read, no chain needed          |
+| `run`             | researcher     | `--configuration --scenario`. NDJSON `RunEvent` lines, last line the `RunSummary` |
 | `bench`           | researcher     | passes flags to the P6 harness, e.g. `--runs=30 --no-gas B4`                     |
+
+`credentials`, `challenges` and `scenarios` only read the file stores or the catalog: they do not start
+the container, so they need neither the chain nor snarkjs. Output of every command uses the shared
+presenters (`src/interfaces/presenters/`), the same shapes as the HTTP API
+([operations.md](../ui/operations.md)). `run` exits `0` when the run completes, whatever the outcome,
+and `1` with `Operation failed: SCENARIO_UNKNOWN` or `SCENARIO_NOT_APPLICABLE`.
 
 GPA flags are decimals (`3.75`), never the scaled integer. Exit codes: `0` success, `1` error,
 `2` proof rejected by `verify`.

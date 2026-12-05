@@ -15,6 +15,9 @@ const help: Command = {
 
 const commands: readonly Command[] = [help, ...protocolCommands];
 
+/** Every registered command name, in help order (used by the operation manifest and the docs tests). */
+export const commandNames: readonly string[] = commands.map((command) => command.name);
+
 const helpText = (): string =>
   [
     'zk-credential CLI',

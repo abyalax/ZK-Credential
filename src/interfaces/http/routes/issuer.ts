@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { ok } from '../../../shared/index.js';
+import { credentialView, issuerView } from '../../presenters/index.js';
 import { parseIssueCredential } from '../parsing.js';
 import type { HttpServices } from '../services.js';
-import { credentialView, issuerView } from '../views.js';
 
 /** `GET /api/issuer`, `GET|POST /api/issuer/credentials`. */
 export const issuerRoutes = (services: HttpServices): Router => {

@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { makeListChallenges, makeListCredentials } from '../../application/index.js';
 import type { HolderPrivateKey, HolderPublicKey } from '../../domain/index.js';
 import { asHolderPrivateKey, asHolderPublicKey } from '../../domain/index.js';
 import {
@@ -6,6 +7,7 @@ import {
   createFileCredentialRepository,
   createFileDisclosureLedger,
   readJsonFile,
+  systemClock,
   writeJsonFile,
 } from '../../infrastructure/index.js';
 import type { Container } from '../composition/index.js';
@@ -19,11 +21,19 @@ export interface CliIo {
   readonly stderr: (text: string) => void;
 }
 
+/**
+ * What the read-only commands need (`credentials`, `challenges`). It is built from the file stores
+ * alone: no chain client and no snarkjs worker threads (docs/architecture/cli-first.md, section 9).
+ */
+export type ReadSlice = Pick<Container, 'listCredentials' | 'listChallenges'>;
+
 /** Everything the commands need from the outside world; tests inject their own. */
 export interface CliContext {
   /** Directory for credentials, challenges, holder keys and proofs (gitignored). */
   readonly stateDir: string;
   readonly openContainer: () => Promise<Container>;
+  /** Light slice for read-only commands; never starts the container. */
+  readonly openReadSlice: () => ReadSlice;
   /** Runs the benchmark harness with the given arguments and returns its exit code. */
   readonly runBench: (args: readonly string[]) => Promise<number>;
 }
@@ -38,6 +48,13 @@ export const createDefaultContext = (
   return {
     stateDir,
     runBench,
+    openReadSlice: () => ({
+      listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),
+      listChallenges: makeListChallenges({
+        challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
+        clock: systemClock,
+      }),
+    }),
     openContainer: () => {
       const policy = loadDisclosurePolicy(env);
       return createContainer(loadConfig(env), {

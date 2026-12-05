@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { listScenarios, resolveScenario } from '../../../application/index.js';
+import { resolveScenario } from '../../../application/index.js';
 import { HttpError } from '../http-error.js';
 import { parseStartRun } from '../parsing.js';
 import type { RunRegistry } from '../runs/run-registry.js';
@@ -11,7 +11,7 @@ export const runRoutes = (services: HttpServices, runs: RunRegistry): Router => 
   const router = Router();
 
   router.get('/scenarios', (_req, res) => {
-    res.json(listScenarios());
+    res.json(services.listScenarios());
   });
 
   router.post('/runs', (req, res) => {

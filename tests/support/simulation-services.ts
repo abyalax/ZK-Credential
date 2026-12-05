@@ -1,6 +1,7 @@
 import {
   type Clock,
   type HolderKeyring,
+  listScenarios,
   makeGenerateProof,
   makeGetIssuerProfile,
   makeIssueChallenge,
@@ -118,6 +119,7 @@ export const createSimulationServices = (
       getIssuerProfile: makeGetIssuerProfile({ issuer: testIssuer, issuers }),
       listCredentials: makeListCredentials({ credentials }),
       listChallenges: makeListChallenges({ challenges, clock }),
+      listScenarios,
       runScenario: makeRunScenario({
         issuer: testIssuer,
         issuers,

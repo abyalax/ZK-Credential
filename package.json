@@ -12,6 +12,7 @@
     "cli": "tsx src/interfaces/cli/main.ts",
     "serve": "tsx src/interfaces/http/main.ts",
     "client": "cd web && pnpm dev",
+    "docs:operations": "tsx scripts/generate-operations-doc.ts",
     "record:simulation": "tsx scripts/record-simulation.ts",
     "generate:issuer-key": "tsx scripts/generate-issuer-key.ts",
     "typecheck": "tsc --noEmit",

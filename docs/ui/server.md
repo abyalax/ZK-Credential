@@ -36,11 +36,11 @@ src/interfaces/http/
   create-app.ts    rakitan Express (guard localhost, JSON, router, error handler)
   routes/          issuer, holder, verifier, runs (scenarios, runs, SSE), docs
   parsing.ts       validasi badan permintaan -> 400 INVALID_REQUEST
-  views.ts         domain -> bentuk kawat (CredentialView dst.), tanpa tanda tangan issuer
   http-error.ts    HttpError dan pemeta galat -> { "error": "<KODE>" }
   local-only.ts    hanya hostname lokal (lawan DNS rebinding)
   runs/            run-registry (satu run, simpan event, replay) dan format SSE
   openapi/         schemas, paths, document
+src/interfaces/presenters/   domain -> bentuk kawat (CredentialView dst.), tanpa tanda tangan issuer; dipakai CLI dan HTTP
 src/application/
   simulation/            event run, katalog skenario, rencana alur, orkestrator `makeRunScenario`
   use-cases/       makeListCredentials, makeListChallenges, makeGetIssuerProfile (baru)

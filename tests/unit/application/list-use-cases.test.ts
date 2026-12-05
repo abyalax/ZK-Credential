@@ -31,6 +31,15 @@ describe('makeListChallenges', () => {
     harness.clock.advance(1_000);
     expect((await list())[0]).toMatchObject({ challenge: { value: challenge.value }, status: 'expired' });
   });
+
+  it('keeps only the challenges of the requested verifier', async () => {
+    const harness = createHarness();
+    await harness.issueChallenge({ verifierId: asVerifierId('v1'), ttlMs: 1_000 });
+    await harness.issueChallenge({ verifierId: asVerifierId('v2'), ttlMs: 1_000 });
+    const list = makeListChallenges({ challenges: harness.challenges, clock: harness.clock });
+    expect((await list({ verifierId: asVerifierId('v2') })).map(({ challenge }) => challenge.verifierId)).toEqual(['v2']);
+    expect(await list()).toHaveLength(2);
+  });
 });
 
 describe('makeGetIssuerProfile', () => {

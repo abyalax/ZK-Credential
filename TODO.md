@@ -276,23 +276,23 @@ Prasyarat: P11.3 selesai (`Command.feature` dan helper `allOn()` untuk test T1/T
 
 **P12.1 Presenters dan manifest**
 
-- [ ] Pindahkan `http/views.ts` ke `interfaces/presenters/`, dipakai CLI dan HTTP; key keluaran yang ada tidak dihapus
-- [ ] `interfaces/operations.ts` dengan operasi yang sudah ada (termasuk `features.show`) dan field `feature`; test T2 dan T3
+- [x] Pindahkan `http/views.ts` ke `interfaces/presenters/`, dipakai CLI dan HTTP; key keluaran yang ada tidak dihapus (CLI `challenge`, `prove`, `verify`, `issue` kini memakai presenter; key lama tetap, `tests/e2e/cli-flow.test.ts` diubah dari `toEqual` ke `toMatchObject` karena ada key baru)
+- [x] `interfaces/operations.ts` dengan operasi yang sudah ada; test T2 dan T3. Belum ada `features.show` dan field `feature` karena P11 belum dikerjakan; tambahkan setelah P11.3
 
 **P12.2 Perintah yang belum ada**
 
-- [ ] `issuer-info`, `credentials [--mine]`, `challenges [--verifier-id]` (filter menjadi input `makeListChallenges`), `scenarios`, dan `run` (NDJSON)
-- [ ] `scenarios` dan `run` bertag `simulation`
-- [ ] Light read slice (file store saja) untuk perintah baca-saja, tanpa `createContainer`
+- [x] `issuer-info`, `credentials [--mine]`, `challenges [--verifier-id]` (filter menjadi input `makeListChallenges`), `scenarios`, dan `run` (NDJSON)
+- [ ] `scenarios` dan `run` bertag `simulation` (menunggu `Command.feature` dari P11.3)
+- [x] Light read slice (file store saja) untuk perintah baca-saja, tanpa `createContainer`
 
 **P12.3 Parity tests**
 
-- [ ] T1 cakupan rute dan T4 paritas perilaku CLI vs HTTP, keduanya dengan `allOn()`; T5 perintah terdokumentasi; perbaiki temuannya
+- [x] T1 cakupan rute dan T4 paritas perilaku CLI vs HTTP; T5 perintah terdokumentasi; perbaiki temuannya (tanpa `allOn()` karena belum ada; `GET /api/openapi.json` ditambahkan ke `EXEMPT_ROUTES`, `listScenarios` masuk container dan `HttpServices`)
 
 **P12.4 Dokumentasi**
 
-- [ ] Daftar semua perintah di `docs/command/cli.md`; generate `docs/ui/operations.md` (T6); tambah kolom CLI di tabel `docs/ui/contract.md`
-- [ ] Tambah aturan CLI-first dan Definition of Done ke konvensi `docs/architecture/overview.md`
+- [x] Daftar semua perintah di `docs/command/cli.md`; generate `docs/ui/operations.md` (T6, `pnpm docs:operations`); tambah kolom CLI di tabel `docs/ui/contract.md`
+- [x] Tambah aturan CLI-first dan Definition of Done ke konvensi `docs/architecture/overview.md`
 
 ## P13 - Authentication and Authorization (`docs/architecture/authentication.md`)
 

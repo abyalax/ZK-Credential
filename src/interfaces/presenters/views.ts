@@ -1,5 +1,6 @@
 import type { ChallengeListing, IssuerProfile } from '../../application/index.js';
 import type { Challenge, ChallengeStatus, Proof, SignedCredential } from '../../domain/index.js';
+import type { Result } from '../../shared/index.js';
 
 /** Wire shapes of docs/ui/contract.md. Mapping is explicit field by field, so a new domain field never leaks by accident. */
 export interface CredentialView {
@@ -55,3 +56,17 @@ export const proofView = (proof: Proof, durationMs: number) => ({
   sizeBytes: Buffer.byteLength(proof.payload, 'utf8'),
   durationMs,
 });
+
+/** Outcome of `verify`: a protocol rejection is a normal result, not an error, in both adapters. */
+export interface VerificationView {
+  readonly accepted: boolean;
+  readonly stage: 'verify';
+  /** `ACCEPTED` or a domain `RejectionReason`. */
+  readonly reason: string;
+  readonly durationMs: number;
+}
+
+export const verificationView = (verdict: Result<unknown, string>, durationMs: number): VerificationView =>
+  verdict.ok
+    ? { accepted: true, stage: 'verify', reason: 'ACCEPTED', durationMs }
+    : { accepted: false, stage: 'verify', reason: verdict.error, durationMs };

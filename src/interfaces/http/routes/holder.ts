@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { asChallengeValue, asCredentialId, asVerifierId } from '../../../domain/index.js';
 import { ok } from '../../../shared/index.js';
+import { credentialView, proofView } from '../../presenters/index.js';
 import { parseCreateProof } from '../parsing.js';
 import type { HttpServices } from '../services.js';
-import { credentialView, proofView } from '../views.js';
 
 /** `GET /api/holder/credentials`, `POST /api/holder/proofs`. */
 export const holderRoutes = (services: HttpServices): Router => {

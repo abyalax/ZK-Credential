@@ -20,7 +20,7 @@ export type {
   IssueCredentialInput,
 } from './issue-credential.js';
 export { makeIssueCredential } from './issue-credential.js';
-export type { ChallengeListing, ListChallengesDeps } from './list-challenges.js';
+export type { ChallengeListing, ListChallengesDeps, ListChallengesFilter } from './list-challenges.js';
 export { makeListChallenges } from './list-challenges.js';
 export type { ListCredentialsDeps } from './list-credentials.js';
 export { makeListCredentials } from './list-credentials.js';

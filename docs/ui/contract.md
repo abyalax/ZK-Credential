@@ -82,19 +82,19 @@ harness P5).
 
 Tanda **(+)** berarti tambahan terhadap sketsa di `ui-simulation.md`.
 
-| Method dan path                         | Memanggil              | Body                                                       | Respons 200                                                          |
-| --------------------------------------- | ---------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------- |
-| `GET  /api/issuer` **(+)**              | konfigurasi + registry | -                                                          | `IssuerView`                                                         |
-| `GET  /api/issuer/credentials` **(+)**  | `CredentialRepository` | -                                                          | `CredentialView[]`                                                   |
-| `POST /api/issuer/credentials`          | `makeIssueCredential`  | `{ studentNumber, fullName, degree, graduationDate, gpa }` | `Result<CredentialView, IssueCredentialError>`                       |
-| `GET  /api/holder/credentials`          | `CredentialRepository` | -                                                          | `CredentialView[]`                                                   |
-| `POST /api/holder/proofs`               | `makeGenerateProof`    | `{ credentialId, challenge, verifierId, threshold }`       | `Result<ProofView, CreateProofError>`                                |
-| `GET  /api/verifier/challenges` **(+)** | `ChallengeStore`       | -                                                          | `ChallengeView[]` (terbaru dulu, status sudah dihitung dari `Clock`) |
-| `POST /api/verifier/challenges`         | `makeIssueChallenge`   | `{ verifierId, ttlMs }`                                    | `ChallengeView`                                                      |
-| `POST /api/verifier/verifications`      | `makeVerifyCredential` | `{ proof: ProofView, verifierId, requiredThreshold }`      | `Outcome & { durationMs }`                                           |
-| `GET  /api/scenarios`                   | katalog serangan       | -                                                          | `Scenario[]` (22 serangan dan 4 honest)                              |
-| `POST /api/runs`                        | orkestrator simulation | `{ configuration, scenarioId }`                            | 202 `{ runId }`                                                      |
-| `GET  /api/runs/:id/events`             | SSE                    | -                                                          | aliran event (bagian berikut)                                        |
+| Method dan path                         | Memanggil              | Body                                                       | Respons 200                                                          | CLI |
+| --------------------------------------- | ---------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------- | --- |
+| `GET  /api/issuer` **(+)**              | konfigurasi + registry | -                                                          | `IssuerView`                                                         | `issuer-info` |
+| `GET  /api/issuer/credentials` **(+)**  | `CredentialRepository` | -                                                          | `CredentialView[]`                                                   | `credentials` |
+| `POST /api/issuer/credentials`          | `makeIssueCredential`  | `{ studentNumber, fullName, degree, graduationDate, gpa }` | `Result<CredentialView, IssueCredentialError>`                       | `issue` |
+| `GET  /api/holder/credentials`          | `CredentialRepository` | -                                                          | `CredentialView[]`                                                   | `credentials --mine` |
+| `POST /api/holder/proofs`               | `makeGenerateProof`    | `{ credentialId, challenge, verifierId, threshold }`       | `Result<ProofView, CreateProofError>`                                | `prove` |
+| `GET  /api/verifier/challenges` **(+)** | `ChallengeStore`       | -                                                          | `ChallengeView[]` (terbaru dulu, status sudah dihitung dari `Clock`) | `challenges` |
+| `POST /api/verifier/challenges`         | `makeIssueChallenge`   | `{ verifierId, ttlMs }`                                    | `ChallengeView`                                                      | `challenge` |
+| `POST /api/verifier/verifications`      | `makeVerifyCredential` | `{ proof: ProofView, verifierId, requiredThreshold }`      | `Outcome & { durationMs }`                                           | `verify` |
+| `GET  /api/scenarios`                   | katalog serangan       | -                                                          | `Scenario[]` (22 serangan dan 4 honest)                              | `scenarios` |
+| `POST /api/runs`                        | orkestrator simulation | `{ configuration, scenarioId }`                            | 202 `{ runId }`                                                      | `run` |
+| `GET  /api/runs/:id/events`             | SSE                    | -                                                          | aliran event (bagian berikut)                                        | `run (NDJSON)` |
 
 Galat per endpoint:
 

@@ -73,11 +73,11 @@ export interface Operation {
   readonly id: string;          // 'credential.issue'
   readonly useCase: string;     // key of the Container, e.g. 'issueCredential'
   readonly cli: string;         // command name
-  readonly http?: string;       // 'POST /api/issuer/credentials'
+  readonly http?: readonly string[]; // ['POST /api/issuer/credentials']
   readonly feature?: FeatureName; // owning feature flag, if any
 }
 
-export const EXEMPT_ROUTES: readonly string[] = ['GET /api/docs'];
+export const EXEMPT_ROUTES: readonly string[] = ['GET /api/docs', 'GET /api/openapi.json'];
 export const OPERATIONS: readonly Operation[] = [ /* rows below */ ];
 ```
 
@@ -153,22 +153,22 @@ Independent of P11 and can run in parallel; P13 (auth) depends on the Definition
 
 **P12.1 Presenters and manifest**
 
-- [ ] Move `http/views.ts` to `interfaces/presenters/`, used by CLI and HTTP
-- [ ] Add `operations.ts` with the existing operations; tests T2 and T3
+- [x] Move `http/views.ts` to `interfaces/presenters/`, used by CLI and HTTP
+- [x] Add `operations.ts` with the existing operations; tests T2 and T3 (`features.show` and the `feature` field wait for P11.3)
 
 **P12.2 Missing commands**
 
-- [ ] `issuer-info`, `credentials`, `challenges` (with `verifierId` filter in `makeListChallenges`), `scenarios`, `run` (NDJSON)
-- [ ] Light read slice for read-only commands
+- [x] `issuer-info`, `credentials`, `challenges` (with `verifierId` filter in `makeListChallenges`), `scenarios`, `run` (NDJSON)
+- [x] Light read slice for read-only commands
 
 **P12.3 Parity tests**
 
-- [ ] T1 route coverage, T4 behavior parity, T5 documented commands; fix whatever they find
+- [x] T1 route coverage, T4 behavior parity, T5 documented commands; fix whatever they find
 
 **P12.4 Documentation**
 
-- [ ] List every command in `docs/command/cli.md`; generate `docs/ui/operations.md` (T6); add a CLI column to the table in `docs/ui/contract.md`
-- [ ] Add the CLI-first rule and the Definition of Done to `docs/architecture/overview.md` conventions
+- [x] List every command in `docs/command/cli.md`; generate `docs/ui/operations.md` (T6); add a CLI column to the table in `docs/ui/contract.md`
+- [x] Add the CLI-first rule and the Definition of Done to `docs/architecture/overview.md` conventions
 
 ## 13. Risks and non-goals
 
