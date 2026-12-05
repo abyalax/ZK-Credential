@@ -46,6 +46,7 @@ The design introduces authenticated HTTP access without changing the cryptograph
 | Account provisioning | CLI only                                                                          | Avoids a public registration surface                           |
 | CLI authentication   | Not required                                                                      | Local operator access is treated as the machine trust boundary |
 | Module boundary      | `identity` bounded context following repository layering                          | Preserves architecture boundary tests                          |
+| Activation           | Feature flag `auth` (see `feature-flag.md`); off means middleware and identity container are absent | No auth overhead in tests that must measure computation only   |
 
 ## Repository Constraints and Integration Context
 
@@ -760,25 +761,25 @@ Also test:
 
 ## Implementation Plan
 
-The current `TODO.md` ends at P10. This feature is proposed as **P11 — HTTP Authentication and Authorization**.
+The current `TODO.md` ends at P10. Feature Flag (P11) and CLI First (P12) come first; this feature is **P13 — HTTP Authentication and Authorization**.
 
 Each phase should be implemented incrementally, with tests added before moving to the next phase. `pnpm check` must pass before proceeding.
 
-### P11.1 — Identity Domain
+### P13.1 — Identity Domain
 
 - [ ] Implement `role`, `permission`, the role-to-permission matrix, and `can()`.
 - [ ] Implement user model, password policy, access claims, refresh-session rules, and login throttling.
 - [ ] Add table-driven unit tests for all domain rules.
 - [ ] Keep `boundaries.test.ts` passing.
 
-### P11.2 — Application Layer
+### P13.2 — Application Layer
 
 - [ ] Add identity ports.
 - [ ] Implement login, refresh, logout, authenticate, and change-password use cases.
 - [ ] Implement create-user, set-role, set-status, reset-password, revoke-sessions, and list-users use cases.
 - [ ] Add in-memory adapters and tests using a fake `Clock`.
 
-### P11.3 — Infrastructure
+### P13.3 — Infrastructure
 
 - [ ] Add `sqlite-database` and migration `0001`.
 - [ ] Implement SQLite user, refresh-token, and login-attempt repositories.
@@ -786,17 +787,17 @@ Each phase should be implemented incrementally, with tests added before moving t
 - [ ] Implement `jose-access-token-codec` and add a pinned `jose` dependency.
 - [ ] Run the repository contract suite against in-memory and SQLite adapters.
 
-### P11.4 — Composition and CLI
+### P13.4 — Composition and CLI
 
 - [ ] Add `loadIdentityConfig` and `createIdentityContainer`.
-- [ ] Compose the identity container into `createContainer`.
+- [ ] Compose the identity container into `createContainer` only when the `auth` feature flag is enabled (off: no SQLite connection, `ZK_JWT_SECRET` not read).
 - [ ] Update `.env.example`.
 - [ ] Add `auth-secret`, `auth-migrate`, `user-*`, and `session-revoke` commands.
 - [ ] Update `docs/command/cli.md`.
 
-### P11.5 — HTTP Layer
+### P13.5 — HTTP Layer
 
-- [ ] Implement cookies, `csrfGuard`, `authenticate`, and `requirePermission`.
+- [ ] Implement cookies, `csrfGuard`, `authenticate`, and `requirePermission`; mount them and `/api/auth/*` only when the `auth` feature flag is enabled (off: absent, not bypassed).
 - [ ] Add `/api/auth/*` routes.
 - [ ] Protect all existing HTTP routes.
 - [ ] Add holder credential ownership checks.
@@ -806,21 +807,21 @@ Each phase should be implemented incrementally, with tests added before moving t
 - [ ] Update `docs/ui/contract.md` (principles 1 and 4), `docs/ui/server.md`, and outdated comments in `config.ts` and `local-only.ts`.
 - [ ] Add role-by-route, CSRF, and cookie tests.
 
-### P11.6 — Web Application
+### P13.6 — Web Application
 
 - [ ] Add `AuthGateway` and `sessionAtom`.
 - [ ] Add single-flight refresh handling to `client.ts`.
-- [ ] Add `LoginPage` and role-based navigation.
+- [ ] Add `LoginPage` and role-based navigation, shown only when `features.auth` is enabled and the mode is `http`.
 - [ ] Preserve authentication bypass for `mock` and `replay` modes.
 
-### P11.7 — Documentation and Finalization
+### P13.7 — Documentation and Finalization
 
 - [ ] Add the concise feature document at `docs/architecture/auth.md`.
 - [ ] Document holder key-custody limitations in `threats-to-validity.md`.
 - [ ] Add the authentication helper to end-to-end tests.
 - [ ] Run `uvx exolot .` on changed files, following `docs/architecture/overview.md`.
 
-## Decisions Required Before P11.1
+## Decisions Required Before P13.1
 
 The following decisions should be resolved before implementation begins:
 

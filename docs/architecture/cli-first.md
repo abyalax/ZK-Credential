@@ -23,7 +23,7 @@ Why it matters for the thesis: the CLI is deterministic, scriptable and has no b
 | R5  | **Secrets never travel in flags.** Passwords and keys come from a hidden prompt or `--<name>-stdin`, and are never echoed.                                                                               |
 | R6  | **Non-interactive by default.** Commands read flags and files, print JSON, and exit. Prompts exist only for secrets.                                                                                     |
 | R7  | **Predictable exit codes.** 0 success, 1 failure, 2 proof rejected by `verify` (existing). Each command documents its codes in help.                                                                     |
-| R8  | **Flag-aware.** A command that belongs to a feature declares it, and disappears when the feature is off (see section 9).                                                                                 |
+| R8  | **Flag-aware.** A command that belongs to a feature declares it, and disappears when the feature is off (see section 11).                                                                                 |
 
 The CLI may offer more than the UI (setup, benchmarks, administration). The UI may never offer more than the CLI.
 

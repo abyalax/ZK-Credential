@@ -213,3 +213,95 @@ Notes:
 - [ ] Hardening opsional: cek on-curve untuk `R8` di `EdDSAPoseidonVerifier` (mengubah jumlah constraint dan verifier, sehingga seluruh P5/P6 harus diulang)
 - [ ] Putuskan kebijakan default disclosure (saat ini mati) dan tampilkan di UI simulasi
 - [ ] Jalankan `pnpm test:security` (termasuk `tests/security/mutation-soundness.test.ts`, belum pernah dieksekusi) dan isi hasilnya di bagian 3.2 `docs/research/imrad.md`
+
+## P11 - Feature Flag (`docs/architecture/feature-flag.md`)
+
+Dikerjakan lebih dulu: P12 memakai `Command.feature` dan P13 digerbang oleh flag `auth`. Flag hanya mengatur wiring adapter; use case dan domain inti tidak pernah membaca flag.
+
+**P11.1 Domain**
+
+- [ ] `src/domain/feature/`: `FeatureName`, katalog definisi (default, scope, pemilik), `FeatureSet`, `coreProfile()`, `allOn()`
+- [ ] `resolveFeatureSet(layers)` murni: default < file < alias env legacy < `ZK_FEATURES`; nama tak dikenal ditolak; sumber tiap flag dicatat
+- [ ] `parseFeatureOverrides` untuk sintaks `auth=on,simulation=off` dan `profile:core|all`
+- [ ] Unit test tabel untuk presedensi, sintaks, dan error; `boundaries.test.ts` tetap hijau
+
+**P11.2 Konfigurasi dan composition root**
+
+- [ ] `features.config.json` di root (versi 1) dan `readFeatureConfig` di `infrastructure/features/`
+- [ ] `loadFeatures(env)` di `interfaces/composition/`; fail fast bila file rusak
+- [ ] `ContainerOverrides.features` (default: default katalog, bukan env), `Container.resolveFeatures`, `makeResolveFeatures` di `application/features/`
+- [ ] Alias `ZK_THRESHOLD_STEP` dan `ZK_MIN_ANONYMITY_SET` menyalakan `disclosure-control` dengan peringatan deprecation; wiring `disclosure` di container hanya bila flag aktif
+- [ ] `.env.example`: `ZK_FEATURES` dan `ZK_FEATURES_FILE`
+
+**P11.3 CLI**
+
+- [ ] `Command.feature?`; `runCli` membangun tabel perintah dari `context.features`; perintah nonaktif keluar dengan exit 1 dan `FEATURE_DISABLED: <feature>` beserta hint; `help` memisahkan perintah nonaktif
+- [ ] Perintah `features` dengan `--assert-core` (exit 1 dan `MEASUREMENT_PROFILE_VIOLATION` bila ada fitur opsional aktif)
+- [ ] Test lewat `runCli`: aktif, nonaktif, hint, dan `--assert-core`
+
+**P11.4 HTTP**
+
+- [ ] `createApp({ services, features })` memasang router per flag; `GET /api/features` publik (hanya `name` dan `enabled`) dan berada sebelum `authenticate`
+- [ ] Prefix milik fitur nonaktif membalas 404 `FEATURE_DISABLED`; rute inti tidak tersentuh
+- [ ] `docsRoutes` dimuat lazy bila `api-docs` aktif; tambahkan `/features` ke OpenAPI
+- [ ] Banner fitur aktif saat server start; `tests/support/simulation-services.ts` ikut membawa `features`
+- [ ] Test matriks flag x rute: aktif berperilaku sama seperti sekarang, nonaktif membalas 404 `FEATURE_DISABLED`
+
+**P11.5 Client (web)**
+
+- [ ] `FeatureGateway` di `web/src/application/ports/`; adapter http (`/api/features`) dan adapter mock/replay (default build dan `VITE_FEATURES`)
+- [ ] `featuresAtom`, `useFeature`, dan `<Feature name>`; dipasang di composition root `main.tsx` sebelum render
+- [ ] `Nav` dan `routeAtom` hanya menampilkan rute fitur aktif; hash ke rute nonaktif jatuh ke rute aktif pertama
+- [ ] Salinan katalog di `web/src/domain/features.ts` dan test sinkronisasi dengan katalog server (pola `simulation-catalog-sync.test.ts`)
+
+**P11.6 Isolasi pengukuran** (bagian 9 dokumen)
+
+- [ ] `tests/unit/architecture/no-flags-in-core.test.ts`: use case, port, `proof-system/`, `cryptography/`, dan `chain/` tidak mengimpor `feature`
+- [ ] `tests/unit/architecture/measurement-isolation.test.ts`: `experiments/benchmarks/` dan `experiments/configurations/` tidak mengimpor `interfaces/`, identity, express, jose, atau `node:sqlite`
+- [ ] Harness: `assertCoreProfile` sebelum warm-up (di luar loop terukur); `--allow-features` hanya untuk eksperimen kontrol; `describeEnvironment()` mencatat `features` ke hasil
+- [ ] `runBench` mengirim `ZK_FEATURES=profile:core` ke proses anak
+- [ ] `analyze.ts` menolak membandingkan file hasil dengan profil berbeda kecuali `--cross-profile`
+- [ ] Opsional: eksperimen kontrol overhead flag (P6 profil core vs all-on), dilaporkan di `threats-to-validity.md`
+
+**P11.7 Dokumentasi dan finalisasi**
+
+- [ ] Tulis `docs/architecture/feature-flag.md`; tambah bagian flag di `docs/command/cli.md`
+- [ ] Amandemen `docs/ui/contract.md`: 404 `FEATURE_DISABLED` dan `GET /api/features`
+- [ ] Tambah aturan "flag hanya di wiring" ke konvensi `docs/architecture/overview.md`
+- [ ] `pnpm check` hijau; jalankan `uvx exolot .` pada file yang diubah
+
+## P12 - CLI First (`docs/architecture/cli-first.md`)
+
+Prasyarat: P11.3 selesai (`Command.feature` dan helper `allOn()` untuk test T1/T2). P12.1 boleh mulai paralel dengan P11.4 sampai P11.7.
+
+**P12.1 Presenters dan manifest**
+
+- [ ] Pindahkan `http/views.ts` ke `interfaces/presenters/`, dipakai CLI dan HTTP; key keluaran yang ada tidak dihapus
+- [ ] `interfaces/operations.ts` dengan operasi yang sudah ada (termasuk `features.show`) dan field `feature`; test T2 dan T3
+
+**P12.2 Perintah yang belum ada**
+
+- [ ] `issuer-info`, `credentials [--mine]`, `challenges [--verifier-id]` (filter menjadi input `makeListChallenges`), `scenarios`, dan `run` (NDJSON)
+- [ ] `scenarios` dan `run` bertag `simulation`
+- [ ] Light read slice (file store saja) untuk perintah baca-saja, tanpa `createContainer`
+
+**P12.3 Parity tests**
+
+- [ ] T1 cakupan rute dan T4 paritas perilaku CLI vs HTTP, keduanya dengan `allOn()`; T5 perintah terdokumentasi; perbaiki temuannya
+
+**P12.4 Dokumentasi**
+
+- [ ] Daftar semua perintah di `docs/command/cli.md`; generate `docs/ui/operations.md` (T6); tambah kolom CLI di tabel `docs/ui/contract.md`
+- [ ] Tambah aturan CLI-first dan Definition of Done ke konvensi `docs/architecture/overview.md`
+
+## P13 - Authentication and Authorization (`docs/architecture/authentication.md`)
+
+Prasyarat: P11 (flag `auth`) dan Definition of Done P12. Nomor sub-fase mengikuti dokumen auth setelah renumbering (sebelumnya P11.x).
+
+- [ ] **P13.1 Identity domain**: `role`, `permission`, `can()`, model user, kebijakan password, access claims, aturan refresh session, login throttling, test tabel
+- [ ] **P13.2 Application**: port identity; use case login, refresh, logout, authenticate, change-password, create-user, set-role, set-status, reset-password, revoke-sessions, list-users; adapter in-memory dan fake `Clock`
+- [ ] **P13.3 Infrastructure**: `sqlite-database` dan migrasi `0001`, repository SQLite, `scrypt-password-hasher`, `jose-access-token-codec` (versi `jose` dipin), suite kontrak repository
+- [ ] **P13.4 Composition dan CLI**: `loadIdentityConfig` dan `createIdentityContainer` dibuat hanya bila `auth` aktif (off: tidak membuka SQLite, tidak membaca `ZK_JWT_SECRET`); perintah `auth-secret`, `auth-migrate`, `user-*`, `session-revoke` bertag `auth`
+- [ ] **P13.5 HTTP**: cookies, `csrfGuard`, `authenticate`, `requirePermission`, dan `/api/auth/*` dipasang hanya bila `auth` aktif; lindungi semua rute; cek kepemilikan kredensial; putuskan `verifierId`; kode galat dan kunci i18n; skema OpenAPI `cookieAuth`; update `docs/ui/contract.md` (prinsip 1 dan 4), `docs/ui/server.md`, serta komentar di `config.ts` dan `local-only.ts`
+- [ ] **P13.6 Web**: `AuthGateway`, `sessionAtom`, refresh single-flight di `client.ts`, `LoginPage`, navigasi per role; login hanya tampil bila `features.auth` aktif dan mode `http`
+- [ ] **P13.7 Dokumentasi dan finalisasi**: `docs/architecture/auth.md`, batasan kustodi kunci holder di `threats-to-validity.md`, helper login di e2e, matriks test HTTP dengan `auth` on dan off, `uvx exolot .`
