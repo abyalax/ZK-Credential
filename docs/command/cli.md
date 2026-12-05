@@ -151,6 +151,25 @@ It is off unless one variable is set; the state lives in `.zk-state/disclosure.j
 
 `prove` then also fails with `THRESHOLD_NOT_ON_GRID` or `DISCLOSURE_BUDGET_EXHAUSTED`.
 
+### State Management
+
+State in `.zk-state/` must be managed carefully when keys or contracts change:
+
+| Action                                  | Files to Delete                     | Reason                                                                    |
+| --------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
+| Regenerate holder key (`pnpm cli keygen`) | `.zk-state/credentials.json`       | Old credentials are signed for the old holderPublicKey                    |
+| Regenerate issuer key (change `.env`)    | All files in `.zk-state/`           | All credentials are signed with the old issuer key                         |
+| Deploy new contract (mode http)           | `.zk-state/challenges.json`        | Challenges are bound to the old contract address on blockchain              |
+
+For a clean setup:
+```powershell
+Remove-Item .zk-state\* -Recurse -Force
+pnpm cli keygen
+pnpm cli register-issuer  # if using mode http
+```
+
+See [walkthrough.md](../ui/walkthrough.md#6-manajemen-state-zk-state) for detailed guidance.
+
 Run the CLI end-to-end test (real proofs, in-process Hardhat):
 
 ```bash

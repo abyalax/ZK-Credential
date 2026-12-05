@@ -35,8 +35,6 @@ keeps `domain/` free of packages and Node built-ins.
 
 ## Avoid
 
-`
-
 - `await` inside a loop
 - multiple params more than 4, consider to single object params
 - function with more than 50 lines, split it by responsibility

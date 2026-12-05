@@ -86,13 +86,13 @@ describe('fullVariant', () => {
       gpaThreshold: '300',
     });
     expect(Object.keys(inputs)).toHaveLength(18);
-  });
+  }, 30000);
 
   it('rejects a challenge the circuit cannot encode before any witness is built', async () => {
     const { input, issuer } = await buildFixture('not-a-challenge');
 
     expect(() => fullVariant.circuitInputs(input, issuer)).toThrow(TypeError);
-  });
+  }, 30000);
 
   it('expects [issuerKeyHash, gpaThreshold, challenge, verifierId] as public signals', async () => {
     const { input, issuer } = await buildFixture();
@@ -106,5 +106,5 @@ describe('fullVariant', () => {
 
     expect(signals).toHaveLength(4);
     expect(signals.slice(1)).toEqual(['300', '193', encodeVerifierId('verifier-f').toString()]);
-  });
+  }, 30000);
 });

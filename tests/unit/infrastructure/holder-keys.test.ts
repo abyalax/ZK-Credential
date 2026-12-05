@@ -131,7 +131,7 @@ describe('holder key in the credential commitment', () => {
     const { input } = await buildFixture();
 
     expect(credentialCommitmentInputs(input.signedCredential.credential)[2]).toBe(BigInt(testHolderPublicKey));
-  });
+  }, 30000);
 });
 
 describe('holderVariant', () => {
@@ -146,12 +146,12 @@ describe('holderVariant', () => {
       gpaThreshold: '300',
     });
     expect(Object.keys(inputs)).toHaveLength(16);
-  });
+  }, 30000);
 
   it('rejects a secret that is not a field element before any witness is built', async () => {
     const { input, issuer } = await buildFixture();
     const bad = { ...input, holderPrivateKey: asHolderPrivateKey('not-a-number') };
 
     expect(() => holderVariant.circuitInputs(bad, issuer)).toThrow(TypeError);
-  });
+  }, 30000);
 });

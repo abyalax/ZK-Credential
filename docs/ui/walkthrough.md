@@ -19,6 +19,9 @@ cd web && pnpm install && pnpm dev     # VITE_API_MODE=mock (bawaan)
 pnpm install
 pnpm setup:zk full && pnpm chain:sync && pnpm chain:build
 
+# Opsional: Hapus state lama jika perlu setup bersih (lihat section 6 untuk detail)
+# Remove-Item .zk-state\* -Recurse -Force
+
 # terminal 1
 pnpm chain:node
 # terminal 2
@@ -126,7 +129,69 @@ yang tidak benar, dan ikatan proof ke satu verifier.
 - **Simulator**: satu run pada satu waktu, run kedua mendapat `RUN_IN_PROGRESS`. Di mode http tiap run menerbitkan
   kredensial sungguhan yang ikut muncul di wallet.
 
-## 6. Pemicu penolakan manual di halaman peran
+## 6. Manajemen state (.zk-state/)
+
+State sistem tersimpan di `.zk-state/` dengan file-file berikut:
+- `holder.json` - key pair holder (publicKey, privateKey)
+- `credentials.json` - kredensial yang diterbitkan issuer
+- `challenges.json` - challenge yang diterbitkan verifier
+- `proofs/` - presentasi proof yang sudah dikirim
+
+### Kapan TIDAK perlu hapus state:
+- **Flow normal**: Issuer → Verifier (challenge) → Holder (proof) → Verifier (verify)
+- State yang sudah ada tetap bisa dipakai untuk skenario lain
+- Menjalankan ulang simulator dengan konfigurasi yang sama
+
+### Kapan PERLU hapus state:
+
+#### Jika regenerasi holder key (`pnpm cli keygen`)
+```powershell
+# Hapus kredensial lama (karena issuer ke holderPublicKey yang lama)
+Remove-Item .zk-state\credentials.json
+# Opsional: hapus challenges lama (masih bisa dipakai)
+# Remove-Item .zk-state\challenges.json
+# JANGAN hapus holder.json (ini yang baru kamu generate)
+```
+**Alasan**: Kredensial lama ditandatangani untuk holderPublicKey yang lama, tidak cocok dengan holderPrivateKey yang baru. Proof generation akan gagal dengan error "Assert Failed" di EdDSAPoseidonVerifier.
+
+#### Jika regenerasi issuer key (ubah `ISSUER_PRIVATE_KEY` di `.env`)
+```powershell
+# Hapus semua state karena issuer berubah
+Remove-Item .zk-state\*
+# Jalankan lagi:
+pnpm cli register-issuer
+pnpm chain:deploy  # jika pakai mode http
+```
+**Alasan**: Semua kredensial ditandatangani dengan issuer key lama, tidak valid dengan issuer key baru.
+
+#### Jika deploy contract baru (mode http)
+```powershell
+# Hapus challenges karena terikat ke contract lama
+Remove-Item .zk-state\challenges.json
+# Credentials dan holder key masih bisa dipakai
+```
+**Alasan**: Challenge terikat ke address contract di blockchain, contract baru berarti challenge lama tidak valid.
+
+### Setup bersih dari awal:
+```powershell
+# Hapus semua state lama
+Remove-Item .zk-state\* -Recurse -Force
+
+# Generate holder key baru
+pnpm cli keygen
+
+# Register issuer (mode http)
+pnpm cli register-issuer
+
+# Issue kredensial baru lewat UI atau CLI
+```
+
+### Tips:
+- Untuk development biasa, cukup hapus file yang spesifik berubah saja
+- State yang ada aman untuk dipakai di skenario simulator yang berbeda
+- Selalu backup `.zk-state/` sebelum menghapus jika perlu state lama untuk testing
+
+## 7. Pemicu penolakan manual di halaman peran
 
 | Cara                                                                 | Hasil                                                   |
 | -------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -136,7 +201,7 @@ yang tidak benar, dan ikatan proof ke satu verifier.
 | Issuer belum didaftarkan                                             | gagal terbit dengan petunjuk `pnpm cli register-issuer` |
 | Tunggu challenge lewat 5 menit                                       | status _Kedaluwarsa_, hilang dari pilihan Holder        |
 
-## 7. Cadangan sidang (rekaman)
+## 8. Cadangan sidang (rekaman)
 
 Siapkan sebelum sidang, di mesin yang akan dipakai, saat simulation live masih sehat:
 
@@ -150,7 +215,7 @@ Saat sidang, bila simulation live macet: klik "Buka rekaman cadangan" di dasar h
 terus terang bahwa itu rekaman run sungguhan, bukan eksekusi saat itu. Rekam ulang setelah mengubah circuit, kontrak, atau
 katalog, karena rekaman tidak ikut berubah. Video layar sebagai cadangan kedua tidak dibuat otomatis.
 
-## 8. Batasan
+## 9. Batasan
 
 - Di mode http, tab Bandingkan nonaktif karena server hanya melayani B4. Pakai mode mock untuk tabel perbandingan.
 - ID verifier di halaman Verifier terkunci `verifier-a`, jadi skenario "verifier salah" hanya bisa diperagakan lewat

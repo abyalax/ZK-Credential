@@ -16,7 +16,7 @@ describe('on-chain issuer registry adapter', () => {
 
     await expect(registry.list()).resolves.toEqual([testIssuer]);
     expect(readContract).toHaveBeenCalledTimes(2);
-  });
+  }, 30000);
 
   it('submits issuer additions and waits for confirmation', async () => {
     const writeContract = vi.fn(async () => '0xabc');

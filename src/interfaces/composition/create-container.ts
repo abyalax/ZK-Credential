@@ -115,14 +115,12 @@ export const createContainer = async (config: AppConfig, overrides: ContainerOve
       transport: http(chain.rpcUrl),
       ...(chain.registryOwnerPrivateKey ? { account: privateKeyToAccount(chain.registryOwnerPrivateKey) } : {}),
     });
-
   const signer = await createEddsaCredentialSigner(config.issuer.privateKey);
   const issuer: Issuer = {
     id: asIssuerId(config.issuer.id),
     name: config.issuer.name,
     publicKey: signer.publicKey,
   };
-
   const issuers = createOnChainIssuerRegistry({
     publicClient,
     walletClient,
