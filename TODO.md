@@ -307,10 +307,10 @@ Prasyarat: P11 (flag `auth`) dan Definition of Done P12. Nomor sub-fase mengikut
 
 ### P13.2 — Application Layer
 
-- [ ] Add identity ports.
-- [ ] Implement login, refresh, logout, authenticate, and change-password use cases.
-- [ ] Implement create-user, set-role, set-status, reset-password, revoke-sessions, and list-users use cases.
-- [ ] Add in-memory adapters and tests using a fake `Clock`.
+- [x] Add identity ports.
+- [x] Implement login, refresh, logout, authenticate, and change-password use cases.
+- [x] Implement create-user, set-role, set-status, reset-password, revoke-sessions, and list-users use cases.
+- [x] Add in-memory adapters and tests using a fake `Clock`.
 
 ### P13.3 — Infrastructure
 
