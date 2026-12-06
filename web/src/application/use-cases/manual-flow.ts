@@ -1,4 +1,4 @@
-import type { ChallengeView, CreateProofInput, IssueCredentialInput, Outcome, ProofView, VerifyInput } from '@/domain';
+import type { ChallengeView, CreateProofInput, IssueCredentialInput, Outcome, VerifyInput } from '@/domain';
 import type { HolderGateway, IssueChallengeInput, IssuerGateway, VerifierGateway } from '../ports';
 
 /** Thin use cases for the role pages. They exist so that features never talk to a gateway directly. */
@@ -16,4 +16,4 @@ export const makeVerifyPresentation =
   (input: VerifyInput): Promise<Outcome & { readonly durationMs: number }> =>
     verifier.verify(input);
 
-export type { ProofView };
+export type { ProofView } from '@/domain'

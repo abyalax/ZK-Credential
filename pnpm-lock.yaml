@@ -196,6 +196,9 @@ importers:
       i18next-http-middleware:
         specifier: ^3.11.1
         version: 3.11.1
+      jose:
+        specifier: 6.3.0
+        version: 6.3.0
       snarkjs:
         specifier: 0.7.6
         version: 0.7.6
@@ -3099,6 +3102,9 @@ packages:
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
+
+  jose@6.3.0:
+    resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
 
   jotai@3.0.2:
     resolution: {integrity: sha512-1h+H6BQN+D048zv8hRGVeNxghxRLFZCB+l2WhFe7RhRiF0JlC8516G2BtRUXhPvMQTGB9OHst2N/BW9aNpp5aA==}
@@ -7540,6 +7546,8 @@ snapshots:
       picocolors: 1.1.1
 
   jiti@2.7.0: {}
+
+  jose@6.3.0: {}
 
   jotai@3.0.2(@types/react@19.3.0)(react@19.3.1):
     optionalDependencies:

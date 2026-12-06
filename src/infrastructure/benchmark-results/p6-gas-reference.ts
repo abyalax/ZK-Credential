@@ -38,5 +38,4 @@ export const loadP6GasReference = (resultsDir: string = P6_RESULTS_DIR): GasRefe
     const gas = gasOf(join(resultsDir, runId, 'gas', 'p6-benchmark.json'));
     if (gas !== undefined) return { verifyCredentialGas: gas, runId };
   }
-  return;
 };

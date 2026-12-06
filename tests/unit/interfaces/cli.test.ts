@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { defaultFeatureSet } from '../../../src/domain/feature/index.js';
 import { parseArgs, parseGpa, runCli } from '../../../src/interfaces/cli/index.js';
 import type { Container } from '../../../src/interfaces/composition/index.js';
 
@@ -32,6 +33,7 @@ describe('runCli', () => {
     let closed = false;
     const context = {
       stateDir: '.',
+      features: defaultFeatureSet(),
       openReadSlice: () => {
         throw new Error('read slice must not open for this command');
       },
@@ -55,6 +57,7 @@ describe('read-only and catalog commands', () => {
   };
   const context = (slice: object) => ({
     stateDir: '.',
+    features: defaultFeatureSet(),
     openContainer: noContainer,
     openReadSlice: () => slice as never,
     runBench: async () => 0,

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeListChallenges, makeListCredentials } from '../../src/application/index.js';
+import { defaultFeatureSet } from '../../src/domain/feature/index.js';
 import {
   createFileChallengeStore,
   createFileCredentialRepository,
@@ -50,6 +51,7 @@ beforeAll(async () => {
   });
   context = {
     stateDir,
+    features: defaultFeatureSet(),
     runBench: async () => 0,
     openReadSlice: () => ({
       listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),

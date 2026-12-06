@@ -1,5 +1,7 @@
 import { join } from 'node:path';
 import { makeListChallenges, makeListCredentials } from '../../application/index.js';
+import type { FeatureSet } from '../../domain/feature/index.js';
+import { defaultFeatureSet } from '../../domain/feature/index.js';
 import type { HolderPrivateKey, HolderPublicKey } from '../../domain/index.js';
 import { asHolderPrivateKey, asHolderPublicKey } from '../../domain/index.js';
 import {
@@ -31,6 +33,8 @@ export type ReadSlice = Pick<Container, 'listCredentials' | 'listChallenges'>;
 export interface CliContext {
   /** Directory for credentials, challenges, holder keys and proofs (gitignored). */
   readonly stateDir: string;
+  /** Resolved feature set; commands use this to check if their feature is enabled. */
+  readonly features: FeatureSet;
   readonly openContainer: () => Promise<Container>;
   /** Light slice for read-only commands; never starts the container. */
   readonly openReadSlice: () => ReadSlice;
@@ -47,6 +51,7 @@ export const createDefaultContext = (
   const stateDir = resolveStateDir(env);
   return {
     stateDir,
+    features: defaultFeatureSet(),
     runBench,
     openReadSlice: () => ({
       listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),

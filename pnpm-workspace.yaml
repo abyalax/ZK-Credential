@@ -8,6 +8,7 @@ allowBuilds:
   vue-demi: true
 minimumReleaseAgeExclude:
   - lucide-react@1.79.0
+  - jose@6.3.0
 permissions:
   hardhat:
     skills: [hardhat, hardhat-toolbox-mocha-ethers, hardhat-toolbox-viem]

@@ -29,9 +29,9 @@ export function IssueForm() {
   const set = (key: keyof typeof values) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setValues((previous) => ({ ...previous, [key]: event.target.value }));
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    issue({ ...values, gpa: parseGpa(values.gpa) ?? Number.NaN });
+    await issue({ ...values, gpa: parseGpa(values.gpa) ?? Number.NaN });
   };
 
   return (

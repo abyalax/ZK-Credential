@@ -90,7 +90,7 @@ export const createMockVerifier = (state: MockState): VerifierGateway => ({
     if (claims.verifierId !== verifierId) return reject('CHALLENGE_VERIFIER_MISMATCH');
     if (claims.gpaThreshold < requiredThreshold) return reject('THRESHOLD_BELOW_REQUIRED');
     const stored = state.challenges.find((challenge) => challenge.value === claims.challenge);
-    if (!stored || stored.verifierId !== verifierId) return reject('CHALLENGE_UNKNOWN');
+    if (stored?.verifierId !== verifierId) return reject('CHALLENGE_UNKNOWN');
     const status = statusOf(stored, Date.now());
     if (status === 'consumed') return reject('CHALLENGE_ALREADY_USED');
     if (status === 'expired') return reject('CHALLENGE_EXPIRED');

@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { defaultFeatureSet } from '../../src/domain/feature/index.js';
 import { type CliContext, runCli } from '../../src/interfaces/cli/index.js';
 import type { Container } from '../../src/interfaces/composition/index.js';
 import { createApp } from '../../src/interfaces/http/index.js';
@@ -69,6 +70,7 @@ beforeAll(async () => {
   await writeFile(join(stateDir, 'holder.json'), JSON.stringify(simulationHolder), 'utf8');
   context = {
     stateDir,
+    features: defaultFeatureSet(),
     runBench: async () => 0,
     openReadSlice: () => cliSide,
     openContainer: async () => ({ ...cliSide, close: async () => undefined }) as unknown as Container,

@@ -1,5 +1,12 @@
-import type { Clock, CredentialSigner, ProofEngine, Randomness } from '../../src/application/index.js';
-import type { Issuer, Proof } from '../../src/domain/index.js';
+import type {
+  AccessTokenCodec,
+  Clock,
+  CredentialSigner,
+  PasswordHasher,
+  ProofEngine,
+  Randomness,
+} from '../../src/application/index.js';
+import type { AccessClaims, Issuer, Proof } from '../../src/domain/index.js';
 import {
   asHolderPrivateKey,
   asHolderPublicKey,
@@ -8,6 +15,7 @@ import {
   asIssuerSignature,
   asProofPayload,
 } from '../../src/domain/index.js';
+import { err, ok } from '../../src/shared/index.js';
 
 /** Test doubles only: nothing here is cryptographically meaningful. */
 
@@ -65,4 +73,28 @@ export const createFakeProofEngine = (issuer: Issuer = testIssuer): ProofEngine 
     },
   }),
   verify: async (proof) => proof.payload === VALID_PAYLOAD,
+});
+
+const FAKE_HASH_PREFIX = 'fake-hash:';
+
+/** Reversible, non-cryptographic stand-in for `scrypt-password-hasher`; fast enough for large test suites. */
+export const createFakePasswordHasher = (): PasswordHasher => ({
+  hash: async (password) => `${FAKE_HASH_PREFIX}${password}`,
+  verify: async (password, storedHash) => storedHash === `${FAKE_HASH_PREFIX}${password}`,
+});
+
+const FAKE_TOKEN_PREFIX = 'fake-token:';
+
+/** Round-trips claims through JSON with no real signature; keeps application-layer tests independent of `jose`. */
+export const createFakeAccessTokenCodec = (): AccessTokenCodec => ({
+  sign: async (claims) => `${FAKE_TOKEN_PREFIX}${encodeURIComponent(JSON.stringify(claims))}`,
+  verify: async (token) => {
+    if (!token.startsWith(FAKE_TOKEN_PREFIX)) return err('ACCESS_TOKEN_INVALID');
+    try {
+      const claims = JSON.parse(decodeURIComponent(token.slice(FAKE_TOKEN_PREFIX.length))) as AccessClaims;
+      return ok(claims);
+    } catch {
+      return err('ACCESS_TOKEN_INVALID');
+    }
+  },
 });

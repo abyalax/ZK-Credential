@@ -9,7 +9,7 @@ export const createInMemoryDisclosureLedger = (): DisclosureLedger => {
   return {
     update: (credentialId, decide) =>
       serial(async () => {
-        const { next, result } = decide(entries.get(credentialId) ?? INITIAL_GPA_KNOWLEDGE);
+        const { next, result } = await decide(entries.get(credentialId) ?? INITIAL_GPA_KNOWLEDGE);
         if (next) entries.set(credentialId, next);
         return result;
       }),

@@ -1,0 +1,29 @@
+import { evaluatePassword, normalizeUsername, type PasswordRejection } from '../../domain/index.js';
+import { err, ok, type Result } from '../../shared/index.js';
+import type { Clock } from '../ports/index.js';
+import type { PasswordHasher, RefreshTokenStore, UserRepository } from './ports.js';
+
+export type ResetPasswordError = 'USER_NOT_FOUND' | PasswordRejection;
+
+export interface ResetPasswordDeps {
+  readonly users: UserRepository;
+  readonly hasher: PasswordHasher;
+  readonly refreshTokens: RefreshTokenStore;
+  readonly clock: Clock;
+}
+
+/** Admin-initiated reset (CLI `user-reset-password`), distinct from self-service `change-password`: no current password is checked. Revokes every session on the account. */
+export const makeResetPassword =
+  (deps: ResetPasswordDeps) =>
+  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {
+    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));
+    if (!existing) return err('USER_NOT_FOUND');
+
+    const evaluated = evaluatePassword(input.newPassword, existing.user.username);
+    if (!evaluated.ok) return err(evaluated.error);
+
+    const now = deps.clock.now();
+    await deps.users.updatePasswordHash(existing.user.id, await deps.hasher.hash(evaluated.value), now);
+    await deps.refreshTokens.revokeAllForUser(existing.user.id, now);
+    return ok(undefined);
+  };

@@ -211,8 +211,7 @@ const verifyIssuerPart = (
   trustedIssuers: ReadonlyMap<string, KeyObject>,
 ): Result<IssuerChecked, SdJwtRejection> => {
   const jwt = parseJwt(jwtPart);
-  if (!jwt || jwt.header.typ !== ISSUER_JWT_TYP || jwt.payload._sd_alg !== SD_ALG) return err('SD_JWT_MALFORMED');
-
+  if (jwt?.header?.typ !== ISSUER_JWT_TYP || jwt.payload?._sd_alg !== SD_ALG) return err('SD_JWT_MALFORMED');
   const issuer = typeof jwt.payload.iss === 'string' ? jwt.payload.iss : undefined;
   const issuerKey = issuer ? trustedIssuers.get(issuer) : undefined;
   if (issuer === undefined || !issuerKey) return err('ISSUER_NOT_REGISTERED');
