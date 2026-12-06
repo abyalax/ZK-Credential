@@ -298,10 +298,58 @@ Prasyarat: P11.3 selesai (`Command.feature` dan helper `allOn()` untuk test T1/T
 
 Prasyarat: P11 (flag `auth`) dan Definition of Done P12. Nomor sub-fase mengikuti dokumen auth setelah renumbering (sebelumnya P11.x).
 
-- [ ] **P13.1 Identity domain**: `role`, `permission`, `can()`, model user, kebijakan password, access claims, aturan refresh session, login throttling, test tabel
-- [ ] **P13.2 Application**: port identity; use case login, refresh, logout, authenticate, change-password, create-user, set-role, set-status, reset-password, revoke-sessions, list-users; adapter in-memory dan fake `Clock`
-- [ ] **P13.3 Infrastructure**: `sqlite-database` dan migrasi `0001`, repository SQLite, `scrypt-password-hasher`, `jose-access-token-codec` (versi `jose` dipin), suite kontrak repository
-- [ ] **P13.4 Composition dan CLI**: `loadIdentityConfig` dan `createIdentityContainer` dibuat hanya bila `auth` aktif (off: tidak membuka SQLite, tidak membaca `ZK_JWT_SECRET`); perintah `auth-secret`, `auth-migrate`, `user-*`, `session-revoke` bertag `auth`
-- [ ] **P13.5 HTTP**: cookies, `csrfGuard`, `authenticate`, `requirePermission`, dan `/api/auth/*` dipasang hanya bila `auth` aktif; lindungi semua rute; cek kepemilikan kredensial; putuskan `verifierId`; kode galat dan kunci i18n; skema OpenAPI `cookieAuth`; update `docs/ui/contract.md` (prinsip 1 dan 4), `docs/ui/server.md`, serta komentar di `config.ts` dan `local-only.ts`
-- [ ] **P13.6 Web**: `AuthGateway`, `sessionAtom`, refresh single-flight di `client.ts`, `LoginPage`, navigasi per role; login hanya tampil bila `features.auth` aktif dan mode `http`
-- [ ] **P13.7 Dokumentasi dan finalisasi**: `docs/architecture/auth.md`, batasan kustodi kunci holder di `threats-to-validity.md`, helper login di e2e, matriks test HTTP dengan `auth` on dan off, `uvx exolot .`
+### P13.1 — Identity Domain
+
+- [ ] Implement `role`, `permission`, the role-to-permission matrix, and `can()`.
+- [ ] Implement user model, password policy, access claims, refresh-session rules, and login throttling.
+- [ ] Add table-driven unit tests for all domain rules.
+- [ ] Keep `boundaries.test.ts` passing.
+
+### P13.2 — Application Layer
+
+- [ ] Add identity ports.
+- [ ] Implement login, refresh, logout, authenticate, and change-password use cases.
+- [ ] Implement create-user, set-role, set-status, reset-password, revoke-sessions, and list-users use cases.
+- [ ] Add in-memory adapters and tests using a fake `Clock`.
+
+### P13.3 — Infrastructure
+
+- [ ] Add `sqlite-database` and migration `0001`.
+- [ ] Implement SQLite user, refresh-token, and login-attempt repositories.
+- [ ] Implement `scrypt-password-hasher`.
+- [ ] Implement `jose-access-token-codec` and add a pinned `jose` dependency.
+- [ ] Run the repository contract suite against in-memory and SQLite adapters.
+
+### P13.4 — Composition and CLI
+
+- [ ] Add `loadIdentityConfig` and `createIdentityContainer`.
+- [ ] Compose the identity container into `createContainer` only when the `auth` feature flag is enabled (off: no SQLite connection, `ZK_JWT_SECRET` not read).
+- [ ] Update `.env.example`.
+- [ ] Add `auth-secret`, `auth-migrate`, `user-*`, and `session-revoke` commands.
+- [ ] Update `docs/command/cli.md`.
+
+### P13.5 — HTTP Layer
+
+- [ ] Implement cookies, `csrfGuard`, `authenticate`, and `requirePermission`; mount them and `/api/auth/*` only when the `auth` feature flag is enabled (off: absent, not bypassed).
+- [ ] Add `/api/auth/*` routes.
+- [ ] Protect all existing HTTP routes.
+- [ ] Add holder credential ownership checks.
+- [ ] Decide and implement verifier ownership behavior (follow-up decision 4).
+- [ ] Add error codes and localization keys.
+- [ ] Add the OpenAPI `cookieAuth` scheme.
+- [ ] Update `docs/ui/contract.md` (principles 1 and 4), `docs/ui/server.md`, and outdated comments in `config.ts` and `local-only.ts`.
+- [ ] Add role-by-route, CSRF, and cookie tests.
+
+### P13.6 — Web Application
+
+- [ ] Add `AuthGateway` and `sessionAtom`.
+- [ ] Add single-flight refresh handling to `client.ts`.
+- [ ] Add `LoginPage` and role-based navigation, shown only when `features.auth` is enabled and the mode is `http`.
+- [ ] Preserve authentication bypass for `mock` and `replay` modes.
+
+### P13.7 — Documentation and Finalization
+
+- [ ] Add the concise feature document at `docs/architecture/auth.md`.
+- [ ] Document holder key-custody limitations in `threats-to-validity.md`.
+- [ ] Add the authentication helper to end-to-end tests.
+- [ ] Run `uvx exolot .` on changed files, following `docs/architecture/overview.md`.
