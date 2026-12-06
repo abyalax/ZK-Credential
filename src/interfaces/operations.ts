@@ -13,7 +13,7 @@ export interface Operation {
   readonly cli: string;
   /** Routes that carry the operation, as `METHOD /path`; none for CLI-only operations. */
   readonly http?: readonly string[];
-  /** Optional feature flag; if set, operation is only available when the feature is enabled. */
+  /** Feature that owns the operation; omitted for core operations, which are always available. */
   readonly feature?: FeatureName;
 }
 
@@ -29,8 +29,15 @@ export const OPERATIONS: readonly Operation[] = [
   { id: 'challenge.issue', useCase: 'issueChallenge', cli: 'challenge', http: ['POST /api/verifier/challenges'] },
   { id: 'challenge.list', useCase: 'listChallenges', cli: 'challenges', http: ['GET /api/verifier/challenges'] },
   { id: 'verification.run', useCase: 'verifyCredential', cli: 'verify', http: ['POST /api/verifier/verifications'] },
-  { id: 'scenario.list', useCase: 'listScenarios', cli: 'scenarios', http: ['GET /api/scenarios'] },
-  { id: 'scenario.run', useCase: 'runScenario', cli: 'run', http: ['POST /api/runs', 'GET /api/runs/:id/events'] },
+  { id: 'scenario.list', useCase: 'listScenarios', cli: 'scenarios', http: ['GET /api/scenarios'], feature: 'simulation' },
+  {
+    id: 'scenario.run',
+    useCase: 'runScenario',
+    cli: 'run',
+    http: ['POST /api/runs', 'GET /api/runs/:id/events'],
+    feature: 'simulation',
+  },
+  { id: 'features.show', useCase: 'resolveFeatures', cli: 'features' },
   // Identity operations will be added to the manifest after the identity container is implemented (P13.4)
 ];
 

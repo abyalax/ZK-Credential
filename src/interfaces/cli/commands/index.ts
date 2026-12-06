@@ -1,4 +1,5 @@
 import { bench } from './bench.js';
+import { features } from './features.js';
 import { identityCommands } from './identity.js';
 import { challenge, issue, prove, verify } from './protocol.js';
 import { challenges, credentials, issuerInfo, run, scenarios } from './query.js';
@@ -21,5 +22,6 @@ export const protocolCommands: readonly Command[] = [
   scenarios,
   run,
   bench,
+  features,
   ...identityCommands,
 ];

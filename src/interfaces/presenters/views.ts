@@ -1,4 +1,4 @@
-import type { ChallengeListing, IssuerProfile } from '../../application/index.js';
+import type { ChallengeListing, FeatureSetView, IssuerProfile } from '../../application/index.js';
 import type { Challenge, ChallengeStatus, Proof, SignedCredential } from '../../domain/index.js';
 import type { Result } from '../../shared/index.js';
 
@@ -41,6 +41,17 @@ export const challengeView = (challenge: Challenge, status: ChallengeStatus) => 
   issuedAt: challenge.issuedAt,
   expiresAt: challenge.expiresAt,
   status,
+});
+
+/** `pnpm cli features`: where each value came from, so an operator can explain the effective configuration. */
+export const featureSetView = ({ profile, features }: FeatureSetView) => ({
+  profile,
+  features: features.map(({ name, enabled, source, scope }) => ({ name, enabled, source, scope })),
+});
+
+/** `GET /api/features` is public: only `name` and `enabled`, never params, source or scope. */
+export const publicFeaturesView = ({ features }: FeatureSetView) => ({
+  features: features.map(({ name, enabled }) => ({ name, enabled })),
 });
 
 export const challengeListingView = ({ challenge, status }: ChallengeListing) => challengeView(challenge, status);

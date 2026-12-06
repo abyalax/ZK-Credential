@@ -13,6 +13,7 @@ export type HttpServices = Pick<
   | 'listCredentials'
   | 'listChallenges'
   | 'listScenarios'
+  | 'resolveFeatures'
   | 'issueCredential'
   | 'issueChallenge'
   | 'generateProof'

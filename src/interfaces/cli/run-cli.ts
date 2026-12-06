@@ -1,4 +1,5 @@
-import { isEnabled } from '../../domain/feature/index.js';
+import type { FeatureName, FeatureSet } from '../../domain/feature/index.js';
+import { defaultFeatureSet, isEnabled } from '../../domain/feature/index.js';
 import { CliError, parseArgs } from './args.js';
 import { type Command, protocolCommands } from './commands/index.js';
 import type { CliContext, CliIo } from './context.js';
@@ -9,7 +10,7 @@ const help: Command = {
   name: 'help',
   description: 'Show available commands',
   run: async (_args, context, io) => {
-    io.stdout(helpText(context?.features));
+    io.stdout(helpText(context?.features ?? defaultFeatureSet()));
     return 0;
   },
 };
@@ -19,31 +20,34 @@ const commands: readonly Command[] = [help, ...protocolCommands];
 /** Every registered command name, in help order (used by the operation manifest and the docs tests). */
 export const commandNames: readonly string[] = commands.map((command) => command.name);
 
-const helpText = (features?: CliContext['features']): string => {
-  const enabledCommands = commands.filter((cmd) => !cmd.feature || (features && isEnabled(features, cmd.feature)));
-  const disabledCommands = commands.filter((cmd) => cmd.feature && features && !isEnabled(features, cmd.feature));
+/** A command without a `feature` is core and always available. */
+const isAvailable = (command: Command, features: FeatureSet): boolean => !command.feature || isEnabled(features, command.feature);
 
+const enableHint = (feature: FeatureName): string => `set ZK_FEATURES=${feature}=on or edit features.config.json`;
+
+const commandLine = (command: Command, suffix = ''): string => `  ${command.name.padEnd(17)}${command.description}${suffix}`;
+
+/** The command table for one feature set: enabled commands first, disabled ones in their own section. */
+const helpText = (features: FeatureSet): string => {
+  const disabled = commands.filter((command) => !isAvailable(command, features));
   const lines = [
     'zk-credential CLI',
     '',
     'Usage: pnpm cli <command> [--flag value]',
     '',
     'Commands:',
-    ...enabledCommands.map((command) => `  ${command.name.padEnd(17)}${command.description}`),
+    ...commands.filter((command) => isAvailable(command, features)).map((command) => commandLine(command)),
   ];
-
-  if (disabledCommands.length > 0) {
+  if (disabled.length > 0) {
     lines.push(
       '',
       'Disabled commands (feature flags):',
-      ...disabledCommands.map((command) => `  ${command.name.padEnd(17)}${command.description} [requires ${command.feature}]`),
+      ...disabled.map((command) => commandLine(command, ` [requires ${command.feature}]`)),
       '',
-      'To enable: set ZK_FEATURES=<feature>=on or edit features.config.json',
+      'To enable a feature: set ZK_FEATURES=<feature>=on or edit features.config.json',
     );
   }
-
   lines.push('', 'Exit codes: 0 success, 1 error, 2 proof rejected by `verify`.', '');
-
   return lines.join('\n');
 };
 
@@ -55,22 +59,17 @@ const reportError = (error: unknown, io: CliIo): number => {
 /** Imperative shell entry: maps argv to a command and returns a process exit code. */
 export const runCli = async (argv: readonly string[], io: CliIo, context?: CliContext): Promise<number> => {
   const [name = 'help', ...rest] = argv;
+  const features = context?.features ?? defaultFeatureSet();
   const command = commands.find((candidate) => candidate.name === name);
+  // An unknown name stays "Unknown command"; it is never reported as a disabled feature.
   if (!command) {
-    io.stderr(`Unknown command: ${name}\n\n${helpText(context?.features)}`);
+    io.stderr(`Unknown command: ${name}\n\n${helpText(features)}`);
     return 1;
   }
-
-  // Check if command is disabled by feature flag
-  if (command.feature && context && !isEnabled(context.features, command.feature)) {
-    io.stderr(
-      `FEATURE_DISABLED: ${command.feature}\n\n` +
-        `Command '${name}' requires the '${command.feature}' feature to be enabled.\n` +
-        `To enable: set ZK_FEATURES=${command.feature}=on or edit features.config.json\n`,
-    );
+  if (command.feature && !isAvailable(command, features)) {
+    io.stderr(`FEATURE_DISABLED: ${command.feature}\nhint: ${enableHint(command.feature)}`);
     return 1;
   }
-
   if (command === help) return help.run(parseArgs(rest), context ?? unusedContext, io);
   if (!context) return reportError(new CliError('CLI context is not configured'), io);
   try {
@@ -80,5 +79,5 @@ export const runCli = async (argv: readonly string[], io: CliIo, context?: CliCo
   }
 };
 
-/** `help` never touches the context; this keeps its signature uniform without a real one. */
+/** `help` only reads the feature set when a context exists; this keeps its signature uniform without one. */
 const unusedContext = undefined as unknown as CliContext;

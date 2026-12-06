@@ -8,12 +8,13 @@ import {
   makeIssueCredential,
   makeListChallenges,
   makeListCredentials,
+  makeResolveFeatures,
   makeRunScenario,
   makeVerifyCredential,
   type ProofEngine,
 } from '../../src/application/index.js';
-import type { HolderKeys, Issuer, Proof } from '../../src/domain/index.js';
-import { asHolderPrivateKey, asHolderPublicKey, asProofPayload } from '../../src/domain/index.js';
+import type { FeatureSet, HolderKeys, Issuer, Proof } from '../../src/domain/index.js';
+import { asHolderPrivateKey, asHolderPublicKey, asProofPayload, defaultFeatureSet } from '../../src/domain/index.js';
 import {
   createInMemoryChallengeStore,
   createInMemoryCredentialRepository,
@@ -90,7 +91,7 @@ export interface SimulationServices {
 /** The HTTP slice of the container, wired to in-memory adapters and the binding fake engine. */
 export const createSimulationServices = (
   overrides: Partial<HttpServices> = {},
-  options: { readonly verifyCredentialGas?: number } = {},
+  options: { readonly verifyCredentialGas?: number; readonly features?: FeatureSet } = {},
 ): SimulationServices => {
   const clock = createFakeClock();
   const randomness = createFakeRandomness();
@@ -120,6 +121,7 @@ export const createSimulationServices = (
       listCredentials: makeListCredentials({ credentials }),
       listChallenges: makeListChallenges({ challenges, clock }),
       listScenarios,
+      resolveFeatures: makeResolveFeatures({ features: options.features ?? defaultFeatureSet() }),
       runScenario: makeRunScenario({
         issuer: testIssuer,
         issuers,

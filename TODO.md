@@ -235,9 +235,9 @@ Dikerjakan lebih dulu: P12 memakai `Command.feature` dan P13 digerbang oleh flag
 
 **P11.3 CLI**
 
-- [ ] `Command.feature?`; `runCli` membangun tabel perintah dari `context.features`; perintah nonaktif keluar dengan exit 1 dan `FEATURE_DISABLED: <feature>` beserta hint; `help` memisahkan perintah nonaktif
-- [ ] Perintah `features` dengan `--assert-core` (exit 1 dan `MEASUREMENT_PROFILE_VIOLATION` bila ada fitur opsional aktif)
-- [ ] Test lewat `runCli`: aktif, nonaktif, hint, dan `--assert-core`
+- [x] `Command.feature?`; `runCli` membangun tabel perintah dari `context.features`; perintah nonaktif keluar dengan exit 1 dan `FEATURE_DISABLED: <feature>` beserta hint; `help` memisahkan perintah nonaktif
+- [x] Perintah `features` dengan `--assert-core` (exit 1 dan `MEASUREMENT_PROFILE_VIOLATION` bila ada fitur opsional aktif)
+- [x] Test lewat `runCli`: aktif, nonaktif, hint, dan `--assert-core`
 
 **P11.4 HTTP**
 
@@ -277,12 +277,12 @@ Prasyarat: P11.3 selesai (`Command.feature` dan helper `allOn()` untuk test T1/T
 **P12.1 Presenters dan manifest**
 
 - [x] Pindahkan `http/views.ts` ke `interfaces/presenters/`, dipakai CLI dan HTTP; key keluaran yang ada tidak dihapus (CLI `challenge`, `prove`, `verify`, `issue` kini memakai presenter; key lama tetap, `tests/e2e/cli-flow.test.ts` diubah dari `toEqual` ke `toMatchObject` karena ada key baru)
-- [x] `interfaces/operations.ts` dengan operasi yang sudah ada; test T2 dan T3. Belum ada `features.show` dan field `feature` karena P11 belum dikerjakan; tambahkan setelah P11.3
+- [x] `interfaces/operations.ts` dengan operasi yang sudah ada; test T2 dan T3. `features.show` (CLI-only sampai P11.4) dan field `feature` ditambahkan setelah P11.3
 
 **P12.2 Perintah yang belum ada**
 
 - [x] `issuer-info`, `credentials [--mine]`, `challenges [--verifier-id]` (filter menjadi input `makeListChallenges`), `scenarios`, dan `run` (NDJSON)
-- [ ] `scenarios` dan `run` bertag `simulation` (menunggu `Command.feature` dari P11.3)
+- [x] `scenarios` dan `run` bertag `simulation` (`Command.feature` dari P11.3)
 - [x] Light read slice (file store saja) untuk perintah baca-saja, tanpa `createContainer`
 
 **P12.3 Parity tests**

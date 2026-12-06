@@ -16,10 +16,11 @@ export const renderOperationsDoc = (operations: readonly Operation[] = OPERATION
     '',
     'Rule: every HTTP route has a CLI command (`docs/architecture/cli-first.md`).',
     '',
-    '| Operation | Use case | CLI | HTTP |',
-    '| --- | --- | --- | --- |',
+    '| Operation | Use case | CLI | HTTP | Feature |',
+    '| --- | --- | --- | --- | --- |',
     ...operations.map(
-      ({ id, useCase, cli, http }) => `| \`${id}\` | \`${useCase}\` | ${cell(`pnpm cli ${cli}`)} | ${cell(http)} |`,
+      ({ id, useCase, cli, http, feature }) =>
+        `| \`${id}\` | \`${useCase}\` | ${cell(`pnpm cli ${cli}`)} | ${cell(http)} | ${feature ? cell(feature) : 'core'} |`,
     ),
     '',
   ].join('\n');

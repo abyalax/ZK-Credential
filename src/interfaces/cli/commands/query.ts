@@ -47,6 +47,7 @@ export const challenges: Command = {
 
 export const scenarios: Command = {
   name: 'scenarios',
+  feature: 'simulation',
   description: 'List simulation scenarios: [--configuration A|SD|B1|B2|B3|B4]',
   run: (args, _context, io) => {
     const configuration = args.flags.has('configuration') ? parseConfiguration(requireFlag(args, 'configuration')) : undefined;
@@ -63,6 +64,7 @@ export const scenarios: Command = {
 
 export const run: Command = {
   name: 'run',
+  feature: 'simulation',
   description: 'Run one scenario and stream NDJSON events: --configuration --scenario',
   run: (args, context, io) => {
     const configuration = parseConfiguration(requireFlag(args, 'configuration'));

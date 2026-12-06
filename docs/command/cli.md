@@ -143,6 +143,7 @@ Configuration comes from `.env` (see `.env.example`; `ISSUER_PRIVATE_KEY` is req
 || `scenarios`       | researcher     | `[--configuration A\|SD\|B1\|B2\|B3\|B4]`. Catalog read, no chain needed          |
 || `run`             | researcher     | `--configuration --scenario`. NDJSON `RunEvent` lines, last line the `RunSummary` |
 || `bench`           | researcher     | passes flags to the P6 harness, e.g. `--runs=30 --no-gas B4`                     |
+|| `features`        | any            | `[--assert-core]`. Resolved feature flags with their source; no chain needed     |
 
 `credentials`, `challenges` and `scenarios` only read the file stores or the catalog: they do not start
 the container, so they need neither the chain nor snarkjs. Output of every command uses the shared
