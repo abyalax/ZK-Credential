@@ -61,36 +61,3 @@ The visualization page includes all 16 diagrams:
 16. **Verification Flow** - Complete verification flow
 
 Each diagram has a "Show Source" button to view the underlying Mermaid code.
-
-
-```mermaid
-%%{init: {
-  "theme": "dark",
-  "themeVariables": {
-    "background": "#09090b",
-    "primaryColor": "#27272a",
-    "primaryTextColor": "#e4e4e7",
-    "primaryBorderColor": "#52525b",
-    "lineColor": "#71717a",
-    "secondaryColor": "#1e1e22",
-    "tertiaryColor": "#18181b"
-  }
-}}%%
-flowchart TD
-    A[Start Evaluation] --> B{Challenge exists?}
-    B -->|No| C[CHALLENGE_UNKNOWN]
-    B -->|Yes| D{Verifier ID matches?}
-    D -->|No| E[CHALLENGE_VERIFIER_MISMATCH]
-    D -->|Yes| F{Already consumed?}
-    F -->|Yes| G[CHALLENGE_ALREADY_USED]
-    F -->|No| H{Expired?}
-    H -->|Yes| I[CHALLENGE_EXPIRED]
-    H -->|No| J[Challenge Valid]
-
-    C --> K[Reject]
-    E --> K
-    G --> K
-    I --> K
-    J --> L[Accept]
-
-```
