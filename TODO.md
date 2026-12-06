@@ -300,10 +300,10 @@ Prasyarat: P11 (flag `auth`) dan Definition of Done P12. Nomor sub-fase mengikut
 
 ### P13.1 — Identity Domain
 
-- [ ] Implement `role`, `permission`, the role-to-permission matrix, and `can()`.
-- [ ] Implement user model, password policy, access claims, refresh-session rules, and login throttling.
-- [ ] Add table-driven unit tests for all domain rules.
-- [ ] Keep `boundaries.test.ts` passing.
+- [x] Implement `role`, `permission`, the role-to-permission matrix, and `can()`.
+- [x] Implement user model, password policy, access claims, refresh-session rules, and login throttling.
+- [x] Add table-driven unit tests for all domain rules.
+- [x] Keep `boundaries.test.ts` passing.
 
 ### P13.2 — Application Layer
 
