@@ -23,11 +23,22 @@ export const buildOpenApiDocument = () => ({
   servers: [{ url: '/', description: 'Same origin (Vite proxies `/api` here)' }],
   tags: [
     { name: 'Features', description: 'Feature flags of this server' },
+    { name: 'Auth', description: 'Authentication and session management (P13)' },
     { name: 'Issuer', description: 'Issue and list credentials' },
     { name: 'Holder', description: 'Wallet and proofs' },
     { name: 'Verifier', description: 'Challenges and verification' },
     { name: 'Simulator', description: 'Scenarios and realtime runs' },
   ],
   paths,
-  components: { schemas },
+  components: {
+    schemas,
+    securitySchemes: {
+      cookieAuth: {
+        type: 'apiKey',
+        in: 'cookie',
+        name: 'zk_at',
+        description: 'JWT access token stored in HttpOnly cookie (P13, auth feature)',
+      },
+    },
+  },
 });

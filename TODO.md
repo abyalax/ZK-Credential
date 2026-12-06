@@ -314,38 +314,38 @@ Prasyarat: P11 (flag `auth`) dan Definition of Done P12. Nomor sub-fase mengikut
 
 ### P13.3 — Infrastructure
 
-- [ ] Add `sqlite-database` and migration `0001`.
-- [ ] Implement SQLite user, refresh-token, and login-attempt repositories.
-- [ ] Implement `scrypt-password-hasher`.
-- [ ] Implement `jose-access-token-codec` and add a pinned `jose` dependency.
-- [ ] Run the repository contract suite against in-memory and SQLite adapters.
+- [x] Add `sqlite-database` and migration `0001`.
+- [x] Implement SQLite user, refresh-token, and login-attempt repositories.
+- [x] Implement `scrypt-password-hasher`.
+- [x] Implement `jose-access-token-codec` and add a pinned `jose` dependency.
+- [x] Run the repository contract suite against in-memory and SQLite adapters.
 
 ### P13.4 — Composition and CLI
 
-- [ ] Add `loadIdentityConfig` and `createIdentityContainer`.
-- [ ] Compose the identity container into `createContainer` only when the `auth` feature flag is enabled (off: no SQLite connection, `ZK_JWT_SECRET` not read).
-- [ ] Update `.env.example`.
-- [ ] Add `auth-secret`, `auth-migrate`, `user-*`, and `session-revoke` commands.
-- [ ] Update `docs/command/cli.md`.
+- [x] Add `loadIdentityConfig` and `createIdentityContainer`.
+- [x] Compose the identity container into `createContainer` only when the `auth` feature flag is enabled (off: no SQLite connection, `ZK_JWT_SECRET` not read).
+- [x] Update `.env.example`.
+- [x] Add `auth-secret`, `auth-migrate`, `user-*`, and `session-revoke` commands.
+- [x] Update `docs/command/cli.md`.
 
 ### P13.5 — HTTP Layer
 
-- [ ] Implement cookies, `csrfGuard`, `authenticate`, and `requirePermission`; mount them and `/api/auth/*` only when the `auth` feature flag is enabled (off: absent, not bypassed).
-- [ ] Add `/api/auth/*` routes.
-- [ ] Protect all existing HTTP routes.
-- [ ] Add holder credential ownership checks.
-- [ ] Decide and implement verifier ownership behavior (follow-up decision 4).
-- [ ] Add error codes and localization keys.
-- [ ] Add the OpenAPI `cookieAuth` scheme.
-- [ ] Update `docs/ui/contract.md` (principles 1 and 4), `docs/ui/server.md`, and outdated comments in `config.ts` and `local-only.ts`.
-- [ ] Add role-by-route, CSRF, and cookie tests.
+- [x] Implement cookies, `csrfGuard`, `authenticate`, and `requirePermission`; mount them and `/api/auth/*` only when the `auth` feature flag is enabled (off: absent, not bypassed).
+- [x] Add `/api/auth/*` routes.
+- [x] Protect all existing HTTP routes.
+- [x] Add holder credential ownership checks.
+- [x] Decide and implement verifier ownership behavior (follow-up decision 4).
+- [x] Add error codes and localization keys.
+- [x] Add the OpenAPI `cookieAuth` scheme.
+- [x] Update `docs/ui/contract.md` (principles 1 and 4), `docs/ui/server.md`, and outdated comments in `config.ts` and `local-only.ts`.
+- [x] Add role-by-route, CSRF, and cookie tests.
 
 ### P13.6 — Web Application
 
-- [ ] Add `AuthGateway` and `sessionAtom`.
-- [ ] Add single-flight refresh handling to `client.ts`.
-- [ ] Add `LoginPage` and role-based navigation, shown only when `features.auth` is enabled and the mode is `http`.
-- [ ] Preserve authentication bypass for `mock` and `replay` modes.
+- [x] Add `AuthGateway` and `sessionAtom`.
+- [x] Add single-flight refresh handling to `client.ts`.
+- [x] Add `LoginPage` and role-based navigation, shown only when `features.auth` is enabled and the mode is `http`.
+- [x] Preserve authentication bypass for `mock` and `replay` modes.
 
 ### P13.7 — Documentation and Finalization
 

@@ -2,7 +2,6 @@
  * Initial identity schema. Applied by `migrateIdentityDatabase` (CLI `pnpm cli auth-migrate`).
  * `username` uniqueness is case-insensitive (`COLLATE NOCASE`), mirroring `normalizeUsername`.
  */
-export const MIGRATION_0001_IDENTITY = `
 CREATE TABLE users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL,
@@ -35,4 +34,3 @@ CREATE TABLE login_attempts (
   first_failure_at INTEGER NOT NULL,
   locked_until INTEGER
 );
-`;

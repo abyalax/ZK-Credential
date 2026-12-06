@@ -128,22 +128,22 @@ Configuration comes from `.env` (see `.env.example`; `ISSUER_PRIVATE_KEY` is req
 (credentials, challenges, holder private key, proofs) lives in `.zk-state/` (override with
 `ZK_STATE_DIR`). It is gitignored and stored unencrypted: local research use only.
 
-|| Command           | Role           | Flags                                                                            |
-|| ----------------- | -------------- | -------------------------------------------------------------------------------- |
-|| `help`            | any            | none. Lists the commands                                                         |
-|| `keygen`          | holder         | none. Writes `holder.json`, prints only the public key                           |
-|| `register-issuer` | registry owner | none. Needs `REGISTRY_OWNER_PRIVATE_KEY`                                         |
-|| `issue`           | issuer         | `--student-number --name --degree --graduation-date --gpa [--holder-public-key]` |
-|| `challenge`       | verifier       | `--verifier-id [--ttl-ms]`                                                       |
-|| `prove`           | holder         | `--credential-id --challenge --verifier-id --threshold [--out]`                  |
-|| `verify`          | verifier       | `--proof --verifier-id --threshold`                                              |
-|| `issuer-info`     | issuer         | none. Reads the on-chain registry, so the local chain must be running            |
-|| `credentials`     | issuer, holder | `[--mine]`. `--mine` keeps credentials bound to the key in `holder.json`         |
-|| `challenges`      | verifier       | `[--verifier-id]`. Newest first, status computed at the current time             |
-|| `scenarios`       | researcher     | `[--configuration A\|SD\|B1\|B2\|B3\|B4]`. Catalog read, no chain needed          |
-|| `run`             | researcher     | `--configuration --scenario`. NDJSON `RunEvent` lines, last line the `RunSummary` |
-|| `bench`           | researcher     | passes flags to the P6 harness, e.g. `--runs=30 --no-gas B4`                     |
-|| `features`        | any            | `[--assert-core]`. Resolved feature flags with their source; no chain needed     |
+||| Command           | Role           | Flags                                                                            |
+||| ----------------- | -------------- | -------------------------------------------------------------------------------- |
+||| `help`            | any            | none. Lists the commands                                                         |
+||| `keygen`          | holder         | none. Writes `holder.json`, prints only the public key                           |
+||| `register-issuer` | registry owner | none. Needs `REGISTRY_OWNER_PRIVATE_KEY`                                         |
+||| `issue`           | issuer         | `--student-number --name --degree --graduation-date --gpa [--holder-public-key]` |
+||| `challenge`       | verifier       | `--verifier-id [--ttl-ms]`                                                       |
+||| `prove`           | holder         | `--credential-id --challenge --verifier-id --threshold [--out]`                  |
+||| `verify`          | verifier       | `--proof --verifier-id --threshold`                                              |
+||| `issuer-info`     | issuer         | none. Reads the on-chain registry, so the local chain must be running            |
+||| `credentials`     | issuer, holder | `[--mine]`. `--mine` keeps credentials bound to the key in `holder.json`         |
+||| `challenges`      | verifier       | `[--verifier-id]`. Newest first, status computed at the current time             |
+||| `scenarios`       | researcher     | `[--configuration A\|SD\|B1\|B2\|B3\|B4]`. Catalog read, no chain needed          |
+||| `run`             | researcher     | `--configuration --scenario`. NDJSON `RunEvent` lines, last line the `RunSummary` |
+||| `bench`           | researcher     | passes flags to the P6 harness, e.g. `--runs=30 --no-gas B4`                     |
+||| `features`        | any            | `[--assert-core]`. Resolved feature flags with their source; no chain needed     |
 
 `credentials`, `challenges` and `scenarios` only read the file stores or the catalog: they do not start
 the container, so they need neither the chain nor snarkjs. Output of every command uses the shared
@@ -157,10 +157,10 @@ GPA flags are decimals (`3.75`), never the scaled integer. Exit codes: `0` succe
 Optional holder-side disclosure control (see [protocol.md](../protocol/protocol.md#cumulative-disclosure-p10)).
 It is off unless one variable is set; the state lives in `.zk-state/disclosure.json`.
 
-|| Variable               | Default | Meaning                                                                    |
-|| ---------------------- | ------- | -------------------------------------------------------------------------- |
-|| `ZK_THRESHOLD_STEP`    | `1`     | `prove` only accepts thresholds that are multiples of this (scaled by 100) |
-|| `ZK_MIN_ANONYMITY_SET` | `1`     | smallest GPA range the answers may leave open (scaled by 100)              |
+||| Variable               | Default | Meaning                                                                    |
+||| ---------------------- | ------- | -------------------------------------------------------------------------- |
+||| `ZK_THRESHOLD_STEP`    | `1`     | `prove` only accepts thresholds that are multiples of this (scaled by 100) |
+||| `ZK_MIN_ANONYMITY_SET` | `1`     | smallest GPA range the answers may leave open (scaled by 100)              |
 
 `prove` then also fails with `THRESHOLD_NOT_ON_GRID` or `DISCLOSURE_BUDGET_EXHAUSTED`.
 
@@ -202,30 +202,45 @@ pnpm cli features --assert-core   # Exit 0 if core profile, exit 1 otherwise
 
 ### Identity Commands (P13, requires `auth` feature flag)
 
-The following commands are gated by the `auth` feature flag. They are not yet fully implemented
-and require the identity container (see P13 in TODO.md). Enable with `ZK_FEATURES=auth=on`.
+The following commands are gated by the `auth` feature flag. Enable with `ZK_FEATURES=auth=on` and set
+`ZK_JWT_SECRET` (see `.env.example`). The identity database lives in `.zk-state/identity.sqlite`.
 
-|| Command              | Role  | Flags                                          |
-|| -------------------- | ----- | ---------------------------------------------- |
-|| `auth-secret`        | admin | none. Generate a random JWT secret (32 bytes)  |
-|| `auth-migrate`       | admin | none. Apply identity database migrations        |
-|| `user-create`        | admin | `--username --role`                            |
-|| `user-list`          | admin | none. List accounts without password hashes     |
-|| `user-set-role`      | admin | `--username --role`                            |
-|| `user-disable`       | admin | `--username`                                   |
-|| `user-enable`        | admin | `--username`                                   |
-|| `user-reset-password` | admin | `--username` (password prompt required)       |
-|| `session-revoke`     | admin | `--username`                                   |
+||| Command              | Role  | Flags                                          |
+||| -------------------- | ----- | ---------------------------------------------- |
+||| `auth-secret`        | admin | none. Generate a random JWT secret (32 bytes)  |
+||| `auth-migrate`       | admin | none. Apply identity database migrations        |
+||| `user-create`        | admin | `--username --role --password`                  |
+||| `user-list`          | admin | none. List accounts without password hashes     |
+||| `user-set-role`      | admin | `--username --role`                            |
+||| `user-disable`       | admin | `--username`                                   |
+||| `user-enable`        | admin | `--username`                                   |
+||| `user-reset-password` | admin | `--username --password`                       |
+||| `session-revoke`     | admin | `--username`                                   |
+
+**Setup:**
+```powershell
+# Generate JWT secret
+$env:ZK_JWT_SECRET = (pnpm cli auth-secret).Split('=')[1]
+
+# Enable auth feature
+$env:ZK_FEATURES = "auth=on"
+
+# Run migrations
+pnpm cli auth-migrate
+
+# Create first admin user
+pnpm cli user-create --username admin --role admin --password "secure-password"
+```
 
 ### State Management
 
 State in `.zk-state/` must be managed carefully when keys or contracts change:
 
-|| Action                                  | Files to Delete                     | Reason                                                                    |
-|| --------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
-|| Regenerate holder key (`pnpm cli keygen`) | `.zk-state/credentials.json`       | Old credentials are signed for the old holderPublicKey                    |
-|| Regenerate issuer key (change `.env`)    | All files in `.zk-state/`           | All credentials are signed with the old issuer key                         |
-|| Deploy new contract (mode http)           | `.zk-state/challenges.json`        | Challenges are bound to the old contract address on blockchain              |
+||| Action                                  | Files to Delete                     | Reason                                                                    |
+||| --------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
+||| Regenerate holder key (`pnpm cli keygen`) | `.zk-state/credentials.json`       | Old credentials are signed for the old holderPublicKey                    |
+||| Regenerate issuer key (change `.env`)    | All files in `.zk-state/`           | All credentials are signed with the old issuer key                         |
+||| Deploy new contract (mode http)           | `.zk-state/challenges.json`        | Challenges are bound to the old contract address on blockchain              |
 
 For a clean setup:
 ```powershell

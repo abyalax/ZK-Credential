@@ -1,0 +1,32 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart LR
+    subgraph OnChain["On-chain"]
+        Registry["IssuerRegistry<br/>isTrusted(issuerKeyHash)<br/>owner-only registration"]
+        Groth["Groth16Verifier<br/>(generated, full variant)"]
+        CredVerifier["CredentialVerifier<br/>verifyCredential(proof, publicSignals)"]
+    end
+
+    subgraph OffChain["Off-chain"]
+        Store["ChallengeStore<br/>verifier-scoped, single-use, time-limited"]
+        VerifierSvc["Verifier service<br/>(domain checks, challenge lifecycle)"]
+        HolderProc["Holder<br/>(local proof generation)"]
+    end
+
+    VerifierSvc -- "1. createChallenge" --> Store
+    HolderProc -- "2. submit proof referencing challenge" --> VerifierSvc
+    VerifierSvc -- "3. verifyCredential" --> CredVerifier
+    CredVerifier -- "lookup issuerKeyHash" --> Registry
+    CredVerifier -- "verifyProof" --> Groth
+    CredVerifier -- "result" --> VerifierSvc
+    VerifierSvc -- "4. consumeChallenge<br/>(only if proof valid)" --> Store

@@ -387,7 +387,16 @@ describe('API docs', () => {
       for (const method of Object.keys(item)) {
         const url = path.replace('{id}', 'r0');
         const response = await call<{ error?: string }>(method.toUpperCase(), url, method === 'post' ? {} : undefined);
-        expect(response.body?.error, `${method.toUpperCase()} ${path}`).not.toBe('NOT_FOUND');
+        // Auth routes require identity configuration; without it, they return NOT_FOUND
+        const isAuthRoute = path.startsWith('/api/auth');
+        if (isAuthRoute) {
+          expect(
+            response.body?.error === 'NOT_FOUND' || response.body?.error === 'FEATURE_DISABLED',
+            `${method.toUpperCase()} ${path}`,
+          ).toBe(true);
+        } else {
+          expect(response.body?.error, `${method.toUpperCase()} ${path}`).not.toBe('NOT_FOUND');
+        }
       }
     }
   });

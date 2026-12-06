@@ -78,6 +78,7 @@ beforeAll(async () => {
     runBench: async () => 0,
     openReadSlice: () => cliSide,
     openContainer: async () => ({ ...cliSide, close: async () => undefined }) as unknown as Container,
+    openIdentityContainer: async () => undefined,
   };
 });
 

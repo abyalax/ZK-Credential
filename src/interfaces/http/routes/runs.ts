@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { resolveScenario } from '../../../application/index.js';
 import { HttpError } from '../http-error.js';
+import { requirePermission } from '../identity/index.js';
 import { parseStartRun } from '../parsing.js';
 import type { RunRegistry } from '../runs/run-registry.js';
 import { formatMessage, openEventStream } from '../runs/sse.js';
@@ -10,20 +11,36 @@ import type { HttpServices } from '../services.js';
 export const runRoutes = (services: HttpServices, runs: RunRegistry): Router => {
   const router = Router();
 
-  router.get('/scenarios', (_req, res) => {
-    res.json(services.listScenarios());
-  });
+  // GET /api/scenarios - simulation:run (admin only)
+  router.get(
+    '/scenarios',
+    (req, res, next) => {
+      if (services.identity) return requirePermission('simulation:run')(req, res, next);
+      next();
+    },
+    (_req, res) => {
+      res.json(services.listScenarios());
+    },
+  );
 
-  router.post('/runs', (req, res) => {
-    const { configuration, scenarioId } = parseStartRun(req.body);
-    const scenario = resolveScenario(scenarioId, configuration);
-    if (!scenario.ok) throw new HttpError(400, scenario.error);
-    const started = runs.start(({ runId, emit }) =>
-      services.runScenario({ runId, configuration, scenario: scenario.value, emit }),
-    );
-    if (!started.ok) throw new HttpError(409, started.error);
-    res.status(202).json({ runId: started.value });
-  });
+  // POST /api/runs - simulation:run (admin only)
+  router.post(
+    '/runs',
+    (req, res, next) => {
+      if (services.identity) return requirePermission('simulation:run')(req, res, next);
+      next();
+    },
+    (req, res) => {
+      const { configuration, scenarioId } = parseStartRun(req.body);
+      const scenario = resolveScenario(scenarioId, configuration);
+      if (!scenario.ok) throw new HttpError(400, scenario.error);
+      const started = runs.start(({ runId, emit }) =>
+        services.runScenario({ runId, configuration, scenario: scenario.value, emit }),
+      );
+      if (!started.ok) throw new HttpError(409, started.error);
+      res.status(202).json({ runId: started.value });
+    },
+  );
 
   router.get('/runs/:id/events', (req, res) => {
     const runId = req.params.id;

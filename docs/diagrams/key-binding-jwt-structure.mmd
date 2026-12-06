@@ -1,0 +1,31 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph LR
+    A[Key-Binding JWT] --> B[Header]
+    A --> C[Payload]
+    A --> D[Signature]
+
+    B --> B1[alg: EdDSA]
+    B --> B2[typ: kb+jwt]
+
+    C --> C1[iat: timestamp]
+    C --> C2[aud: verifier_id]
+    C --> C3[nonce: challenge]
+    C --> C4[sd_hash: disclosure_hash]
+
+    D --> D1[EdDSA Signature<br/>Signed with holder private key]
+
+    C3 --> E[Prevents replay]
+    C2 --> F[Prevents cross-verifier reuse]
+    C4 --> G[Prevents disclosure tampering]
+    C1 --> H[Enforces time window]

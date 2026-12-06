@@ -1,0 +1,22 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Holder has valid challenge] --> B[Attacker submits forged proof]
+    B --> C{Proof valid?}
+    C -->|No| D[Proof verification fails]
+    D --> E[Challenge NOT consumed]
+    E --> F[Holder can still use<br/>same challenge]
+    F --> G[Holder submits valid proof]
+    G --> H{Proof valid?}
+    H -->|Yes| I[Challenge consumed]
+    I --> J[Verification succeeds]

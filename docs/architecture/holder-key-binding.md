@@ -18,33 +18,7 @@ Holder key binding addresses the following security requirements:
 
 ## Key Binding Flow
 
-```mermaid
-sequenceDiagram
-    participant Holder
-    participant Issuer
-    participant Verifier
-
-    Note over Holder: Generate Ed25519 Key Pair
-    Holder->>Holder: public_key + private_key
-
-    Note over Holder,Issuer: Issuance Phase
-    Holder->>Issuer: public_key
-    Issuer->>Issuer: Embed public_key in credential
-    Issuer->>Holder: Credential (with embedded public_key)
-
-    Note over Holder,Verifier: Presentation Phase
-    Holder->>Holder: Sign presentation with private_key
-    Holder->>Verifier: Presentation + Signature
-
-    Note over Verifier: Verification Phase
-    Verifier->>Verifier: Extract public_key from credential
-    Verifier->>Verifier: Verify signature with public_key
-    alt Signature Valid
-        Verifier->>Verifier: Accept presentation
-    else Signature Invalid
-        Verifier->>Verifier: Reject presentation
-    end
-```
+![Key Binding Flow](../diagrams/holder-key-binding-flow.svg)
 
 ## Implementation
 
@@ -134,33 +108,7 @@ The verifier:
 
 ### SD-JWT Structure
 
-```mermaid
-graph TD
-    A[SD-JWT Presentation] --> B[Issuer JWT]
-    A --> C[Disclosures]
-    A --> D[Key-Binding JWT]
-
-    B --> B1[Header: alg=EdDSA, typ=dc+sd-jwt]
-    B --> B2[Payload: iss, iat, vct, _sd_alg, _sd, cnf]
-    B --> B3[Signature: Issuer signed]
-
-    B2 --> E[cnf claim]
-    E --> E1[holder public key in JWK format]
-
-    C --> C1[Disclosure 1: salt, name, value]
-    C --> C2[Disclosure 2: salt, name, value]
-    C --> C3[Disclosure N: salt, name, value]
-
-    D --> D1[Header: alg=EdDSA, typ=kb+jwt]
-    D --> D2[Payload: iat, aud, nonce, sd_hash]
-    D --> D3[Signature: Holder signed with private key]
-
-    D2 --> F[sd_hash]
-    F --> F1[SHA-256 of JWT + Disclosures]
-
-    style D3 fill:#f9f,stroke:#333,stroke-width:2px
-    style E1 fill:#bbf,stroke:#333,stroke-width:2px
-```
+![SD-JWT Structure](../diagrams/sd-jwt-structure.svg)
 
 ## Security Properties
 

@@ -51,6 +51,23 @@ export const schemas: Record<string, Schema> = {
     enabled: { type: 'boolean', description: 'Whether this server runs the feature.' },
   }),
   FeaturesResponse: obj({ features: { type: 'array', items: ref('FeatureView') } }),
+  // P13: Auth schemas
+  LoginRequest: obj({
+    username: str('Username (case-insensitive).'),
+    password: str('Password (minimum 12 characters).'),
+  }),
+  SessionUser: obj({
+    id: str('User id.'),
+    username: str('Username (as provisioned).'),
+    role: { type: 'string', enum: ['admin', 'issuer', 'holder', 'verifier'], description: 'User role.' },
+  }),
+  LoginResponse: obj({
+    user: ref('SessionUser'),
+  }),
+  ChangePasswordRequest: obj({
+    currentPassword: str('Current password.'),
+    newPassword: str('New password (minimum 12 characters).'),
+  }),
   CredentialView: obj({
     id: str('Credential id.'),
     issuerId: str('Issuer id.'),

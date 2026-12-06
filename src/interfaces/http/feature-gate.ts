@@ -8,6 +8,7 @@ import { isEnabled } from '../../domain/index.js';
  * without an HTTP surface (`disclosure-control`) have no entry; `auth` gets `/auth` with P13.
  */
 export const FEATURE_ROUTES: Readonly<Partial<Record<FeatureName, readonly string[]>>> = {
+  auth: ['/auth'],
   'manual-flow': ['/issuer', '/holder', '/verifier'],
   simulation: ['/scenarios', '/runs'],
   'api-docs': ['/docs', '/openapi.json'],

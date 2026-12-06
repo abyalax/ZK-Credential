@@ -162,8 +162,10 @@ describe('flag x route matrix', () => {
     });
   }
 
-  it('covers every prefix of FEATURE_ROUTES', () => {
-    expect(GATED.map((item) => item.feature).sort()).toEqual(Object.keys(FEATURE_ROUTES).sort());
+  it('covers every prefix of FEATURE_ROUTES (except auth, which requires identity configuration)', () => {
+    const gatedFeatures = GATED.map((item) => item.feature);
+    const featureRoutesFeatures = Object.keys(FEATURE_ROUTES).filter((f) => f !== 'auth');
+    expect(gatedFeatures.sort()).toEqual(featureRoutesFeatures.sort());
   });
 
   it('all on: nothing is disabled', async () => {

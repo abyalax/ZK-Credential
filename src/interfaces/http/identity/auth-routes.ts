@@ -1,0 +1,134 @@
+import type { Request, Response, Router } from 'express';
+import { asUserId } from '../../../domain/index.js';
+import type { IdentityContainer } from '../../composition/index.js';
+import { HttpError } from '../http-error.js';
+import type { HttpServices } from '../services.js';
+import type { CookieConfig, CsrfConfig } from './index.js';
+import {
+  authenticate,
+  clearAccessCookie,
+  clearRefreshCookie,
+  readRefreshCookie,
+  setAccessCookie,
+  setRefreshCookie,
+} from './index.js';
+
+export interface AuthServices extends HttpServices {
+  readonly identity: IdentityContainer;
+}
+
+const handleLogin = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {
+  const { username, password } = req.body;
+  if (!(username && password)) {
+    throw new HttpError(400, 'INVALID_REQUEST');
+  }
+
+  const result = await services.identity.login({ username, password });
+  if (!result.ok) {
+    if (result.error === 'TOO_MANY_ATTEMPTS') {
+      res.setHeader('Retry-After', '900');
+      throw new HttpError(429, 'TOO_MANY_ATTEMPTS');
+    }
+    if (result.error === 'ACCOUNT_DISABLED') {
+      throw new HttpError(403, 'ACCOUNT_DISABLED');
+    }
+    throw new HttpError(401, 'INVALID_CREDENTIALS');
+  }
+
+  const { accessToken, refreshToken, user } = result.value;
+  setAccessCookie(res, accessToken, cookieConfig);
+  setRefreshCookie(res, refreshToken, cookieConfig);
+
+  res.json({
+    user: {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+    },
+  });
+};
+
+const handleRefresh = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {
+  const refreshToken = readRefreshCookie(req);
+  if (!refreshToken) {
+    throw new HttpError(401, 'UNAUTHENTICATED');
+  }
+
+  const result = await services.identity.refreshSession({ refreshToken });
+  if (!result.ok) {
+    clearAccessCookie(res, cookieConfig);
+    clearRefreshCookie(res, cookieConfig);
+    throw new HttpError(401, 'REFRESH_INVALID');
+  }
+
+  const { accessToken, refreshToken: newRefreshToken, user } = result.value;
+  setAccessCookie(res, accessToken, cookieConfig);
+  setRefreshCookie(res, newRefreshToken, cookieConfig);
+
+  res.json({
+    user: {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+    },
+  });
+};
+
+const handleLogout = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {
+  const refreshToken = readRefreshCookie(req);
+  if (refreshToken) {
+    await services.identity.logout({ refreshToken });
+  }
+  clearAccessCookie(res, cookieConfig);
+  clearRefreshCookie(res, cookieConfig);
+  res.status(204).send();
+};
+
+const handleMe = (req: Request, res: Response) => {
+  if (!req.principal) {
+    throw new HttpError(401, 'UNAUTHENTICATED');
+  }
+  res.json({
+    user: {
+      id: req.principal.userId,
+      role: req.principal.role,
+    },
+  });
+};
+
+const handleChangePassword = (services: AuthServices) => async (req: Request, res: Response) => {
+  if (!req.principal) {
+    throw new HttpError(401, 'UNAUTHENTICATED');
+  }
+
+  const { currentPassword, newPassword } = req.body;
+  if (!(currentPassword && newPassword)) {
+    throw new HttpError(400, 'INVALID_REQUEST');
+  }
+
+  const result = await services.identity.changePassword({
+    userId: asUserId(req.principal.userId),
+    currentPassword,
+    newPassword,
+  });
+  if (!result.ok) {
+    if (result.error === 'INVALID_CREDENTIALS') {
+      throw new HttpError(401, 'INVALID_CREDENTIALS');
+    }
+    throw new HttpError(400, result.error);
+  }
+
+  res.status(204).send();
+};
+
+export const authRoutes = (services: AuthServices, cookieConfig: CookieConfig, _csrfConfig: CsrfConfig): Router => {
+  const router = require('express').Router();
+
+  router.post('/login', handleLogin(services, cookieConfig));
+  router.post('/refresh', handleRefresh(services, cookieConfig));
+  router.post('/logout', handleLogout(services, cookieConfig));
+  router.get('/me', authenticate(services.identity), handleMe);
+  router.post('/password', authenticate(services.identity), handleChangePassword(services));
+
+  return router;
+};

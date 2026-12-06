@@ -1,3 +1,9 @@
 export { createInMemoryLoginAttemptStore } from './in-memory-login-attempt-store.js';
 export { createInMemoryRefreshTokenStore } from './in-memory-refresh-token-store.js';
 export { createInMemoryUserRepository } from './in-memory-user-repository.js';
+export { createJoseAccessTokenCodec } from './jose-access-token-codec.js';
+export { createScryptPasswordHasher } from './scrypt-password-hasher.js';
+export { openIdentityDatabase } from './sqlite-database.js';
+export { createSqliteLoginAttemptStore } from './sqlite-login-attempt-store.js';
+export { createSqliteRefreshTokenStore } from './sqlite-refresh-token-store.js';
+export { createSqliteUserRepository } from './sqlite-user-repository.js';

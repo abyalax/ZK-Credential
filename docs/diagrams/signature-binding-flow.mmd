@@ -1,0 +1,52 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Holder
+    participant Verifier
+
+    Note over Verifier: Issue Challenge
+    Verifier->>Verifier: Generate nonce
+    Verifier->>Holder: nonce + verifier_id
+
+    Note over Holder: Create Presentation
+    Holder->>Holder: Select disclosures
+    Holder->>Holder: Compute sd_hash = SHA256(jwt + disclosures)
+    Holder->>Holder: Sign key-binding JWT<br/>{nonce, verifier_id, sd_hash, iat}
+    Holder->>Verifier: Presentation with key-binding JWT
+
+    Note over Verifier: Verify Binding
+    Verifier->>Verifier: Extract nonce and aud from key-binding
+    Verifier->>Verifier: Check challenge exists and is unused
+    Verifier->>Verifier: Verify signature with holder public key
+    Verifier->>Verifier: Verify sd_hash matches presentation
+    Verifier->>Verifier: Verify aud matches verifier_id
+    alt All checks pass
+        Verifier->>Verifier: Accept presentation
+    else Any check fails
+        Verifier->>Verifier: Reject presentation
+    end

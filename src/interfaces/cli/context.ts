@@ -11,8 +11,15 @@ import {
   systemClock,
   writeJsonFile,
 } from '../../infrastructure/index.js';
-import type { Container } from '../composition/index.js';
-import { createContainer, loadConfig, loadFeatures, resolveStateDir } from '../composition/index.js';
+import type { Container, IdentityContainer } from '../composition/index.js';
+import {
+  createContainer,
+  createIdentityContainer,
+  loadConfig,
+  loadFeatures,
+  loadIdentityConfig,
+  resolveStateDir,
+} from '../composition/index.js';
 import { CliError } from './args.js';
 
 export { DEFAULT_STATE_DIR } from '../composition/index.js';
@@ -37,6 +44,8 @@ export interface CliContext {
   readonly openContainer: () => Promise<Container>;
   /** Light slice for read-only commands; never starts the container. */
   readonly openReadSlice: () => ReadSlice;
+  /** Opens the identity container only (no chain client or snarkjs). Returns undefined if auth is disabled. */
+  readonly openIdentityContainer: () => Promise<IdentityContainer | undefined>;
   /** Runs the benchmark harness with the given arguments and returns its exit code. */
   readonly runBench: (args: readonly string[]) => Promise<number>;
 }
@@ -64,7 +73,7 @@ export const createDefaultContext = (
       }),
     }),
     openContainer: () =>
-      createContainer(loadConfig(env), {
+      createContainer(loadConfig(env), undefined, {
         features,
         credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),
         challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
@@ -72,6 +81,15 @@ export const createDefaultContext = (
           ? { disclosure: { policy: disclosurePolicy, ledger: createFileDisclosureLedger(join(stateDir, 'disclosure.json')) } }
           : {}),
       }),
+    openIdentityContainer: async () => {
+      try {
+        const identityConfig = loadIdentityConfig(env);
+        return await createIdentityContainer(identityConfig);
+      } catch {
+        // If auth is disabled or config is missing, return undefined
+        return;
+      }
+    },
   };
 };
 
@@ -82,6 +100,20 @@ export const withContainer = async <T>(context: CliContext, task: (container: Co
     return await task(container);
   } finally {
     await container.close();
+  }
+};
+
+/** Opens the identity container for one command and always closes the database connection. */
+export const withIdentityContainer = async <T>(
+  context: CliContext,
+  task: (identity: IdentityContainer) => Promise<T>,
+): Promise<T> => {
+  const identity = await context.openIdentityContainer();
+  if (!identity) throw new CliError('Identity feature is not enabled. Set ZK_JWT_SECRET and enable the auth feature.');
+  try {
+    return await task(identity);
+  } finally {
+    await identity.close();
   }
 };
 

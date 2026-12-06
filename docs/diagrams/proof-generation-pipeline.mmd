@@ -1,0 +1,18 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart LR
+    A[Inputs: attributes, holderPrivateKey,<br/>challenge, verifierId] --> B[Witness generation<br/>circom wasm witness calculator]
+    B --> C["full.circom constraints<br/>(issuer-sig + holder-key + challenge)"]
+    C --> D[snarkjs Groth16 prove]
+    D --> E[Proof + public signals]
+    E --> F["On-chain verify<br/>(CredentialVerifier → Groth16Verifier,<br/>IssuerRegistry lookup)"]

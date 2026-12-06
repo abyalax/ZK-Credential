@@ -11,6 +11,15 @@
     "noPagesTitle": "No page is enabled",
     "noPagesDescription": "Every feature that has a page is turned off. Enable simulation or manual-flow (server: ZK_FEATURES, mock and replay: VITE_FEATURES)."
   },
+  "auth": {
+    "loginTitle": "Sign in to your account",
+    "username": "Username",
+    "password": "Password",
+    "login": "Sign in",
+    "loggingIn": "Signing in...",
+    "logout": "Sign out",
+    "error": "Authentication error"
+  },
   "demoLimits": {
     "mockMode": "Mock mode",
     "mockDescription": "Events and proofs on this page are created by browser scripts, not real Groth16. Time and size are examples only. Run the demo server and set VITE_API_MODE=http for real proofs.",

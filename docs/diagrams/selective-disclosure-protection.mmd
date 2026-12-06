@@ -1,0 +1,31 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph TD
+    A[Presentation] --> B[Issuer JWT]
+    A --> C[Selected Disclosures]
+    A --> D[Key-Binding JWT]
+
+    C --> C1[Disclosure: gpa]
+    C --> C2[Disclosure: degree]
+
+    D --> D1[sd_hash = SHA256<br/>JWT + Disclosures]
+
+    E[Attacker Attempts] --> F[Add disclosure]
+    E --> G[Remove disclosure]
+    E --> H[Swap disclosures]
+
+    F --> I[Hash mismatch]
+    G --> I
+    H --> I
+
+    I --> J[Verification fails<br/>KEY_BINDING_HASH_MISMATCH]

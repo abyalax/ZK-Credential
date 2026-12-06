@@ -19,33 +19,7 @@ Signature binding addresses the following security requirements:
 
 ## Signature Binding Flow
 
-```mermaid
-sequenceDiagram
-    participant Holder
-    participant Verifier
-
-    Note over Verifier: Issue Challenge
-    Verifier->>Verifier: Generate nonce
-    Verifier->>Holder: nonce + verifier_id
-
-    Note over Holder: Create Presentation
-    Holder->>Holder: Select disclosures
-    Holder->>Holder: Compute sd_hash = SHA256(jwt + disclosures)
-    Holder->>Holder: Sign key-binding JWT<br/>{nonce, verifier_id, sd_hash, iat}
-    Holder->>Verifier: Presentation with key-binding JWT
-
-    Note over Verifier: Verify Binding
-    Verifier->>Verifier: Extract nonce and aud from key-binding
-    Verifier->>Verifier: Check challenge exists and is unused
-    Verifier->>Verifier: Verify signature with holder public key
-    Verifier->>Verifier: Verify sd_hash matches presentation
-    Verifier->>Verifier: Verify aud matches verifier_id
-    alt All checks pass
-        Verifier->>Verifier: Accept presentation
-    else Any check fails
-        Verifier->>Verifier: Reject presentation
-    end
-```
+![Signature Binding Flow](../diagrams/signature-binding-flow.svg)
 
 ## Implementation
 
@@ -99,30 +73,7 @@ The verifier performs these checks:
 
 ### Key-Binding JWT Structure
 
-```mermaid
-graph LR
-    A[Key-Binding JWT] --> B[Header]
-    A --> C[Payload]
-    A --> D[Signature]
-
-    B --> B1[alg: EdDSA]
-    B --> B2[typ: kb+jwt]
-
-    C --> C1[iat: timestamp]
-    C --> C2[aud: verifier_id]
-    C --> C3[nonce: challenge]
-    C --> C4[sd_hash: disclosure_hash]
-
-    D --> D1[EdDSA Signature<br/>Signed with holder private key]
-
-    C3 --> E[Prevents replay]
-    C2 --> F[Prevents cross-verifier reuse]
-    C4 --> G[Prevents disclosure tampering]
-    C1 --> H[Enforces time window]
-
-    style D1 fill:#f9f,stroke:#333,stroke-width:2px
-    style C4 fill:#bbf,stroke:#333,stroke-width:2px
-```
+![Key-Binding JWT Structure](../diagrams/key-binding-jwt-structure.svg)
 
 ### ZK Credential Implementation
 
@@ -163,30 +114,7 @@ This prevents an attacker from:
 
 ### Selective Disclosure Protection
 
-```mermaid
-graph TD
-    A[Presentation] --> B[Issuer JWT]
-    A --> C[Selected Disclosures]
-    A --> D[Key-Binding JWT]
-
-    C --> C1[Disclosure: gpa]
-    C --> C2[Disclosure: degree]
-
-    D --> D1[sd_hash = SHA256<br/>JWT + Disclosures]
-
-    E[Attacker Attempts] --> F[Add disclosure]
-    E --> G[Remove disclosure]
-    E --> H[Swap disclosures]
-
-    F --> I[Hash mismatch]
-    G --> I
-    H --> I
-
-    I --> J[Verification fails<br/>KEY_BINDING_HASH_MISMATCH]
-
-    style D1 fill:#f9f,stroke:#333,stroke-width:2px
-    style I fill:#f66,stroke:#333,stroke-width:2px
-```
+![Selective Disclosure Protection](../diagrams/selective-disclosure-protection.svg)
 
 **Test Case** (`tests/unit/infrastructure/sd-jwt.test.ts`):
 

@@ -1,0 +1,52 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Holder
+    participant Issuer
+    participant Verifier
+
+    Note over Holder: Generate Ed25519 Key Pair
+    Holder->>Holder: public_key + private_key
+
+    Note over Holder,Issuer: Issuance Phase
+    Holder->>Issuer: public_key
+    Issuer->>Issuer: Embed public_key in credential
+    Issuer->>Holder: Credential (with embedded public_key)
+
+    Note over Holder,Verifier: Presentation Phase
+    Holder->>Holder: Sign presentation with private_key
+    Holder->>Verifier: Presentation + Signature
+
+    Note over Verifier: Verification Phase
+    Verifier->>Verifier: Extract public_key from credential
+    Verifier->>Verifier: Verify signature with public_key
+    alt Signature Valid
+        Verifier->>Verifier: Accept presentation
+    else Signature Invalid
+        Verifier->>Verifier: Reject presentation
+    end

@@ -30,6 +30,7 @@ beforeAll(async () => {
       CREDENTIAL_VERIFIER_ADDRESS: deployed.credentialVerifier,
       ISSUER_PRIVATE_KEY: '33'.repeat(32),
     }),
+    undefined,
     { publicClient: chain.publicClient, walletClient },
   );
   await container.issuers.addIssuer(container.issuer.publicKey);

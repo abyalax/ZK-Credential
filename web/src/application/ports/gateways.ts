@@ -16,6 +16,7 @@ import type {
   VerifyInput,
 } from '@/domain';
 import type { Result } from '@/shared';
+import type { AuthGateway } from './auth-gateway.js';
 
 /** Everything the UI needs from the server. Protocol rejections are normal results, not errors. */
 export interface IssuerGateway {
@@ -69,6 +70,7 @@ export interface Container {
   readonly verifier: VerifierGateway;
   readonly runs: RunGateway;
   readonly features: FeatureGateway;
+  readonly auth?: AuthGateway;
   readonly mode: 'mock' | 'http' | 'replay';
   /** Replay mode only: ISO date of the newest recording shown, so the UI can say when it was recorded. */
   readonly recordedAt?: string;

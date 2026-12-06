@@ -1,0 +1,50 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    subgraph Interfaces["interfaces/"]
+        CLI["CLI commands"]
+        HTTP["HTTP (Express simulation server)"]
+        Comp["composition (config, container)"]
+    end
+
+    subgraph Infrastructure["infrastructure/ (adapters)"]
+        Persist["persistence<br/>(credential/challenge stores)"]
+        ProofSys["proof-system<br/>(snarkjs ProofEngine)"]
+        Crypto["cryptography + key-management<br/>(EdDSA-Poseidon signer, holder keys)"]
+        Chain["chain<br/>(viem: IssuerRegistry, CredentialVerifier)"]
+    end
+
+    subgraph Application["application/"]
+        UseCases["use-cases (make* factories)"]
+        Ports["ports"]
+    end
+
+    subgraph Domain["domain/ (functional core, pure)"]
+        Credential["credential"]
+        Issuer["issuer"]
+        Holder["holder"]
+        Proof["proof"]
+        Verification["verification"]
+    end
+
+    Shared["shared/<br/>Result, Brand, errors, utils"]
+    Circuits["circuits/<br/>Circom sources + setup"]
+    Contracts["contracts/<br/>Hardhat (Solidity)"]
+
+    Interfaces --> Infrastructure
+    Infrastructure --> Application
+    Application --> Domain
+    Domain --> Shared
+
+    ProofSys -. "generated wasm + zkey" .-> Circuits
+    Chain -. "ABI + deployed bytecode" .-> Contracts

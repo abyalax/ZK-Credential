@@ -11,6 +11,15 @@
     "noPagesTitle": "Tidak ada halaman yang aktif",
     "noPagesDescription": "Semua fitur yang punya halaman dimatikan. Aktifkan simulation atau manual-flow (server: ZK_FEATURES, mock dan replay: VITE_FEATURES)."
   },
+  "auth": {
+    "loginTitle": "Masuk ke akun Anda",
+    "username": "Nama pengguna",
+    "password": "Kata sandi",
+    "login": "Masuk",
+    "loggingIn": "Sedang masuk...",
+    "logout": "Keluar",
+    "error": "Error autentikasi"
+  },
   "demoLimits": {
     "mockMode": "Mode mock",
     "mockDescription": "Event dan proof di halaman ini dibuat skrip di browser, bukan Groth16 sungguhan. Waktu dan ukuran hanya contoh. Jalankan demo server dan set VITE_API_MODE=http untuk proof sungguhan.",

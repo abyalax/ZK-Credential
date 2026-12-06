@@ -1,0 +1,98 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "fontFamily": "Inter, sans-serif"
+  },
+  "flowchart": {
+    "curve": "linear",
+    "nodeSpacing": 35,
+    "rankSpacing": 45,
+    "htmlLabels": true
+  }
+}}%%
+flowchart TB
+    subgraph INPUTS["Circuit Inputs"]
+        direction LR
+
+        subgraph PRIVATE["Private Inputs"]
+            direction TB
+            ATTRS["Credential Attributes<br/>id · issuerId · holderPublicKey<br/>studentNumber · fullName · degree<br/>graduationDate · gpa · issuedAt"]
+            SIG["Issuer Signature<br/>Ax · Ay · R8x · R8y · S"]
+            HOLDER["holderPrivateKey"]
+        end
+
+        subgraph PUBLIC["Public Inputs"]
+            direction TB
+            THRESHOLD["gpaThreshold"]
+            CHALLENGE["challenge"]
+            VERIFIER["verifierId"]
+        end
+    end
+
+    subgraph CONSTRAINTS["Constraint Verification"]
+        direction LR
+
+        subgraph CREDENTIAL["1. Credential Validation"]
+            direction TB
+            GPA["GpaThreshold<br/>0 ≤ gpa ≤ 400<br/>gpa ≥ gpaThreshold"]
+            COMMIT["Poseidon(9)<br/>Credential Commitment C"]
+        end
+
+        subgraph ISSUER["2. Issuer Authentication"]
+            direction TB
+            HASH["Poseidon(2)<br/>issuerKeyHash = Poseidon(Ax, Ay)"]
+            EDDSA["EdDSAPoseidonVerifier<br/>verify(Ax, Ay, R8x, R8y, S, C)"]
+        end
+
+        subgraph HOLDER_BIND["3. Holder-Key Binding"]
+            direction TB
+            KEY["Poseidon(1)<br/>Poseidon(holderPrivateKey)<br/>=== holderPublicKey"]
+        end
+
+        subgraph REPLAY["4. Replay Protection"]
+            direction TB
+            BIND["ReplayBinding<br/>challenge² · verifierId²"]
+        end
+    end
+
+    OUTPUT["Public Output<br/>issuerKeyHash"]
+
+    ATTRS --> GPA
+    THRESHOLD --> GPA
+
+    ATTRS --> COMMIT
+    SIG --> HASH
+    SIG --> EDDSA
+    COMMIT -->|Message M = C| EDDSA
+
+    ATTRS -->|holderPublicKey| KEY
+    HOLDER --> KEY
+
+    CHALLENGE --> BIND
+    VERIFIER --> BIND
+
+    HASH --> OUTPUT
+
+    classDef input fill:#27272a,stroke:#71717a,color:#e4e4e7
+    classDef constraint fill:#18181b,stroke:#52525b,color:#e4e4e7
+    classDef output fill:#fafafa,stroke:#a1a1aa,color:#18181b
+
+    class ATTRS,SIG,HOLDER,THRESHOLD,CHALLENGE,VERIFIER input
+    class GPA,COMMIT,HASH,EDDSA,KEY,BIND constraint
+    class OUTPUT output
+
+    style INPUTS fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style PRIVATE fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style PUBLIC fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style CONSTRAINTS fill:#09090b,stroke:#52525b,color:#e4e4e7
+    style CREDENTIAL fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style ISSUER fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style HOLDER_BIND fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style REPLAY fill:#18181b,stroke:#52525b,color:#e4e4e7

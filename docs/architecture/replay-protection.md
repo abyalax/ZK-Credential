@@ -19,29 +19,7 @@ Replay protection addresses the following security requirements:
 
 ## Challenge Lifecycle
 
-```mermaid
-stateDiagram-v2
-    [*] --> Issued: createChallenge()
-    Issued --> Consumed: Successful verification
-    Issued --> Expired: TTL expires
-    Consumed --> [*]: Challenge stays used
-    Expired --> [*]: Challenge invalid
-
-    note right of Issued
-        consumedAt = undefined
-        expiresAt = now + ttlMs
-    end note
-
-    note right of Consumed
-        consumedAt = timestamp
-        Stays consumed even if expired
-    end note
-
-    note right of Expired
-        now >= expiresAt
-        Cannot be used
-    end note
-```
+![Challenge Lifecycle](../diagrams/challenge-lifecycle.svg)
 
 ## Implementation
 
@@ -117,30 +95,7 @@ export const evaluateChallenge = ({
 
 ### Challenge Validation Flow
 
-```mermaid
-flowchart TD
-    A[Start Evaluation] --> B{Challenge exists?}
-    B -->|No| C[CHALLENGE_UNKNOWN]
-    B -->|Yes| D{Verifier ID matches?}
-    D -->|No| E[CHALLENGE_VERIFIER_MISMATCH]
-    D -->|Yes| F{Already consumed?}
-    F -->|Yes| G[CHALLENGE_ALREADY_USED]
-    F -->|No| H{Expired?}
-    H -->|Yes| I[CHALLENGE_EXPIRED]
-    H -->|No| J[Challenge Valid]
-
-    C --> K[Reject]
-    E --> K
-    G --> K
-    I --> K
-    J --> L[Accept]
-
-    style J fill:#9f9,stroke:#333,stroke-width:2px
-    style C fill:#f99,stroke:#333,stroke-width:2px
-    style E fill:#f99,stroke:#333,stroke-width:2px
-    style G fill:#f99,stroke:#333,stroke-width:2px
-    style I fill:#f99,stroke:#333,stroke-width:2px
-```
+![Challenge Validation Flow](../diagrams/challenge-validation-flow.svg)
 
 ### Challenge Status
 
@@ -189,44 +144,7 @@ export type ChallengeRejection =
 
 ### Verification Flow Diagram
 
-```mermaid
-sequenceDiagram
-    participant Verifier
-    participant Holder
-    participant ChallengeStore
-    participant ProofEngine
-
-    Note over Verifier: Issue Challenge
-    Verifier->>ChallengeStore: createChallenge(nonce, verifierId, ttl)
-    ChallengeStore-->>Verifier: Challenge (nonce)
-    Verifier->>Holder: Return nonce
-
-    Note over Holder: Create Presentation
-    Holder->>Holder: Sign presentation with nonce
-    Holder->>Verifier: Submit presentation
-
-    Note over Verifier: Validate Challenge
-    Verifier->>ChallengeStore: lookupChallenge(nonce)
-    ChallengeStore-->>Verifier: StoredChallenge
-    Verifier->>Verifier: evaluateChallenge()
-
-    alt Challenge invalid
-        Verifier-->>Holder: Reject (challenge error)
-    else Challenge valid
-        Note over Verifier: Verify Proof
-        Verifier->>ProofEngine: verifyProof(proof)
-        ProofEngine-->>Verifier: ProofResult
-
-        alt Proof invalid
-            Note over Verifier: Do NOT consume challenge
-            Verifier-->>Holder: Reject (proof error)
-        else Proof valid
-            Verifier->>ChallengeStore: consumeChallenge(nonce)
-            ChallengeStore-->>Verifier: Success
-            Verifier-->>Holder: Accept
-        end
-    end
-```
+![Verification Flow Diagram](../diagrams/verification-flow.svg)
 
 ### Consumption Timing
 
@@ -251,22 +169,7 @@ This prevents an attacker from burning a valid challenge by submitting invalid p
 
 ### Consumption Timing Security
 
-```mermaid
-flowchart TD
-    A[Holder has valid challenge] --> B[Attacker submits forged proof]
-    B --> C{Proof valid?}
-    C -->|No| D[Proof verification fails]
-    D --> E[Challenge NOT consumed]
-    E --> F[Holder can still use<br/>same challenge]
-    F --> G[Holder submits valid proof]
-    G --> H{Proof valid?}
-    H -->|Yes| I[Challenge consumed]
-    I --> J[Verification succeeds]
-
-    style E fill:#9f9,stroke:#333,stroke-width:2px
-    style D fill:#f99,stroke:#333,stroke-width:2px
-    style I fill:#ff9,stroke:#333,stroke-width:2px
-```
+![Consumption Timing Security](../diagrams/consumption-timing-security.svg)
 
 ## Storage and Persistence
 
@@ -455,38 +358,7 @@ Replay protection and signature binding work together but address different thre
 
 ### Combined Security Model
 
-```mermaid
-graph TD
-    A[Presentation] --> B[Replay Protection]
-    A --> C[Signature Binding]
-
-    B --> B1[Challenge state tracking]
-    B --> B2[Single-use enforcement]
-    B --> B3[Verifier scoping]
-    B --> B4[TTL expiration]
-
-    C --> C1[Cryptographic signature]
-    C --> C2[Nonce binding]
-    C --> C3[Audience binding]
-    C --> C4[Disclosure hash binding]
-
-    B1 --> D[Prevents state-based replay]
-    B2 --> D
-    B3 --> D
-    B4 --> D
-
-    C1 --> E[Prevents crypto-based replay]
-    C2 --> E
-    C3 --> E
-    C4 --> E
-
-    D --> F[Multi-layered security]
-    E --> F
-
-    style B fill:#bbf,stroke:#333,stroke-width:2px
-    style C fill:#f9f,stroke:#333,stroke-width:2px
-    style F fill:#9f9,stroke:#333,stroke-width:2px
-```
+![Combined Security Model](../diagrams/combined-security-model.svg)
 
 ## Best Practices
 

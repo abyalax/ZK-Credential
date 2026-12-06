@@ -1,4 +1,4 @@
-import type { Container } from '../composition/index.js';
+import type { Container, IdentityContainer } from '../composition/index.js';
 
 /**
  * Everything the HTTP adapter needs from the composition root. It is a slice of `Container`, so the
@@ -19,4 +19,6 @@ export type HttpServices = Pick<
   | 'generateProof'
   | 'verifyCredential'
   | 'runScenario'
->;
+> & {
+  readonly identity?: IdentityContainer;
+};

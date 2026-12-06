@@ -16,6 +16,7 @@ const context = (features: FeatureSet) => ({
     throw new Error('container must not open');
   },
   openReadSlice: () => ({ listCredentials: async () => [], listChallenges: async () => [] }) as never,
+  openIdentityContainer: async () => undefined,
   runBench: async () => 0,
 });
 

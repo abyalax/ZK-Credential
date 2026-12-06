@@ -1,4 +1,5 @@
 import type { Container } from '@/application';
+import { createHttpAuthGateway, createStaticAuthGateway } from '@/application';
 import type { Recording } from '@/domain';
 import { createHttpFeatures, createHttpHolder, createHttpIssuer, createHttpRuns, createHttpVerifier } from './http/http-gateways';
 import { createStaticFeatures } from './mock/mock-features';
@@ -19,6 +20,7 @@ export const createContainer = (mode: 'mock' | 'http', featureOverrides = ''): C
       verifier: createHttpVerifier(),
       runs: createHttpRuns(),
       features: createHttpFeatures(),
+      auth: createHttpAuthGateway(''),
     };
   }
   const state = createMockState();
@@ -29,6 +31,7 @@ export const createContainer = (mode: 'mock' | 'http', featureOverrides = ''): C
     verifier: createMockVerifier(state),
     runs: createMockRunGateway(),
     features: createStaticFeatures(featureOverrides),
+    auth: createStaticAuthGateway(),
   };
 };
 
@@ -47,6 +50,7 @@ export const createReplayContainer = (recordings: readonly Recording[], featureO
   verifier: { challenges: replayOnly, issueChallenge: replayOnly, verify: replayOnly },
   runs: createReplayRuns(recordings),
   features: createStaticFeatures(featureOverrides),
+  auth: createStaticAuthGateway(),
 });
 
 /** Builds the container for `mode`; only `replay` does I/O (it fetches the recordings under `/recordings`). */

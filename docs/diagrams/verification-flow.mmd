@@ -1,0 +1,63 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Verifier
+    participant Holder
+    participant ChallengeStore
+    participant ProofEngine
+
+    Note over Verifier: Issue Challenge
+    Verifier->>ChallengeStore: createChallenge(nonce, verifierId, ttl)
+    ChallengeStore-->>Verifier: Challenge (nonce)
+    Verifier->>Holder: Return nonce
+
+    Note over Holder: Create Presentation
+    Holder->>Holder: Sign presentation with nonce
+    Holder->>Verifier: Submit presentation
+
+    Note over Verifier: Validate Challenge
+    Verifier->>ChallengeStore: lookupChallenge(nonce)
+    ChallengeStore-->>Verifier: StoredChallenge
+    Verifier->>Verifier: evaluateChallenge()
+
+    alt Challenge invalid
+        Verifier-->>Holder: Reject (challenge error)
+    else Challenge valid
+        Note over Verifier: Verify Proof
+        Verifier->>ProofEngine: verifyProof(proof)
+        ProofEngine-->>Verifier: ProofResult
+
+        alt Proof invalid
+            Note over Verifier: Do NOT consume challenge
+            Verifier-->>Holder: Reject (proof error)
+        else Proof valid
+            Verifier->>ChallengeStore: consumeChallenge(nonce)
+            ChallengeStore-->>Verifier: Success
+            Verifier-->>Holder: Accept
+        end
+    end

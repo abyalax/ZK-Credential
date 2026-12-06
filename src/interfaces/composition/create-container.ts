@@ -38,7 +38,9 @@ import {
   fullVariant,
   systemClock,
 } from '../../infrastructure/index.js';
-import type { AppConfig } from './config.js';
+import type { AppConfig, IdentityConfig } from './config.js';
+import type { IdentityContainer } from './create-identity-container.js';
+import { createIdentityContainer } from './create-identity-container.js';
 
 /**
  * Composition root (P4.5): wires the real adapters to the use cases. Proofs are generated
@@ -63,6 +65,8 @@ export interface ContainerOverrides {
   readonly walletClient?: WalletClient;
   /** P6 reference gas shown by the simulation on accepted verifications (see `loadP6GasReference`). */
   readonly verifyCredentialGas?: number;
+  /** Identity container (P13); only wired when the `auth` feature flag is enabled. */
+  readonly identity?: IdentityContainer;
 }
 
 interface UseCaseParts {
@@ -123,7 +127,7 @@ const wireUseCases = (parts: UseCaseParts) => {
   };
 };
 
-export const createContainer = async (config: AppConfig, overrides: ContainerOverrides = {}) => {
+const createChainClients = (config: AppConfig, overrides: ContainerOverrides) => {
   const { chain } = config;
   const publicClient = overrides.publicClient ?? createPublicClient({ chain: hardhat, transport: http(chain.rpcUrl) });
   const walletClient =
@@ -133,6 +137,10 @@ export const createContainer = async (config: AppConfig, overrides: ContainerOve
       transport: http(chain.rpcUrl),
       ...(chain.registryOwnerPrivateKey ? { account: privateKeyToAccount(chain.registryOwnerPrivateKey) } : {}),
     });
+  return { publicClient, walletClient };
+};
+
+const createIssuerSetup = async (config: AppConfig, publicClient: PublicClient, walletClient: WalletClient) => {
   const signer = await createEddsaCredentialSigner(config.issuer.privateKey);
   const issuer: Issuer = {
     id: asIssuerId(config.issuer.id),
@@ -142,19 +150,43 @@ export const createContainer = async (config: AppConfig, overrides: ContainerOve
   const issuers = createOnChainIssuerRegistry({
     publicClient,
     walletClient,
-    contractAddress: chain.issuerRegistryAddress,
+    contractAddress: config.chain.issuerRegistryAddress,
     issuers: [issuer],
   });
+  return { issuer, issuers, signer };
+};
+
+const createProofEngineSetup = async (issuers: IssuerRegistry, publicClient: PublicClient, credentialVerifierAddress: string) => {
   const snarkjsEngine = await createSnarkjsProofEngine({ variant: fullVariant, issuers });
   const proofEngine = createOnChainProofEngine({
     generator: snarkjsEngine,
     variant: fullVariant,
     publicClient,
-    credentialVerifierAddress: chain.credentialVerifierAddress,
+    credentialVerifierAddress,
   });
+  return { snarkjsEngine, proofEngine };
+};
+
+export const createContainer = async (
+  config: AppConfig,
+  identityConfig: IdentityConfig | undefined,
+  overrides: ContainerOverrides = {},
+) => {
+  const { publicClient, walletClient } = createChainClients(config, overrides);
+  const { issuer, issuers, signer } = await createIssuerSetup(config, publicClient, walletClient);
+  const { snarkjsEngine, proofEngine } = await createProofEngineSetup(
+    issuers,
+    publicClient,
+    config.chain.credentialVerifierAddress,
+  );
 
   const features = overrides.features ?? defaultFeatureSet();
   const disclosure = disclosureFor(features, overrides.disclosure);
+
+  const identity =
+    overrides.identity ??
+    (identityConfig && isEnabled(features, 'auth') ? await createIdentityContainer(identityConfig) : undefined);
+
   const useCases = wireUseCases({
     features,
     issuer,
@@ -172,10 +204,12 @@ export const createContainer = async (config: AppConfig, overrides: ContainerOve
 
   return {
     ...useCases,
-    // The on-chain registry, not just the `IssuerRegistry` port: the CLI registers issuers through it.
     issuers,
-    /** Stops snarkjs' worker threads so the process can exit. */
-    close: snarkjsEngine.close,
+    ...(identity ? { identity } : {}),
+    close: async () => {
+      snarkjsEngine.close();
+      identity?.close();
+    },
   };
 };
 

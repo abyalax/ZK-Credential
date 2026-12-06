@@ -17,6 +17,15 @@ export interface AppConfig {
   };
 }
 
+export interface IdentityConfig {
+  readonly jwtSecret: string;
+  readonly accessTtlSeconds: number;
+  readonly refreshTtlDays: number;
+  readonly cookieSecure: boolean;
+  readonly allowedOrigins: readonly string[];
+  readonly identityDb?: string;
+}
+
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const PRIVATE_KEY = /^0x[0-9a-fA-F]{64}$/;
 
@@ -51,5 +60,45 @@ export const loadConfig = (env: Env): AppConfig => {
       name: env.ISSUER_NAME?.trim() || 'Local University',
       privateKey: required(env, 'ISSUER_PRIVATE_KEY'),
     },
+  };
+};
+
+const MIN_SECRET_BYTES = 32;
+
+/** Reads identity configuration from environment variables. Fails fast if the JWT secret is missing or too short. */
+export const loadIdentityConfig = (env: Env): IdentityConfig => {
+  const jwtSecret = required(env, 'ZK_JWT_SECRET');
+  if (Buffer.byteLength(jwtSecret, 'utf8') < MIN_SECRET_BYTES) {
+    throw new TypeError(`ZK_JWT_SECRET must be at least ${MIN_SECRET_BYTES} bytes`);
+  }
+
+  const accessTtlSeconds = Number(env.ZK_ACCESS_TTL_SECONDS ?? '900');
+  if (Number.isNaN(accessTtlSeconds) || accessTtlSeconds <= 0) {
+    throw new TypeError('ZK_ACCESS_TTL_SECONDS must be a positive number');
+  }
+
+  const refreshTtlDays = Number(env.ZK_REFRESH_TTL_DAYS ?? '7');
+  if (Number.isNaN(refreshTtlDays) || refreshTtlDays <= 0) {
+    throw new TypeError('ZK_REFRESH_TTL_DAYS must be a positive number');
+  }
+
+  const cookieSecure = env.ZK_COOKIE_SECURE !== 'false';
+
+  const allowedOrigins = (env.ZK_ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (allowedOrigins.length === 0) {
+    throw new TypeError('ZK_ALLOWED_ORIGINS must contain at least one origin');
+  }
+
+  return {
+    jwtSecret,
+    accessTtlSeconds,
+    refreshTtlDays,
+    cookieSecure,
+    allowedOrigins,
+    identityDb: env.ZK_IDENTITY_DB?.trim(),
   };
 };

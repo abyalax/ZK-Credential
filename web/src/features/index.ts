@@ -1,3 +1,4 @@
+export { isAuthenticatedAtom, LoginPage, sessionAtom, userRoleAtom } from './auth';
 export { containerAtom } from './container';
 export { Feature, featuresAtom, featuresOf, useFeature } from './flags';
 export { HolderPage } from './holder';

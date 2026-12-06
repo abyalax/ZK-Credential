@@ -12,6 +12,8 @@ minimumReleaseAgeExclude:
 permissions:
   hardhat:
     skills: [hardhat, hardhat-toolbox-mocha-ethers, hardhat-toolbox-viem]
+  puppeteer:
+    build: true
 skills:
   dirs:
     - .agent/skills

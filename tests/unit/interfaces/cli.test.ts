@@ -43,6 +43,7 @@ describe('runCli', () => {
             closed = true;
           },
         }) as unknown as Container,
+      openIdentityContainer: async () => undefined,
       runBench: async () => 0,
     };
     expect(await runCli(['challenge'], io, context)).toBe(1);
@@ -60,6 +61,7 @@ describe('read-only and catalog commands', () => {
     features: defaultFeatureSet(),
     openContainer: noContainer,
     openReadSlice: () => slice as never,
+    openIdentityContainer: async () => undefined,
     runBench: async () => 0,
   });
 

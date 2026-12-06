@@ -31,7 +31,7 @@ console.log(
 const { features, warnings } = loadFeatures(process.env);
 for (const warning of warnings) console.error(warning);
 
-const container = await createContainer(loadConfig(process.env), {
+const container = await createContainer(loadConfig(process.env), undefined, {
   features,
   ...(gasReference ? { verifyCredentialGas: gasReference.verifyCredentialGas } : {}),
   credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),
@@ -39,7 +39,8 @@ const container = await createContainer(loadConfig(process.env), {
   holderKeyring: createFileHolderKeyring(join(stateDir, 'holder.json')),
 });
 
-const server = await startHttpServer({ services: container, features }, loadHttpConfig(process.env));
+const httpConfig = loadHttpConfig(process.env);
+const server = await startHttpServer({ services: container, features, identityConfig: httpConfig.identity }, httpConfig);
 console.log(`ZK-Credential API on ${server.url}`);
 console.log(formatFeatureBanner(features));
 if (isEnabled(features, 'api-docs')) console.log(`API docs (Scalar): ${server.url}/api/docs`);

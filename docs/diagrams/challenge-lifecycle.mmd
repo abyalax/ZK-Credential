@@ -1,0 +1,33 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+stateDiagram-v2
+    [*] --> Issued: createChallenge()
+    Issued --> Consumed: Successful verification
+    Issued --> Expired: TTL expires
+    Consumed --> [*]: Challenge stays used
+    Expired --> [*]: Challenge invalid
+
+    note right of Issued
+        consumedAt = undefined
+        expiresAt = now + ttlMs
+    end note
+
+    note right of Consumed
+        consumedAt = timestamp
+        Stays consumed even if expired
+    end note
+
+    note right of Expired
+        now >= expiresAt
+        Cannot be used
+    end note

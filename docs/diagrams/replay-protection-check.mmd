@@ -1,0 +1,21 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Verifier issues challenge] --> B["ChallengeStore: unconsumed,<br/>verifier-scoped, time-limited"]
+    B --> C[Holder submits proof referencing challenge]
+    C --> D{Correct verifier,<br/>not expired,<br/>not already consumed?}
+    D -- no --> E["Reject<br/>(CHALLENGE_ALREADY_USED / EXPIRED / WRONG_VERIFIER)"]
+    D -- yes --> F[Verify Groth16 proof]
+    F -- invalid --> G[Reject: PROOF_INVALID<br/>challenge stays unconsumed]
+    F -- valid --> H[Consume challenge]
+    H --> I[Accept]

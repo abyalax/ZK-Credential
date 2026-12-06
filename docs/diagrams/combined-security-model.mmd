@@ -1,0 +1,38 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph TD
+    A[Presentation] --> B[Replay Protection]
+    A --> C[Signature Binding]
+
+    B --> B1[Challenge state tracking]
+    B --> B2[Single-use enforcement]
+    B --> B3[Verifier scoping]
+    B --> B4[TTL expiration]
+
+    C --> C1[Cryptographic signature]
+    C --> C2[Nonce binding]
+    C --> C3[Audience binding]
+    C --> C4[Disclosure hash binding]
+
+    B1 --> D[Prevents state-based replay]
+    B2 --> D
+    B3 --> D
+    B4 --> D
+
+    C1 --> E[Prevents crypto-based replay]
+    C2 --> E
+    C3 --> E
+    C4 --> E
+
+    D --> F[Multi-layered security]
+    E --> F

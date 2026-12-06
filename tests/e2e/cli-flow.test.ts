@@ -61,12 +61,13 @@ beforeAll(async () => {
       }),
     }),
     openContainer: () =>
-      createContainer(config, {
+      createContainer(config, undefined, {
         credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),
         challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
         publicClient: chain.publicClient,
         walletClient,
       }),
+    openIdentityContainer: async () => undefined,
   };
 });
 
