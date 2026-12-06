@@ -1,11 +1,13 @@
 import { useAtom, useAtomValue } from 'jotai';
+import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { containerAtom, HolderPage, IssuerPage, SimulatorPage, VerifierPage } from '@/features';
+import { Alert, AlertDescription, AlertTitle } from '@/ui/components/alert';
 import { LanguageToggle } from '@/ui/components/language-toggle';
 import { cn } from '@/ui/lib/cn';
 import { DemoLimits } from './DemoLimits';
-import { ROUTES, type RouteId, routeAtom } from './route';
+import { enabledRoutesAtom, type RouteId, routeAtom } from './route';
 
 const PAGES: Record<RouteId, () => ReactNode> = {
   simulator: () => <SimulatorPage />,
@@ -14,9 +16,10 @@ const PAGES: Record<RouteId, () => ReactNode> = {
   verifier: () => <VerifierPage />,
 };
 
-function Nav({ replay }: { readonly replay: boolean }) {
+function Nav() {
   const { t } = useTranslation();
   const [route, setRoute] = useAtom(routeAtom);
+  const routes = useAtomValue(enabledRoutesAtom);
   const link = (id: RouteId, label: string) => (
     <button
       key={id}
@@ -31,25 +34,38 @@ function Nav({ replay }: { readonly replay: boolean }) {
       {label}
     </button>
   );
+  const modes = routes.filter((item) => item.group === 'mode');
+  const roles = routes.filter((item) => item.group === 'role');
   return (
     <nav aria-label={t('nav.ariaLabel')} className="flex flex-wrap items-center gap-1">
-      {link('simulator', t('nav.simulator'))}
-      {!replay && (
+      {modes.map((item) => link(item.id, t(`pages.${item.id}.title`)))}
+      {roles.length > 0 && (
         <>
-          <span className="mx-2 h-5 w-px bg-border" aria-hidden />
+          {modes.length > 0 && <span className="mx-2 h-5 w-px bg-border" aria-hidden />}
           <span className="mr-1 text-sm text-muted-foreground">{t('nav.tryYourself')}</span>
-          {ROUTES.filter((item) => item.group === 'role').map((item) => link(item.id, t(`pages.${item.id}.title`)))}
+          {roles.map((item) => link(item.id, t(`pages.${item.id}.title`)))}
         </>
       )}
     </nav>
   );
 }
 
+function NoPages() {
+  const { t } = useTranslation();
+  return (
+    <Alert variant="pending">
+      <Info />
+      <AlertTitle>{t('nav.noPagesTitle')}</AlertTitle>
+      <AlertDescription>{t('nav.noPagesDescription')}</AlertDescription>
+    </Alert>
+  );
+}
+
 export function App() {
   const route = useAtomValue(routeAtom);
   const container = useAtomValue(containerAtom);
-  // The role pages need a live server, so a replay always shows the simulator.
-  const page = container?.mode === 'replay' ? 'simulator' : route;
+  // `routeAtom` already holds the enabled routes only: a replay has no role pages and a disabled feature has no route.
+  const page = route;
   // The simulator canvas benefits from the extra width; the role pages stay at a readable form width.
   const width = page === 'simulator' ? 'max-w-[100rem]' : 'max-w-7xl';
   return (
@@ -58,13 +74,13 @@ export function App() {
         <div className={cn('mx-auto flex flex-wrap items-center justify-between gap-3 px-6 py-3', width)}>
           <span className="font-serif text-xl font-semibold">ZK-Credential</span>
           <div className="flex items-center gap-3">
-            <Nav replay={container?.mode === 'replay'} />
+            <Nav />
             <LanguageToggle />
           </div>
         </div>
       </header>
       <main className={cn('mx-auto grid gap-6 px-6 py-8', width)}>
-        {PAGES[page]()}
+        {page ? PAGES[page]() : <NoPages />}
         {container && <DemoLimits container={container} />}
       </main>
     </div>

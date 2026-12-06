@@ -4,6 +4,7 @@ import type {
   CreateProofError,
   CreateProofInput,
   CredentialView,
+  FeatureFlags,
   IssueCredentialError,
   IssueCredentialInput,
   IssuerView,
@@ -57,11 +58,17 @@ export interface RunGateway {
   subscribe(runId: string, handlers: RunHandlers): () => void;
 }
 
+/** Which features are on. `http` asks the server (the source of truth); `mock` and `replay` use the build defaults. */
+export interface FeatureGateway {
+  features(): Promise<FeatureFlags>;
+}
+
 export interface Container {
   readonly issuer: IssuerGateway;
   readonly holder: HolderGateway;
   readonly verifier: VerifierGateway;
   readonly runs: RunGateway;
+  readonly features: FeatureGateway;
   readonly mode: 'mock' | 'http' | 'replay';
   /** Replay mode only: ISO date of the newest recording shown, so the UI can say when it was recorded. */
   readonly recordedAt?: string;

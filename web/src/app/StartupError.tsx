@@ -2,10 +2,13 @@ import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/ui/components/alert';
 
-const explain = (code: string, t: (key: string) => string): string =>
-  code.startsWith('RECORDINGS_') ? t('startupError.noRecordings') : code;
+const explain = (code: string, t: (key: string) => string): string => {
+  if (code.startsWith('RECORDINGS_')) return t('startupError.noRecordings');
+  if (code.startsWith('FEATURES_')) return t('startupError.badFeatures');
+  return code;
+};
 
-/** Shown when the container cannot be built, which only happens in replay mode when the recordings are missing or broken. */
+/** Shown when the container cannot be built (replay recordings missing or broken) or the feature flags cannot be loaded. */
 export function StartupError({ message }: { readonly message: string }) {
   const { t } = useTranslation();
   return (

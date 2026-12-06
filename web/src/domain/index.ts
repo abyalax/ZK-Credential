@@ -2,6 +2,29 @@ export type { AblationId, Configuration, ConfigurationId, Guarantees, VariantNam
 export { ABLATION_IDS, CONFIGURATION_IDS, CONFIGURATIONS, findConfiguration, usesCircuit } from './configuration';
 export type { AttributeKey, CredentialView, IssuerView, Knowledge } from './credential';
 export { CREDENTIAL_ATTRIBUTES, knowledgeFor } from './credential';
+export type {
+  ClientMode,
+  FeatureDefinition,
+  FeatureFlags,
+  FeatureName,
+  FeatureOverrideError,
+  FeatureOverrideResult,
+  FeatureScope,
+  FeatureView,
+  PageId,
+} from './features';
+export {
+  applyFeatureOverrides,
+  defaultFeatureFlags,
+  FEATURE_DEFINITIONS,
+  FEATURE_NAMES,
+  flagsFromViews,
+  isFeatureName,
+  PAGE_FEATURE,
+  PAGE_IDS,
+  resolvePage,
+  visiblePages,
+} from './features';
 export type { EdgeId, EdgeStatus, GraphEdgeState, GraphNodeState, GraphState, NodeStatus, PayloadChip } from './graph';
 export { applyEvent, GRAPH_EDGES, GRAPH_NODES, initialGraph, replay } from './graph';
 export type { PlaybackMode, PlaybackState } from './playback';

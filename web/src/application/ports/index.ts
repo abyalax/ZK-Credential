@@ -1,5 +1,6 @@
 export type {
   Container,
+  FeatureGateway,
   HolderGateway,
   IssueChallengeInput,
   IssuerGateway,

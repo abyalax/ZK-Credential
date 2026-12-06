@@ -1,7 +1,7 @@
 import { createStore, Provider } from 'jotai';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { containerAtom } from '@/features';
+import { containerAtom, featuresAtom } from '@/features';
 import { type ApiMode, bootstrapContainer } from '@/infrastructure';
 import { App } from './app/App';
 import { StartupError } from './app/StartupError';
@@ -19,7 +19,10 @@ const start = async (root: HTMLElement): Promise<void> => {
   try {
     // Composition root: the only place that chooses concrete gateways.
     const store = createStore();
-    store.set(containerAtom, await bootstrapContainer(resolveMode()));
+    // Flags are loaded before the first render. A failing `GET /api/features` (http) or a bad `VITE_FEATURES` fails fast.
+    const container = await bootstrapContainer(resolveMode(), import.meta.env.VITE_FEATURES ?? '');
+    store.set(featuresAtom, await container.features.features());
+    store.set(containerAtom, container);
     reactRoot.render(
       <StrictMode>
         <Provider store={store}>

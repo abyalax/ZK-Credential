@@ -7,7 +7,9 @@
   "nav": {
     "ariaLabel": "Halaman",
     "simulator": "Simulator",
-    "tryYourself": "Coba sendiri:"
+    "tryYourself": "Coba sendiri:",
+    "noPagesTitle": "Tidak ada halaman yang aktif",
+    "noPagesDescription": "Semua fitur yang punya halaman dimatikan. Aktifkan simulation atau manual-flow (server: ZK_FEATURES, mock dan replay: VITE_FEATURES)."
   },
   "demoLimits": {
     "mockMode": "Mode mock",
@@ -29,7 +31,8 @@
     "noRecordings": "Rekaman cadangan belum ada. Jalankan server (pnpm serve), lalu pnpm record:simulation, dan muat ulang halaman ini.",
     "tryLive": "Coba server live",
     "or": "atau",
-    "mockMode": "mode mock"
+    "mockMode": "mode mock",
+    "badFeatures": "Feature flag tidak bisa dimuat. Periksa VITE_FEATURES (mock, replay) atau GET /api/features server (http)."
   },
   "pages": {
     "simulator": {

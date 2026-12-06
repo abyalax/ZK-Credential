@@ -1,4 +1,5 @@
 export { containerAtom } from './container';
+export { Feature, featuresAtom, featuresOf, useFeature } from './flags';
 export { HolderPage } from './holder';
 export { IssuerPage } from './issuer';
 export { SimulatorPage } from './simulator';

@@ -249,10 +249,10 @@ Dikerjakan lebih dulu: P12 memakai `Command.feature` dan P13 digerbang oleh flag
 
 **P11.5 Client (web)**
 
-- [ ] `FeatureGateway` di `web/src/application/ports/`; adapter http (`/api/features`) dan adapter mock/replay (default build dan `VITE_FEATURES`)
-- [ ] `featuresAtom`, `useFeature`, dan `<Feature name>`; dipasang di composition root `main.tsx` sebelum render
-- [ ] `Nav` dan `routeAtom` hanya menampilkan rute fitur aktif; hash ke rute nonaktif jatuh ke rute aktif pertama
-- [ ] Salinan katalog di `web/src/domain/features.ts` dan test sinkronisasi dengan katalog server (pola `simulation-catalog-sync.test.ts`)
+- [x] `FeatureGateway` di `web/src/application/ports/` (`Container.features`); adapter http (`GET /api/features`, `createHttpFeatures`) dan adapter statis untuk `mock`/`replay` (`createStaticFeatures`: default katalog dan `VITE_FEATURES`, sintaks sama dengan `ZK_FEATURES`; nilai rusak gagal cepat)
+- [x] `featuresAtom`, `useFeature`, dan `<Feature name>` (`web/src/features/flags/`); `main.tsx` memuat flag sebelum render dan menampilkan `StartupError` bila gagal
+- [x] `Nav` dan `routeAtom` hanya menampilkan rute fitur aktif (`visiblePages`: flag dikombinasikan dengan kapabilitas mode, replay tanpa halaman role); hash ke rute nonaktif jatuh ke rute aktif pertama (`resolvePage`); bila tidak ada halaman aktif, tampil pesan `NoPages`
+- [x] Salinan katalog di `web/src/domain/features.ts` dan test sinkronisasi dengan katalog server (`tests/unit/web/feature-catalog-sync.test.ts`, pola `simulation-catalog-sync.test.ts`); test perilaku di `web/tests/features.test.ts`
 
 **P11.6 Isolasi pengukuran** (bagian 9 dokumen)
 

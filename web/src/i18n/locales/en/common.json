@@ -7,7 +7,9 @@
   "nav": {
     "ariaLabel": "Pages",
     "simulator": "Simulator",
-    "tryYourself": "Try yourself:"
+    "tryYourself": "Try yourself:",
+    "noPagesTitle": "No page is enabled",
+    "noPagesDescription": "Every feature that has a page is turned off. Enable simulation or manual-flow (server: ZK_FEATURES, mock and replay: VITE_FEATURES)."
   },
   "demoLimits": {
     "mockMode": "Mock mode",
@@ -29,7 +31,8 @@
     "noRecordings": "Backup recordings do not exist yet. Run the server (pnpm serve), then pnpm record:simulation, and reload this page.",
     "tryLive": "Try live server",
     "or": "or",
-    "mockMode": "mock mode"
+    "mockMode": "mock mode",
+    "badFeatures": "Feature flags could not be loaded. Check VITE_FEATURES (mock, replay) or the server's GET /api/features (http)."
   },
   "pages": {
     "simulator": {

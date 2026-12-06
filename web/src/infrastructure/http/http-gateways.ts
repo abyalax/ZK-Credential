@@ -1,5 +1,14 @@
-import type { HolderGateway, IssuerGateway, RunGateway, VerifierGateway } from '@/application';
-import type { ChallengeView, CredentialView, IssuerView, Outcome, ProofView, Scenario } from '@/domain';
+import type { FeatureGateway, HolderGateway, IssuerGateway, RunGateway, VerifierGateway } from '@/application';
+import {
+  type ChallengeView,
+  type CredentialView,
+  type FeatureView,
+  flagsFromViews,
+  type IssuerView,
+  type Outcome,
+  type ProofView,
+  type Scenario,
+} from '@/domain';
 import { type Envelope, get, post } from './client';
 import { subscribeToRun } from './sse';
 
@@ -25,4 +34,19 @@ export const createHttpRuns = (): RunGateway => ({
   scenarios: () => get<readonly Scenario[]>('/api/scenarios'),
   start: (input) => post<{ runId: string }>('/api/runs', input),
   subscribe: subscribeToRun,
+});
+
+const isFeatureView = (value: unknown): value is FeatureView =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as FeatureView).name === 'string' &&
+  typeof (value as FeatureView).enabled === 'boolean';
+
+/** `GET /api/features` is public (`{ features: [{ name, enabled }] }`); a malformed answer is a startup failure. */
+export const createHttpFeatures = (): FeatureGateway => ({
+  features: async () => {
+    const body = await get<{ features?: unknown }>('/api/features');
+    if (!(Array.isArray(body.features) && body.features.every(isFeatureView))) throw new Error('FEATURES_INVALID_RESPONSE');
+    return flagsFromViews(body.features);
+  },
 });

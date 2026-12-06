@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { FEATURE_DEFINITIONS, FEATURES } from '../../../src/domain/feature/index.js';
+import { publicFeaturesView } from '../../../src/interfaces/presenters/index.js';
+import {
+  flagsFromViews,
+  FEATURE_DEFINITIONS as WEB_DEFINITIONS,
+  FEATURE_NAMES as WEB_NAMES,
+} from '../../../web/src/domain/features.js';
+
+/**
+ * `web/` must not import from `src/` (docs/architecture/feature-flag.md, section 8), so it keeps a copy of the catalog
+ * in `web/src/domain/features.ts`. This test fails when the two drift apart, like `simulation-catalog-sync.test.ts`.
+ */
+describe('feature catalog: server and web client', () => {
+  it('lists the same flag names in the same order', () => {
+    expect([...WEB_NAMES]).toEqual([...FEATURES]);
+  });
+
+  it('matches name, default and scope field by field', () => {
+    const server = FEATURE_DEFINITIONS.map(({ name, default: enabled, scope }) => ({ name, default: enabled, scope }));
+    expect([...WEB_DEFINITIONS]).toEqual(server);
+  });
+
+  it('reads every flag that GET /api/features reports', () => {
+    const features = FEATURE_DEFINITIONS.map(({ name, scope, description }, index) => ({
+      name,
+      enabled: index % 2 === 0,
+      source: 'default' as const,
+      scope,
+      description,
+    }));
+    const { features: reported } = publicFeaturesView({ profile: 'custom', features });
+    const flags = flagsFromViews(reported);
+    expect(reported.map(({ name }) => name)).toEqual([...FEATURES]);
+    for (const { name, enabled } of reported) expect(flags[name]).toBe(enabled);
+  });
+});
