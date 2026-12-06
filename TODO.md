@@ -220,10 +220,10 @@ Dikerjakan lebih dulu: P12 memakai `Command.feature` dan P13 digerbang oleh flag
 
 **P11.1 Domain**
 
-- [ ] `src/domain/feature/`: `FeatureName`, katalog definisi (default, scope, pemilik), `FeatureSet`, `coreProfile()`, `allOn()`
-- [ ] `resolveFeatureSet(layers)` murni: default < file < alias env legacy < `ZK_FEATURES`; nama tak dikenal ditolak; sumber tiap flag dicatat
-- [ ] `parseFeatureOverrides` untuk sintaks `auth=on,simulation=off` dan `profile:core|all`
-- [ ] Unit test tabel untuk presedensi, sintaks, dan error; `boundaries.test.ts` tetap hijau
+- [x] `src/domain/feature/`: `FeatureName`, katalog definisi (default, scope, pemilik), `FeatureSet`, `coreProfile()`, `allOn()`
+- [x] `resolveFeatureSet(layers)` murni: default < file < alias env legacy < `ZK_FEATURES`; nama tak dikenal ditolak; sumber tiap flag dicatat
+- [x] `parseFeatureOverrides` untuk sintaks `auth=on,simulation=off` dan `profile:core|all`
+- [x] Unit test tabel untuk presedensi, sintaks, dan error; `boundaries.test.ts` tetap hijau
 
 **P11.2 Konfigurasi dan composition root**
 
