@@ -58,7 +58,11 @@ const cli = async (...argv: string[]): Promise<{ code: number; lines: string[]; 
 
 beforeAll(async () => {
   const httpSide = createSimulationServices();
-  const { app, runs: registry } = await createApp({ services: httpSide.services, logger: { error: () => undefined } });
+  const { app, runs: registry } = await createApp({
+    services: httpSide.services,
+    features: httpSide.features,
+    logger: { error: () => undefined },
+  });
   runs = registry;
   server = await new Promise((resolve) => {
     const listening = app.listen(0, '127.0.0.1', () => resolve(listening));

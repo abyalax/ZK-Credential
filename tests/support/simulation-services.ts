@@ -86,6 +86,8 @@ export const createBindingFakeEngine = (issuer: Issuer = testIssuer): ProofEngin
 export interface SimulationServices {
   readonly services: HttpServices;
   readonly clock: FakeClock;
+  /** The set `services.resolveFeatures` reports; hand it to `createApp({ services, features })` so both agree. */
+  readonly features: FeatureSet;
 }
 
 /** The HTTP slice of the container, wired to in-memory adapters and the binding fake engine. */
@@ -94,6 +96,7 @@ export const createSimulationServices = (
   options: { readonly verifyCredentialGas?: number; readonly features?: FeatureSet } = {},
 ): SimulationServices => {
   const clock = createFakeClock();
+  const features = options.features ?? defaultFeatureSet();
   const randomness = createFakeRandomness();
   const credentials = createInMemoryCredentialRepository();
   const challenges = createInMemoryChallengeStore();
@@ -109,6 +112,7 @@ export const createSimulationServices = (
 
   return {
     clock,
+    features,
     services: {
       clock: runClock,
       issuer: testIssuer,
@@ -121,7 +125,7 @@ export const createSimulationServices = (
       listCredentials: makeListCredentials({ credentials }),
       listChallenges: makeListChallenges({ challenges, clock }),
       listScenarios,
-      resolveFeatures: makeResolveFeatures({ features: options.features ?? defaultFeatureSet() }),
+      resolveFeatures: makeResolveFeatures({ features }),
       runScenario: makeRunScenario({
         issuer: testIssuer,
         issuers,

@@ -2,6 +2,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { RunSummary } from '../../src/application/index.js';
+import { defaultFeatureSet } from '../../src/domain/index.js';
 import { deployCredentialVerifierStack } from '../../src/infrastructure/index.js';
 import { type Container, createContainer, loadConfig } from '../../src/interfaces/composition/index.js';
 import { createApp } from '../../src/interfaces/http/index.js';
@@ -33,7 +34,7 @@ beforeAll(async () => {
   );
   await container.issuers.addIssuer(container.issuer.publicKey);
 
-  const { app } = await createApp({ services: container });
+  const { app } = await createApp({ services: container, features: defaultFeatureSet() });
   server = await new Promise((resolve) => {
     const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
   });

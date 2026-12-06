@@ -37,7 +37,7 @@ export const OPERATIONS: readonly Operation[] = [
     http: ['POST /api/runs', 'GET /api/runs/:id/events'],
     feature: 'simulation',
   },
-  { id: 'features.show', useCase: 'resolveFeatures', cli: 'features' },
+  { id: 'features.show', useCase: 'resolveFeatures', cli: 'features', http: ['GET /api/features'] },
   // Identity operations will be added to the manifest after the identity container is implemented (P13.4)
 ];
 

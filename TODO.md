@@ -241,11 +241,11 @@ Dikerjakan lebih dulu: P12 memakai `Command.feature` dan P13 digerbang oleh flag
 
 **P11.4 HTTP**
 
-- [ ] `createApp({ services, features })` memasang router per flag; `GET /api/features` publik (hanya `name` dan `enabled`) dan berada sebelum `authenticate`
-- [ ] Prefix milik fitur nonaktif membalas 404 `FEATURE_DISABLED`; rute inti tidak tersentuh
-- [ ] `docsRoutes` dimuat lazy bila `api-docs` aktif; tambahkan `/features` ke OpenAPI
-- [ ] Banner fitur aktif saat server start; `tests/support/simulation-services.ts` ikut membawa `features`
-- [ ] Test matriks flag x rute: aktif berperilaku sama seperti sekarang, nonaktif membalas 404 `FEATURE_DISABLED`
+- [x] `createApp({ services, features })` memasang router per flag lewat `gate` (`interfaces/http/feature-gate.ts`); `GET /api/features` publik (hanya `name` dan `enabled`, presenter `publicFeaturesView`) dan berada sebelum slot `authenticate` (`features` wajib di `AppOptions`, tanpa default, supaya entry point selalu eksplisit)
+- [x] Prefix milik fitur nonaktif membalas 404 `FEATURE_DISABLED` (`{ error, feature }`) dari tabel `FEATURE_ROUTES` (`manual-flow`, `simulation`, `api-docs`); rute inti tidak tersentuh, path tak dikenal tetap `NOT_FOUND`. Prefix `/auth` ditambahkan di P13; `RunRegistry` tetap dibuat (inert) agar tipe `App.runs` tidak berubah
+- [x] `docsRoutes` dimuat lazy (`import()` dinamis) hanya bila `api-docs` aktif; `/api/features` dan 404 `FEATURE_DISABLED` ditambahkan ke OpenAPI; `features.show` kini punya `GET /api/features` di manifest dan `docs/ui/operations.md` digenerate ulang
+- [x] Banner satu baris saat server start (`formatFeatureBanner`: fitur aktif dan profil); URL Scalar hanya dicetak bila `api-docs` aktif; `createSimulationServices` mengembalikan `features` dan semua pemanggil `createApp` ikut membawanya
+- [x] Test matriks flag x rute (`tests/unit/interfaces/http-features.test.ts`): aktif berperilaku sama seperti sekarang, nonaktif membalas 404 `FEATURE_DISABLED`, `coreProfile()`, `allOn()`, rute tidak terdaftar saat nonaktif, `docs` tidak diimpor saat nonaktif
 
 **P11.5 Client (web)**
 

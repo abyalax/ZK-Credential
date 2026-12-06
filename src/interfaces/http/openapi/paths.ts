@@ -8,6 +8,10 @@ const error = (description: string): Json => json(ref('ErrorBody'), description)
 
 const BAD_REQUEST = { 400: error('Broken request (`INVALID_REQUEST`, `INVALID_JSON`).') };
 const SERVER_ERROR = { 500: error('Infrastructure failure (`INFRASTRUCTURE_ERROR`, `INTERNAL_ERROR`).') };
+/** Routes of a feature that is switched off answer 404 with this body (docs/architecture/feature-flag.md, section 6). */
+const FEATURE_DISABLED = (feature: string): Json => ({
+  404: json(ref('FeatureDisabledBody'), `\`FEATURE_DISABLED\`: the \`${feature}\` feature is switched off in this process.`),
+});
 
 const operation = (tag: string, summary: string, description: string, extra: Json): Json => ({
   tags: [tag],
@@ -18,9 +22,19 @@ const operation = (tag: string, summary: string, description: string, extra: Jso
 
 /** Protocol rejections are results (HTTP 200); 4xx is reserved for broken requests and 409 for clashing runs. */
 export const paths: Record<string, Json> = {
+  '/api/features': {
+    get: operation(
+      'Features',
+      'Feature flags',
+      'Which features this server runs. Public (no authentication) and limited to `name` and `enabled`; the client reads it before it renders.',
+      {
+        responses: { 200: json(ref('FeaturesResponse'), 'Feature flags'), ...SERVER_ERROR },
+      },
+    ),
+  },
   '/api/issuer': {
     get: operation('Issuer', 'Issuer profile', 'The configured issuer and whether the on-chain registry trusts its key.', {
-      responses: { 200: json(ref('IssuerView'), 'Issuer profile'), ...SERVER_ERROR },
+      responses: { 200: json(ref('IssuerView'), 'Issuer profile'), ...FEATURE_DISABLED('manual-flow'), ...SERVER_ERROR },
     }),
   },
   '/api/issuer/credentials': {
@@ -29,7 +43,7 @@ export const paths: Record<string, Json> = {
       'List issued credentials',
       'Everything the issuer signed, oldest first. Carries credential attributes by design.',
       {
-        responses: { 200: json(arrayOf('CredentialView'), 'Credentials'), ...SERVER_ERROR },
+        responses: { 200: json(arrayOf('CredentialView'), 'Credentials'), ...FEATURE_DISABLED('manual-flow'), ...SERVER_ERROR },
       },
     ),
     post: operation('Issuer', 'Issue a credential', 'Signs a credential bound to the holder key (`makeIssueCredential`).', {
@@ -40,13 +54,14 @@ export const paths: Record<string, Json> = {
           'Result envelope: `ok` true with the credential, or `ok` false with an error code',
         ),
         ...BAD_REQUEST,
+        ...FEATURE_DISABLED('manual-flow'),
         ...SERVER_ERROR,
       },
     }),
   },
   '/api/holder/credentials': {
     get: operation('Holder', 'Wallet', 'Credentials bound to the holder key.', {
-      responses: { 200: json(arrayOf('CredentialView'), 'Wallet'), ...SERVER_ERROR },
+      responses: { 200: json(arrayOf('CredentialView'), 'Wallet'), ...FEATURE_DISABLED('manual-flow'), ...SERVER_ERROR },
     }),
   },
   '/api/holder/proofs': {
@@ -59,6 +74,7 @@ export const paths: Record<string, Json> = {
         responses: {
           200: json(ref('CreateProofResult'), 'Result envelope with the proof or an error code'),
           ...BAD_REQUEST,
+          ...FEATURE_DISABLED('manual-flow'),
           ...SERVER_ERROR,
         },
       },
@@ -66,7 +82,7 @@ export const paths: Record<string, Json> = {
   },
   '/api/verifier/challenges': {
     get: operation('Verifier', 'List challenges', 'Newest first, status computed from the server clock.', {
-      responses: { 200: json(arrayOf('ChallengeView'), 'Challenges'), ...SERVER_ERROR },
+      responses: { 200: json(arrayOf('ChallengeView'), 'Challenges'), ...FEATURE_DISABLED('manual-flow'), ...SERVER_ERROR },
     }),
     post: operation(
       'Verifier',
@@ -74,7 +90,12 @@ export const paths: Record<string, Json> = {
       'Registers a single-use, verifier-scoped challenge (`makeIssueChallenge`).',
       {
         requestBody: body('IssueChallengeRequest'),
-        responses: { 200: json(ref('ChallengeView'), 'Issued challenge'), ...BAD_REQUEST, ...SERVER_ERROR },
+        responses: {
+          200: json(ref('ChallengeView'), 'Issued challenge'),
+          ...BAD_REQUEST,
+          ...FEATURE_DISABLED('manual-flow'),
+          ...SERVER_ERROR,
+        },
       },
     ),
   },
@@ -85,7 +106,12 @@ export const paths: Record<string, Json> = {
       'Preconditions, then the contract check, then challenge consumption (`makeVerifyCredential`). A rejection is HTTP 200 with `accepted: false`.',
       {
         requestBody: body('VerifyRequest'),
-        responses: { 200: json(ref('VerifyResult'), 'Verdict'), ...BAD_REQUEST, ...SERVER_ERROR },
+        responses: {
+          200: json(ref('VerifyResult'), 'Verdict'),
+          ...BAD_REQUEST,
+          ...FEATURE_DISABLED('manual-flow'),
+          ...SERVER_ERROR,
+        },
       },
     ),
   },
@@ -95,7 +121,7 @@ export const paths: Record<string, Json> = {
       'Scenario catalog',
       '22 attacks and 4 honest flows. `applicableConfigurations` lists where this server can run each one.',
       {
-        responses: { 200: json(arrayOf('Scenario'), 'Scenarios'), ...SERVER_ERROR },
+        responses: { 200: json(arrayOf('Scenario'), 'Scenarios'), ...FEATURE_DISABLED('simulation'), ...SERVER_ERROR },
       },
     ),
   },
@@ -109,6 +135,7 @@ export const paths: Record<string, Json> = {
         responses: {
           202: json(ref('StartRunResponse'), 'Run accepted'),
           400: error('`SCENARIO_UNKNOWN`, `SCENARIO_NOT_APPLICABLE` or a broken request.'),
+          404: json(ref('FeatureDisabledBody'), '`FEATURE_DISABLED`: the `simulation` feature is switched off in this process.'),
           409: error('`RUN_IN_PROGRESS`.'),
           ...SERVER_ERROR,
         },
@@ -133,7 +160,7 @@ export const paths: Record<string, Json> = {
               },
             },
           },
-          404: error('`RUN_UNKNOWN`.'),
+          404: error('`RUN_UNKNOWN`, or `FEATURE_DISABLED` (with a `feature` field) when `simulation` is switched off.'),
         },
       },
     ),

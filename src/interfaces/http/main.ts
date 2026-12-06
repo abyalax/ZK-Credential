@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { isEnabled } from '../../domain/index.js';
 import {
   createFileChallengeStore,
   createFileCredentialRepository,
@@ -9,6 +10,7 @@ import {
 } from '../../infrastructure/index.js';
 import { createContainer, loadConfig, loadFeatures, resolveStateDir } from '../composition/index.js';
 import { loadHttpConfig } from './config.js';
+import { formatFeatureBanner } from './feature-banner.js';
 import { startHttpServer } from './server.js';
 
 // Node >= 22.13: load .env (contract addresses, issuer key) when present; real env vars win.
@@ -37,9 +39,10 @@ const container = await createContainer(loadConfig(process.env), {
   holderKeyring: createFileHolderKeyring(join(stateDir, 'holder.json')),
 });
 
-const server = await startHttpServer({ services: container }, loadHttpConfig(process.env));
+const server = await startHttpServer({ services: container, features }, loadHttpConfig(process.env));
 console.log(`ZK-Credential API on ${server.url}`);
-console.log(`API docs (Scalar): ${server.url}/api/docs`);
+console.log(formatFeatureBanner(features));
+if (isEnabled(features, 'api-docs')) console.log(`API docs (Scalar): ${server.url}/api/docs`);
 
 let stopping = false;
 const shutdown = async (): Promise<void> => {

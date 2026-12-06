@@ -21,8 +21,8 @@ let server: RunningServer;
 let outDir: string;
 
 beforeEach(async () => {
-  const { services } = createSimulationServices({}, { verifyCredentialGas: GAS });
-  server = await startHttpServer({ services }, { host: '127.0.0.1', port: 0 });
+  const { services, features } = createSimulationServices({}, { verifyCredentialGas: GAS });
+  server = await startHttpServer({ services, features }, { host: '127.0.0.1', port: 0 });
   outDir = mkdtempSync(join(tmpdir(), 'recordings-'));
 });
 

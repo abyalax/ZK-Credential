@@ -11,19 +11,19 @@ import { createSimulationServices } from '../../support/simulation-services.js';
 const ROOT = join(import.meta.dirname, '../../..');
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
 
-const { services } = createSimulationServices();
+const { services, features } = createSimulationServices();
 const quietLogger = { error: () => undefined };
 
 describe('operation manifest (docs/architecture/cli-first.md, section 8)', () => {
   it('T1: every HTTP route has a CLI operation or is exempt', async () => {
-    const { app } = await createApp({ services, logger: quietLogger });
+    const { app } = await createApp({ services, features, logger: quietLogger });
     const covered = new Set([...OPERATIONS.flatMap((operation) => operation.http ?? []), ...EXEMPT_ROUTES]);
     const orphans = listRoutes(app).filter((route) => !covered.has(route));
     expect(orphans.map((route) => `HTTP route ${route} has no CLI operation`)).toEqual([]);
   });
 
   it('T1 (reverse): every manifest route exists on the server', async () => {
-    const { app } = await createApp({ services, logger: quietLogger });
+    const { app } = await createApp({ services, features, logger: quietLogger });
     const registered = new Set(listRoutes(app));
     const missing = OPERATIONS.flatMap((operation) => operation.http ?? []).filter((route) => !registered.has(route));
     expect(missing).toEqual([]);

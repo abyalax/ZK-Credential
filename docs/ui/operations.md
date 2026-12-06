@@ -17,4 +17,4 @@ Rule: every HTTP route has a CLI command (`docs/architecture/cli-first.md`).
 | `verification.run`       | `verifyCredential` | `pnpm cli verify`             | `POST /api/verifier/verifications`             | core         |
 | `scenario.list`          | `listScenarios`    | `pnpm cli scenarios`          | `GET /api/scenarios`                           | `simulation` |
 | `scenario.run`           | `runScenario`      | `pnpm cli run`                | `POST /api/runs`<br>`GET /api/runs/:id/events` | `simulation` |
-| `features.show`          | `resolveFeatures`  | `pnpm cli features`           | none                                           | core         |
+| `features.show`          | `resolveFeatures`  | `pnpm cli features`           | `GET /api/features`                            | core         |

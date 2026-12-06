@@ -2,6 +2,8 @@ import { request as httpRequest, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { RunSummary } from '../../../src/application/index.js';
+import type { FeatureSet } from '../../../src/domain/index.js';
+import { defaultFeatureSet } from '../../../src/domain/index.js';
 import { createApp, type HttpServices } from '../../../src/interfaces/http/index.js';
 import type { buildOpenApiDocument } from '../../../src/interfaces/http/openapi/document.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
@@ -14,8 +16,8 @@ interface Harness {
 
 const quietLogger = { error: () => undefined };
 
-const start = async (services: HttpServices): Promise<Harness> => {
-  const { app, runs } = await createApp({ services, logger: quietLogger });
+const start = async (services: HttpServices, features: FeatureSet = defaultFeatureSet()): Promise<Harness> => {
+  const { app, runs } = await createApp({ services, features, logger: quietLogger });
   const server: Server = await new Promise((resolve) => {
     const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
   });

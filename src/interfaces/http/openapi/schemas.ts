@@ -1,3 +1,5 @@
+import { FEATURES } from '../../../domain/index.js';
+
 /** `components.schemas` of the API. Mirrors docs/ui/contract.md; GPA values are always whole numbers scaled by 100. */
 type Schema = Readonly<Record<string, unknown>>;
 
@@ -40,6 +42,15 @@ export const schemas: Record<string, Schema> = {
     { error: str('Machine-readable code, e.g. `RUN_IN_PROGRESS`.'), detail: str('Human-readable hint for a broken request.') },
     ['error'],
   ),
+  FeatureDisabledBody: obj({
+    error: { const: 'FEATURE_DISABLED' },
+    feature: { type: 'string', description: 'Name of the switched-off feature, e.g. `simulation`.' },
+  }),
+  FeatureView: obj({
+    name: { type: 'string', enum: [...FEATURES], description: 'Feature flag name.' },
+    enabled: { type: 'boolean', description: 'Whether this server runs the feature.' },
+  }),
+  FeaturesResponse: obj({ features: { type: 'array', items: ref('FeatureView') } }),
   CredentialView: obj({
     id: str('Credential id.'),
     issuerId: str('Issuer id.'),
