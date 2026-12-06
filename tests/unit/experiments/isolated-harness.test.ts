@@ -14,6 +14,7 @@ const result = (configuration: string, runs: number, base: number, peak: number)
   issueMs: Array.from({ length: runs }, () => 1),
   proveMs: Array.from({ length: runs }, (_, index) => base + index),
   verifyMs: Array.from({ length: runs }, () => 2),
+  features: { profile: 'core', enabled: [] },
 });
 
 describe('interleaved benchmark plan', () => {
@@ -47,7 +48,7 @@ describe('interleaved benchmark plan', () => {
       plan,
       1,
       () => undefined,
-      async (id, runs) => {
+      async (id, runs, _warmup, _allowFeatures) => {
         active += 1;
         maxActive = Math.max(maxActive, active);
         visited.push(id);

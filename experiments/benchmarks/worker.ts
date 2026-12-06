@@ -5,12 +5,30 @@
  * Usage: node --import tsx experiments/benchmarks/worker.ts <args-file-path>
  */
 import { pathToFileURL } from 'node:url';
+import { enabledFeatures, type FeatureSet, profileOf } from '../../src/domain/index.js';
+import { loadFeatures } from '../../src/interfaces/composition/features.js';
 import { findConfiguration } from '../configurations/index.js';
 import { createRunner } from '../configurations/runner.js';
 
 export const RESULT_PREFIX = 'P6_RESULT ';
 
 const toMb = (bytes: number): number => Math.round((bytes / 1024 ** 2) * 10) / 10;
+
+/**
+ * Asserts that the feature profile is core (all optional flags off).
+ * Throws with MEASUREMENT_PROFILE_VIOLATION if any optional flag is enabled.
+ * This is called before warm-up to ensure the measured loop is not confounded.
+ */
+const assertCoreProfile = (features: FeatureSet, allowFeatures: boolean): void => {
+  if (allowFeatures) return;
+  const profile = profileOf(features);
+  if (profile !== 'core') {
+    const enabled = enabledFeatures(features).join(', ');
+    throw new Error(
+      `MEASUREMENT_PROFILE_VIOLATION: core profile required but profile is "${profile}" with enabled features: ${enabled}. Use --allow-features for control experiments.`,
+    );
+  }
+};
 
 export interface WorkerResult {
   configuration: string;
@@ -26,11 +44,21 @@ export interface WorkerResult {
   verifyMs: number[];
   /** 1-based round of each sample; absent in reports written before interleaved rounds existed. */
   round?: number[];
+  /** Feature profile and enabled flags, added in P11.6 for G3 (auditable results). */
+  features: {
+    profile: string;
+    enabled: readonly string[];
+  };
 }
 
-export const runWorker = async (id: string, runs: number, warmup: number): Promise<WorkerResult> => {
+export const runWorker = async (id: string, runs: number, warmup: number, allowFeatures = false): Promise<WorkerResult> => {
   const configuration = findConfiguration(id);
   const rssBeforeSetupMb = toMb(process.memoryUsage().rss);
+
+  // G3: Assert core profile before warm-up (outside the measured loop)
+  const { features } = loadFeatures(process.env);
+  assertCoreProfile(features, allowFeatures);
+
   const runner = await createRunner(configuration);
   const issueMs: number[] = [];
   const proveMs: number[] = [];
@@ -69,14 +97,18 @@ export const runWorker = async (id: string, runs: number, warmup: number): Promi
     issueMs,
     proveMs,
     verifyMs,
+    features: {
+      profile: profileOf(features),
+      enabled: enabledFeatures(features),
+    },
   };
 };
 
-/** Child-process entry used by `isolated.ts`: `worker.ts <id> <runs> <warmup>`. */
+/** Child-process entry used by `isolated.ts`: `worker.ts <id> <runs> <warmup> [allow-features]`. */
 const entry = process.argv[1];
 if (entry && import.meta.url === pathToFileURL(entry).href) {
-  const [id, runs, warmup] = process.argv.slice(2);
-  if (!(id && runs && warmup)) throw new Error('Usage: worker.ts <configuration> <runs> <warmup>');
-  const result = await runWorker(id, Number(runs), Number(warmup));
+  const [id, runs, warmup, allowFeatures] = process.argv.slice(2);
+  if (!(id && runs && warmup)) throw new Error('Usage: worker.ts <configuration> <runs> <warmup> [allow-features]');
+  const result = await runWorker(id, Number(runs), Number(warmup), allowFeatures === 'true');
   process.stdout.write(`${RESULT_PREFIX}${JSON.stringify(result)}\n`, () => process.exit(0));
 }

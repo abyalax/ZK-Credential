@@ -3,11 +3,12 @@
  * interleaved rounds with a seeded shuffle of the order (default 3 rounds x 10 runs, 5 warm-up per
  * process), and writes structured results to experiments/results/.
  *
- * Usage: pnpm experiment:p6 [--runs=30] [--warmup=5] [--rounds=3] [--seed=N] [--no-gas] [A B1 B2 B3 B4 SD]
+ * Usage: pnpm experiment:p6 [--runs=30] [--warmup=5] [--rounds=3] [--seed=N] [--no-gas] [--allow-features] [A B1 B2 B3 B4 SD]
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { REPOSITORY_ROOT } from '../../src/infrastructure/index.js';
+import { loadFeatures } from '../../src/interfaces/composition/features.js';
 import { CONFIGURATION_IDS, CONFIGURATIONS, findConfiguration } from '../configurations/index.js';
 import { generateTimestamp, resolveResultsPath } from '../results-utils.js';
 import { describeEnvironment } from './environment.js';
@@ -40,6 +41,7 @@ interface BenchmarkOptions {
   rounds: number;
   seed: number;
   requested: string[];
+  allowFeatures: boolean;
 }
 
 const parseArguments = (args: string[]): BenchmarkOptions => ({
@@ -48,6 +50,7 @@ const parseArguments = (args: string[]): BenchmarkOptions => ({
   rounds: numberFlag(args, 'rounds', 3),
   seed: numberFlag(args, 'seed', Date.now() % 2 ** 31),
   requested: args.filter((arg) => !arg.startsWith('--')),
+  allowFeatures: args.includes('--allow-features'),
 });
 
 const resolveConfigurations = (requested: string[]): string[] =>
@@ -101,6 +104,7 @@ const buildReport = (reportParams: {
   mode: 'with-gas' | 'no-gas';
   summary: ReturnType<typeof buildSummary>;
   results: WorkerResult[];
+  features: unknown;
 }) => ({
   experiment: 'P6 performance evaluation and ablation',
   generatedAt: new Date().toISOString(),
@@ -114,7 +118,7 @@ const buildReport = (reportParams: {
     order: reportParams.plan.order,
     isolation: 'one child process per configuration per round, run one at a time',
   },
-  environment: describeEnvironment(),
+  environment: describeEnvironment(reportParams.features as never),
   gas: reportParams.gas,
   summary: reportParams.summary,
   raw: reportParams.results,
@@ -203,10 +207,13 @@ const main = async (): Promise<void> => {
   const ids = resolveConfigurations(options.requested);
 
   const plan = planRounds(ids, options.runs, options.rounds, options.seed);
-  const results = await executePlan(plan, options.warmup, log);
+  const results = await executePlan(plan, options.warmup, log, undefined, options.allowFeatures);
 
   const { gas, mode } = await resolveGasReport(args);
   const summary = buildSummary(results, gas);
+
+  // G3: Record features in the environment section
+  const { features } = loadFeatures(process.env);
 
   const report = buildReport({
     runs: options.runs,
@@ -216,6 +223,7 @@ const main = async (): Promise<void> => {
     mode,
     summary,
     results,
+    features,
   });
 
   await writeBenchmarkResults(report, summary, results);

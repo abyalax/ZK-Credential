@@ -36,6 +36,9 @@ keeps `domain/` free of packages and Node built-ins.
   Definition of Done for an operation: use case with a `Result` error type and tests; CLI command with a
   `runCli` test; entry in `src/interfaces/operations.ts` (T1 to T3 pass); shared presenter output and an entry
   in `docs/command/cli.md`; no secret in flags; only then the HTTP route, gateway and UI.
+- Feature flags only in wiring (P11): the domain and core use cases never read flags. Flags exist only in
+  the composition root, CLI command table, HTTP router, and UI navigation. This ensures the computation
+  path does not depend on configuration (see `docs/architecture/feature-flag.md` section 9 for enforcement).
 - always run `uvx exolot .` to analyze codebase after change, or spesific on file that u changed. see docs on README.md
 
 ## Avoid

@@ -256,19 +256,19 @@ Dikerjakan lebih dulu: P12 memakai `Command.feature` dan P13 digerbang oleh flag
 
 **P11.6 Isolasi pengukuran** (bagian 9 dokumen)
 
-- [ ] `tests/unit/architecture/no-flags-in-core.test.ts`: use case, port, `proof-system/`, `cryptography/`, dan `chain/` tidak mengimpor `feature`
-- [ ] `tests/unit/architecture/measurement-isolation.test.ts`: `experiments/benchmarks/` dan `experiments/configurations/` tidak mengimpor `interfaces/`, identity, express, jose, atau `node:sqlite`
-- [ ] Harness: `assertCoreProfile` sebelum warm-up (di luar loop terukur); `--allow-features` hanya untuk eksperimen kontrol; `describeEnvironment()` mencatat `features` ke hasil
-- [ ] `runBench` mengirim `ZK_FEATURES=profile:core` ke proses anak
-- [ ] `analyze.ts` menolak membandingkan file hasil dengan profil berbeda kecuali `--cross-profile`
+- [x] `tests/unit/architecture/no-flags-in-core.test.ts`: use case, port, `proof-system/`, `cryptography/`, dan `chain/` tidak mengimpor `feature`
+- [x] `tests/unit/architecture/measurement-isolation.test.ts`: `experiments/benchmarks/` dan `experiments/configurations/` tidak mengimpor `interfaces/`, identity, express, jose, atau `node:sqlite`
+- [x] Harness: `assertCoreProfile` sebelum warm-up (di luar loop terukur); `--allow-features` hanya untuk eksperimen kontrol; `describeEnvironment()` mencatat `features` ke hasil
+- [x] `runBench` mengirim `ZK_FEATURES=profile:core` ke proses anak
+- [x] `analyze.ts` menolak membandingkan file hasil dengan profil berbeda kecuali `--cross-profile`
 - [ ] Opsional: eksperimen kontrol overhead flag (P6 profil core vs all-on), dilaporkan di `threats-to-validity.md`
 
 **P11.7 Dokumentasi dan finalisasi**
 
-- [ ] Tulis `docs/architecture/feature-flag.md`; tambah bagian flag di `docs/command/cli.md`
-- [ ] Amandemen `docs/ui/contract.md`: 404 `FEATURE_DISABLED` dan `GET /api/features`
-- [ ] Tambah aturan "flag hanya di wiring" ke konvensi `docs/architecture/overview.md`
-- [ ] `pnpm check` hijau; jalankan `uvx exolot .` pada file yang diubah
+- [x] Tulis `docs/architecture/feature-flag.md`; tambah bagian flag di `docs/command/cli.md`
+- [x] Amandemen `docs/ui/contract.md`: 404 `FEATURE_DISABLED` dan `GET /api/features`
+- [x] Tambah aturan "flag hanya di wiring" ke konvensi `docs/architecture/overview.md`
+- [x] `pnpm check` hijau; jalankan `uvx exolot .` pada file yang diubah
 
 ## P12 - CLI First (`docs/architecture/cli-first.md`)
 

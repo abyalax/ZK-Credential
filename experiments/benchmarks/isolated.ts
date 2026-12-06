@@ -17,11 +17,17 @@ const execFileAsync = promisify(execFile);
 const WORKER = join(REPOSITORY_ROOT, 'experiments', 'benchmarks', 'worker.ts');
 
 /** One configuration, one fresh Node process, no other configuration running at the same time. */
-export const runIsolated = async (id: string, runs: number, warmup: number): Promise<WorkerResult> => {
-  const { stdout } = await execFileAsync(process.execPath, ['--import', 'tsx', WORKER, id, String(runs), String(warmup)], {
-    cwd: REPOSITORY_ROOT,
-    maxBuffer: 64 * 1024 * 1024,
-  });
+export const runIsolated = async (id: string, runs: number, warmup: number, allowFeatures = false): Promise<WorkerResult> => {
+  const env = allowFeatures ? process.env : { ...process.env, ZK_FEATURES: 'profile:core' };
+  const { stdout } = await execFileAsync(
+    process.execPath,
+    ['--import', 'tsx', WORKER, id, String(runs), String(warmup), String(allowFeatures)],
+    {
+      cwd: REPOSITORY_ROOT,
+      env,
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
   const line = stdout.split('\n').find((candidate) => candidate.startsWith(RESULT_PREFIX));
   if (!line) throw new Error(`Worker for ${id} printed no result:\n${stdout}`);
   return JSON.parse(line.slice(RESULT_PREFIX.length)) as WorkerResult;
@@ -85,17 +91,19 @@ export const planRounds = (ids: readonly string[], runs: number, rounds: number,
  * Executes the plan one process at a time. Because every round visits every configuration in a
  * shuffled order, a slow phase of the machine hits all configurations alike instead of one block.
  */
+// biome-ignore lint/complexity/useMaxParams: Acceptable for this use case
 export const executePlan = async (
   plan: InterleavedPlan,
   warmup: number,
   log: (message: string) => void,
-  run: (id: string, runs: number, warmup: number) => Promise<WorkerResult> = runIsolated,
+  run: (id: string, runs: number, warmup: number, allowFeatures: boolean) => Promise<WorkerResult> = runIsolated,
+  allowFeatures = false,
 ): Promise<WorkerResult[]> => {
   const byConfiguration = new Map<string, WorkerResult[]>();
   for (const [round, ids] of plan.order.entries()) {
     for (const id of ids) {
       log(`[round ${round + 1}/${plan.rounds}] ${id}: ${warmup} warm-up + ${plan.runsPerRound} runs`);
-      const result = await run(id, plan.runsPerRound, warmup);
+      const result = await run(id, plan.runsPerRound, warmup, allowFeatures);
       byConfiguration.set(id, [...(byConfiguration.get(id) ?? []), result]);
     }
   }

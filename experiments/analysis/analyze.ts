@@ -2,9 +2,10 @@
  * P6.3: turns experiments/results/p6-benchmark.json into tables (Markdown, CSV) and bar charts
  * (SVG) for the RQ4 and RQ5 chapters.
  *
- * Usage: pnpm experiment:p6:analyze [--file=p6-benchmark.json|p6-benchmark-nogas.json] [--timestamp=2024-01-15-143022]
+ * Usage: pnpm experiment:p6:analyze [--file=p6-benchmark.json|p6-benchmark-nogas.json] [--timestamp=2024-01-15-143022] [--cross-profile]
  *
  * If --timestamp is not provided, the script will automatically use the latest timestamp folder.
+ * --cross-profile allows comparing results with different feature profiles (otherwise rejected).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -32,7 +33,9 @@ interface Report {
   generatedAt: string;
   mode: 'with-gas' | 'no-gas';
   protocol: { runs: number; warmup: number };
-  environment: Record<string, unknown>;
+  environment: Record<string, unknown> & {
+    features?: { profile: string; enabled: readonly string[] };
+  };
   gas: { note: string };
   summary: Row[];
   /** Per-run samples; present in every report written by the harness. */
@@ -41,6 +44,15 @@ interface Report {
 
 const fixed = (value: number, digits = 1): string => value.toFixed(digits);
 const orDash = (value: number | null): string => (value === null ? '-' : String(value));
+
+/** Extracts the feature profile from a report, defaulting to 'core' for old reports without features. */
+const profileOf = (report: Report): string => report.environment.features?.profile ?? 'core';
+
+/** Checks if the report has a core profile (or no features, which implies core). */
+const isCoreProfile = (report: Report): boolean => {
+  const profile = profileOf(report);
+  return profile === 'core';
+};
 
 /** Relative change from `from` to `to` as a signed percentage string. */
 const percent = (from: number, to: number): string => {
@@ -345,6 +357,7 @@ const main = async (): Promise<void> => {
   const args = process.argv.slice(2);
   const fileArg = args.find((arg) => arg.startsWith('--file='))?.split('=')[1] ?? 'p6-benchmark.json';
   let timestampArg = args.find((arg) => arg.startsWith('--timestamp='))?.split('=')[1];
+  const crossProfile = args.includes('--cross-profile');
 
   // If no timestamp provided, try to find the latest one
   if (!timestampArg) {
@@ -352,6 +365,15 @@ const main = async (): Promise<void> => {
   }
 
   const report = await loadReport(fileArg, timestampArg);
+
+  // G3: Reject non-core profile unless --cross-profile is provided
+  if (!(crossProfile || isCoreProfile(report))) {
+    const profile = profileOf(report);
+    const enabled = report.environment.features?.enabled?.join(', ') ?? 'unknown';
+    throw new Error(
+      `CROSS_PROFILE_REJECTED: report has profile "${profile}" with enabled features: ${enabled}. Use --cross-profile to allow analysis of non-core profiles.`,
+    );
+  }
 
   await writeBenchmarkResults(report, timestampArg);
 

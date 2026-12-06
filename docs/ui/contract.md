@@ -7,6 +7,8 @@ Kontrak antara `web/` dan adapter HTTP tipis di `src/interfaces/http/` (tahap U1
 
 1. **Hasil `Result` bukan galat HTTP.** Penolakan protokol dan galat validasi domain adalah hasil normal: HTTP 200.
    Kode 4xx dipakai untuk permintaan yang rusak, 409 untuk run yang bentrok, 5xx untuk kegagalan infrastruktur.
+   **Amendment (P11):** 404 `FEATURE_DISABLED` adalah galat HTTP, bukan hasil protokol. Ini menunjukkan bahwa
+   fitur dimatikan (lihat "Feature flags" di bawah).
 2. **Amplop `Result`.** Endpoint yang memanggil use case dengan `Result<T, E>` membalas `{ "ok": true, "value": T }`
    atau `{ "ok": false, "error": E }`.
 3. **Hanya data publik** yang keluar dari server lewat event dan log (lihat "Allowlist data publik").
@@ -104,6 +106,50 @@ Galat per endpoint:
 - `POST /api/runs`: 400 `SCENARIO_UNKNOWN`, 400 `SCENARIO_NOT_APPLICABLE` (konfigurasi tidak ada di
   `applicableConfigurations`), 409 `RUN_IN_PROGRESS`. Badan galat: `{ "error": "<KODE>" }`.
 - `GET /api/runs/:id/events` untuk id tak dikenal: 404 `RUN_UNKNOWN`.
+
+## Feature flags (P11)
+
+Beberapa endpoint digerbang oleh feature flag. Bila fitur dimatikan, prefix-nya membalas 404 dengan badan
+`{ "error": "FEATURE_DISABLED", "feature": "<nama-fitur>" }`.
+
+|| Prefix fitur             | Fitur        | Endpoint yang digerbang                                   |
+|| ------------------------ | ------------ | --------------------------------------------------------- |
+|| `/api/issuer`            | manual-flow   | `GET /api/issuer`, `GET /api/issuer/credentials`           |
+|| `/api/holder`            | manual-flow   | `GET /api/holder/credentials`, `POST /api/holder/proofs`   |
+|| `/api/verifier`          | manual-flow   | `GET /api/verifier/challenges`, `POST /api/verifier/challenges`, `POST /api/verifier/verifications` |
+|| `/api/scenarios`         | simulation    | `GET /api/scenarios`, `POST /api/runs`, `GET /api/runs/:id/events` |
+|| `/api/docs`              | api-docs      | `GET /api/docs`, `GET /api/openapi.json`                  |
+
+**`GET /api/features`** (publik, sebelum autentikasi):
+
+Menampilkan fitur yang aktif. Dipanggil oleh UI saat bootstrap untuk menentukan navigasi dan komponen yang
+dirender.
+
+```ts
+interface FeatureView {
+  name: string; // 'auth' | 'simulation' | 'manual-flow' | 'disclosure-control' | 'api-docs'
+  enabled: boolean;
+}
+
+interface FeaturesResponse {
+  features: FeatureView[];
+}
+```
+
+Respons contoh:
+```json
+{
+  "features": [
+    { "name": "auth", "enabled": false },
+    { "name": "simulation", "enabled": true },
+    { "name": "manual-flow", "enabled": true },
+    { "name": "disclosure-control", "enabled": false },
+    { "name": "api-docs", "enabled": true }
+  ]
+}
+```
+
+Lihat [feature-flag.md](../architecture/feature-flag.md) untuk dokumentasi lengkap tentang feature flags.
 
 ## SSE
 

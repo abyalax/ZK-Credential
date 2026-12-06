@@ -16,4 +16,4 @@ export const makeVerifyPresentation =
   (input: VerifyInput): Promise<Outcome & { readonly durationMs: number }> =>
     verifier.verify(input);
 
-export type { ProofView } from '@/domain'
+export type { ProofView } from '@/domain';

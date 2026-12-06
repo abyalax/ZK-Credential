@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { arch, cpus, homedir, platform, release, totalmem } from 'node:os';
 import path, { join } from 'node:path';
+import { enabledFeatures, type FeatureSet, profileOf } from '../../src/domain/index.js';
 import { REPOSITORY_ROOT } from '../../src/infrastructure/index.js';
 
 const TOOLS = ['snarkjs', 'circomlibjs', 'circomlib', 'circom2', 'hardhat', 'viem', 'tsx'] as const;
@@ -39,7 +40,7 @@ const nativeCircomVersion = (): string => {
 };
 
 /** Hardware and tool versions that every reported number depends on (P6.2). */
-export const describeEnvironment = () => ({
+export const describeEnvironment = (features?: FeatureSet) => ({
   node: process.version,
   os: `${platform()} ${release()} (${arch()})`,
   cpuModel: cpus()[0]?.model ?? 'unknown',
@@ -47,6 +48,14 @@ export const describeEnvironment = () => ({
   totalMemoryGb: Math.round((totalmem() / 1024 ** 3) * 10) / 10,
   nativeCircom: nativeCircomVersion(),
   packages: Object.fromEntries(TOOLS.map((name) => [name, packageVersion(name)])),
+  ...(features
+    ? {
+        features: {
+          profile: profileOf(features),
+          enabled: enabledFeatures(features),
+        },
+      }
+    : {}),
 });
 
 export type Environment = ReturnType<typeof describeEnvironment>;
