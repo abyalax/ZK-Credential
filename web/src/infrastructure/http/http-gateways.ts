@@ -1,4 +1,12 @@
-import type { FeatureGateway, HolderGateway, IssuerGateway, RunGateway, VerifierGateway } from '@/application';
+import type {
+  AuthGateway,
+  FeatureGateway,
+  HolderGateway,
+  IssuerGateway,
+  LoginResponse,
+  RunGateway,
+  VerifierGateway,
+} from '@/application';
 import {
   type ChallengeView,
   type CredentialView,
@@ -48,5 +56,26 @@ export const createHttpFeatures = (): FeatureGateway => ({
     const body = await get<{ features?: unknown }>('/api/features');
     if (!(Array.isArray(body.features) && body.features.every(isFeatureView))) throw new Error('FEATURES_INVALID_RESPONSE');
     return flagsFromViews(body.features);
+  },
+});
+
+export const createHttpAuthGateway = (baseUrl: string): AuthGateway => ({
+  login: async (username, password) => {
+    const response = await post<LoginResponse>(`${baseUrl}/api/auth/login`, { username, password });
+    return response.user;
+  },
+
+  refresh: async () => {
+    const response = await post<LoginResponse>(`${baseUrl}/api/auth/refresh`, {});
+    return response.user;
+  },
+
+  logout: async () => {
+    await post(`${baseUrl}/api/auth/logout`, {});
+  },
+
+  getCurrentUser: async () => {
+    const response = await get<LoginResponse>(`${baseUrl}/api/auth/me`);
+    return response.user;
   },
 });

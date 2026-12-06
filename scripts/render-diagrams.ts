@@ -1,6 +1,6 @@
-import { execSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { chromium } from '@playwright/test';
 
 const diagramsDir = 'docs/diagrams';
 
@@ -10,19 +10,54 @@ const mmdFiles = readdirSync(diagramsDir)
 
 console.log(`Found ${mmdFiles.length} diagram(s) in ${diagramsDir}`);
 
-for (const file of mmdFiles) {
-  const inputPath = join(diagramsDir, file);
-  const outputPath = join(diagramsDir, file.replace('.mmd', '.svg'));
-
-  console.log(`Rendering ${file} to SVG...`);
+async function renderDiagrams() {
+  const browser = await chromium.launch();
+  const context = await browser.newContext();
+  const page = await context.newPage();
 
   try {
-    execSync(`mmdc -i ${inputPath} -o ${outputPath}`, { stdio: 'inherit' });
-    console.log(`✓ Generated ${outputPath}`);
-  } catch (error) {
-    console.error(`✗ Failed to render ${file}:`, error);
-    process.exit(1);
+    for (const file of mmdFiles) {
+      const inputPath = join(diagramsDir, file);
+      const outputPath = join(diagramsDir, file.replace('.mmd', '.svg'));
+
+      console.log(`Rendering ${file} to SVG...`);
+
+      try {
+        const definition = readFileSync(inputPath, 'utf-8');
+
+        const html = `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+          </head>
+          <body>
+            <div class="mermaid">
+${definition}
+            </div>
+            <script>
+              mermaid.initialize({ startOnLoad: true });
+            </script>
+          </body>
+          </html>
+        `;
+
+        await page.setContent(html, { waitUntil: 'networkidle0' });
+
+        const svg = await page.$eval('svg', (el) => el.outerHTML);
+        writeFileSync(outputPath, svg);
+
+        console.log(`✓ Generated ${outputPath}`);
+      } catch (error) {
+        console.error(`✗ Failed to render ${file}:`, error);
+        process.exit(1);
+      }
+    }
+
+    console.log('\nAll diagrams rendered successfully!');
+  } finally {
+    await browser.close();
   }
 }
 
-console.log('\nAll diagrams rendered successfully!');
+renderDiagrams();

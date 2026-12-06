@@ -122,7 +122,7 @@ export function App() {
   const isAuthenticated = useAtomValue(isAuthenticatedAtom);
 
   // P13: Show login page when auth is enabled and user is not authenticated (in http mode only)
-  const showLogin = container?.mode === 'http' && features.auth && !isAuthenticated;
+  const showLogin = container?.mode === 'http' && features?.auth && !isAuthenticated;
 
   // `routeAtom` already holds the enabled routes only: a replay has no role pages and a disabled feature has no route.
   const page = route;

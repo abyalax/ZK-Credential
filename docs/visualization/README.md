@@ -1,88 +1,96 @@
 # Visualizations
 
-Diagrams for ZK-Credential, following the tool choice in
-[docs/guide/visualization-tool.md](../guide/visualization-tool.md). Mermaid is the exclusive
-diagramming tool for this project; diagram source is kept in standalone `.mmd` files in the
-`../diagrams/` directory.
+Interactive visualization page for ZK-Credential diagrams. All diagrams are rendered dynamically from Mermaid source files using mermaid.js in the browser.
 
-## Rendering Diagrams
+## Viewing Diagrams
 
-All diagrams are rendered from their `.mmd` source files to SVG artifacts using the Mermaid CLI. The project provides a convenience script to render all diagrams at once:
+Open the interactive visualization page:
+
+```bash
+pnpm docs:visualize
+```
+
+Then open [`index.html`](index.html) in your browser.
+
+This generates an HTML file that:
+- Loads all Mermaid source files from [`../diagrams/`](../diagrams/)
+- Renders them dynamically using mermaid.js
+- Provides a table of contents for navigation
+- Allows you to view the source code for each diagram
+
+## Rendering SVG Artifacts
+
+For generating static SVG artifacts (e.g., for use in other documentation):
 
 ```bash
 pnpm docs:render
 ```
 
-This command automatically discovers and renders all `.mmd` files in `docs/diagrams/`.
+This uses Playwright with a headless Chromium browser to render all `.mmd` files to SVG artifacts.
 
-**Note:** The Mermaid CLI requires a headless browser (Chrome/Chromium) for rendering. On Windows, ensure you have the required system dependencies installed. If you encounter Puppeteer/Chrome spawn errors, you may need to:
+### Setup Requirements
 
-1. Install Microsoft Visual C++ Redistributable
-2. Use WSL2 on Windows
-3. Render diagrams on a Linux/macOS environment
-
-### Manual Rendering
-
-To render a single diagram manually:
+The SVG rendering script requires Playwright and Chromium:
 
 ```bash
-npx mmdc -i docs/diagrams/diagram-name.mmd -o docs/diagrams/diagram-name.svg
+pnpm add -D @playwright/test
+npx playwright install chromium
 ```
 
-Replace `diagram-name` with the actual file name (without the `.mmd` extension).
+See [`../diagrams/README.md`](../diagrams/README.md) for detailed setup instructions.
 
-### Alternative: Online Rendering
+## Diagrams
 
-If the CLI has issues in your environment, you can render diagrams using the [Mermaid Live Editor](https://mermaid.live/):
+The visualization page includes all 16 diagrams:
 
-1. Open the `.mmd` file in a text editor
-2. Copy the Mermaid source code
-3. Paste it into the Mermaid Live Editor
-4. Download the SVG artifact
-5. Save it as `docs/diagrams/diagram-name.svg`
+1. **Credential Challenge Flow** - End-to-end flow from issuer through holder to verifier
+2. **Proof Generation Pipeline** - Pipeline for generating zero-knowledge proofs
+3. **Replay Protection Check** - Challenge validation logic
+4. **Module Architecture** - Functional Core / Imperative Shell + DDD boundaries
+5. **Circuit Constraints (Full Variant)** - EdDSA-Poseidon issuer-signature and holder-key binding
+6. **Hybrid Enforcement Map** - On-chain issuer registry vs. off-chain challenge store
+7. **Challenge Lifecycle** - State diagram: Issued → Consumed → Expired
+8. **Challenge Validation Flow** - Decision tree for challenge validation
+9. **Combined Security Model** - Multi-layered security combining replay protection and signature binding
+10. **Consumption Timing Security** - Invalid proof attempts don't consume the challenge
+11. **Holder Key Binding Flow** - Key pair generation and signature-based verification
+12. **Key-Binding JWT Structure** - Structure of the key-binding JWT
+13. **SD-JWT Structure** - Selective Disclosure JWT structure
+14. **Selective Disclosure Protection** - Protection against disclosure tampering
+15. **Signature Binding Flow** - Challenge issuance and verification binding
+16. **Verification Flow** - Complete verification flow
 
-### When to Re-render
+Each diagram has a "Show Source" button to view the underlying Mermaid code.
 
-Re-render diagrams when:
-- You modify a `.mmd` source file
-- You add a new diagram
-- You update the Mermaid theme configuration
 
-The `.mmd` files are the source of truth; SVG files are generated artifacts and should not be edited manually.
+```mermaid
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Start Evaluation] --> B{Challenge exists?}
+    B -->|No| C[CHALLENGE_UNKNOWN]
+    B -->|Yes| D{Verifier ID matches?}
+    D -->|No| E[CHALLENGE_VERIFIER_MISMATCH]
+    D -->|Yes| F{Already consumed?}
+    F -->|Yes| G[CHALLENGE_ALREADY_USED]
+    F -->|No| H{Expired?}
+    H -->|Yes| I[CHALLENGE_EXPIRED]
+    H -->|No| J[Challenge Valid]
 
-## Issuer → Holder → Verifier credential + challenge flow
+    C --> K[Reject]
+    E --> K
+    G --> K
+    I --> K
+    J --> L[Accept]
 
-![Issuer → Holder → Verifier credential + challenge flow](../diagrams/credential-challenge-flow.svg)
-
-## Proof generation pipeline
-
-![Proof generation pipeline](../diagrams/proof-generation-pipeline.svg)
-
-## Replay-protection check
-
-![Replay-protection check](../diagrams/replay-protection-check.svg)
-
-## Full module architecture
-
-Functional Core / Imperative Shell + lightweight DDD boundaries, from
-[docs/architecture/overview.md](../architecture/overview.md). Imports point inward only
-(`interfaces -> infrastructure -> application -> domain -> shared`); `circuits/` and `contracts/`
-sit outside the TypeScript app and are only reached through `infrastructure/`.
-
-![Full module architecture](../diagrams/module-architecture.svg)
-
-## Circuit constraint graph (`full` variant)
-
-EdDSA-Poseidon issuer-signature check, holder-key binding, and the replay-protection public
-signals, from [docs/protocol/protocol.md](../protocol/protocol.md) and
-`circuits/src/templates/full.circom`.
-
-![Circuit constraint graph (full variant)](../diagrams/circuit-constraints-full.svg)
-
-## Hybrid enforcement map
-
-On-chain issuer registry vs. off-chain challenge store, from
-[docs/architecture/replay-protection.md](../architecture/replay-protection.md) and
-`contracts/src/CredentialVerifier.sol`.
-
-![Hybrid enforcement map](../diagrams/hybrid-enforcement-map.svg)
+```

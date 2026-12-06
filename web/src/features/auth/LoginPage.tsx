@@ -46,7 +46,7 @@ export function LoginPage() {
         </div>
 
         {error && (
-          <Alert variant="destructive">
+          <Alert variant="rejected">
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>{t('auth.error')}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>

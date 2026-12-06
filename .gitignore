@@ -47,3 +47,6 @@ contracts/artifacts/
 contracts/cache/
 contracts/src/generated/
 contracts/deployments/
+
+# Generated visualization HTML (regenerate via `pnpm docs:visualize`, never commit)
+docs/visualization/index.html

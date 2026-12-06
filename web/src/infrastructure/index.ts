@@ -1,7 +1,14 @@
 import type { Container } from '@/application';
-import { createHttpAuthGateway, createStaticAuthGateway } from '@/application';
 import type { Recording } from '@/domain';
-import { createHttpFeatures, createHttpHolder, createHttpIssuer, createHttpRuns, createHttpVerifier } from './http/http-gateways';
+import {
+  createHttpAuthGateway,
+  createHttpFeatures,
+  createHttpHolder,
+  createHttpIssuer,
+  createHttpRuns,
+  createHttpVerifier,
+} from './http/http-gateways';
+import { createStaticAuthGateway } from './mock/mock-auth-gateway';
 import { createStaticFeatures } from './mock/mock-features';
 import { createMockHolder, createMockIssuer, createMockState, createMockVerifier } from './mock/mock-manual-gateways';
 import { createMockRunGateway } from './mock/mock-run-gateway';

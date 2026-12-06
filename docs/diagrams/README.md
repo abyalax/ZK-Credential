@@ -27,32 +27,54 @@ docs/diagrams/
 
 ## Rendering
 
-Render all diagrams to SVG artifacts:
+### Interactive Visualization (Recommended)
+
+For viewing diagrams interactively in your browser with source code access:
+
+```bash
+pnpm docs:visualize
+```
+
+This generates an HTML file at [`docs/visualization/index.html`](../visualization/index.html) that:
+- Renders all diagrams dynamically using mermaid.js
+- Provides a table of contents for navigation
+- Allows you to view and copy the Mermaid source code for each diagram
+- No browser installation required
+
+### SVG Artifacts
+
+For generating static SVG artifacts (e.g., for use in other documentation):
 
 ```bash
 pnpm docs:render
 ```
 
-**Note:** The Mermaid CLI requires a headless browser (Chrome/Chromium) for rendering. On Windows, you may encounter Puppeteer/Chrome spawn errors. See [../visualization/README.md](../visualization/README.md) for troubleshooting and alternative rendering methods.
+**Note:** The rendering script uses Playwright with a headless Chromium browser to render Mermaid diagrams to SVG. The browser is automatically downloaded and installed via `npx playwright install chromium` during initial setup.
 
-### Windows Workaround
+#### Setup Requirements for SVG Rendering
 
-On Windows, the rendering script is currently disabled due to Puppeteer compatibility issues. To render diagrams manually:
+1. Install Playwright and download the Chromium browser:
+   ```bash
+   pnpm add -D @playwright/test
+   npx playwright install chromium
+   ```
 
-1. Use the [Mermaid Live Editor](https://mermaid.live/) to open each `.mmd` file
-2. Export the diagram as SVG
-3. Save the SVG file in the same directory with the `.svg` extension
+2. Run the rendering command:
+   ```bash
+   pnpm docs:render
+   ```
 
-Alternatively, run the rendering script on a Linux/macOS environment with Chrome installed.
+The script will automatically discover all `.mmd` files in the `docs/diagrams/` directory and generate corresponding `.svg` files.
 
 ## Adding New Diagrams
 
 1. Create a new `.mmd` file in this directory following the naming convention: `kebab-case-name.mmd`
 2. Use the dark theme configuration from the visualization guide
 3. Add the corresponding SVG reference to the relevant markdown documentation
-4. Run `pnpm docs:render` to generate the SVG artifact
+4. Run `pnpm docs:visualize` to update the interactive visualization page
+5. Run `pnpm docs:render` to generate the SVG artifact (if needed for other documentation)
 
-The rendering script automatically discovers all `.mmd` files in this directory, so no script updates are required.
+The rendering scripts automatically discover all `.mmd` files in this directory, so no script updates are required.
 
 ## Diagram Usage
 

@@ -1,5 +1,4 @@
-export type { AuthGateway, SessionUser } from './auth-gateway';
-export { createHttpAuthGateway, createStaticAuthGateway } from './auth-gateway';
+export type { AuthGateway, LoginResponse, SessionUser } from './auth-gateway';
 export type {
   Container,
   FeatureGateway,
