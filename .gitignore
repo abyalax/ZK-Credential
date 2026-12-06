@@ -6,7 +6,26 @@ coverage/
 .env.*
 !.env.example
 *.patch
-*temp*
+
+# Temporary files
+*.temp
+*.tmp
+*.bak
+*.swp
+*.swo
+*.orig
+
+# Temporary directories
+.tmp/
+.temp/
+temp/
+tmp/
+
+# Editor / IDE temporary files
+*~
+.#*
+.DS_Store
+Thumbs.db
 .scannerwork/
 
 # Local CLI state: credentials, challenges, holder private key, proofs (never commit)
