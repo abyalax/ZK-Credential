@@ -1,5 +1,7 @@
 export type { AppConfig } from './config.js';
-export { loadConfig, loadDisclosurePolicy } from './config.js';
+export { loadConfig } from './config.js';
 export type { Container, ContainerOverrides } from './create-container.js';
-export { createContainer } from './create-container.js';
+export { createContainer, disclosureFor } from './create-container.js';
+export type { LoadedFeatures } from './features.js';
+export { DEFAULT_DISCLOSURE_PARAMS, DEFAULT_FEATURES_FILE, loadFeatures } from './features.js';
 export { DEFAULT_STATE_DIR, resolveStateDir } from './state-dir.js';

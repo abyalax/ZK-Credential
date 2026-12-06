@@ -26,5 +26,5 @@ process.exitCode = await runCli(
     stdout: (text) => process.stdout.write(`${text}\n`),
     stderr: (text) => process.stderr.write(`${text}\n`),
   },
-  createDefaultContext(process.env, runBench),
+  createDefaultContext(process.env, runBench, (text) => process.stderr.write(`${text}\n`)),
 );

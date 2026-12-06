@@ -20,11 +20,12 @@ import {
   makeIssueCredential,
   makeListChallenges,
   makeListCredentials,
+  makeResolveFeatures,
   makeRunScenario,
   makeVerifyCredential,
 } from '../../application/index.js';
-import type { Issuer } from '../../domain/index.js';
-import { asIssuerId } from '../../domain/index.js';
+import type { FeatureSet, Issuer } from '../../domain/index.js';
+import { asIssuerId, defaultFeatureSet, isEnabled } from '../../domain/index.js';
 import {
   createEddsaCredentialSigner,
   createInMemoryChallengeStore,
@@ -48,7 +49,12 @@ export interface ContainerOverrides {
   /** Persistent stores for the CLI; default to in-memory. */
   readonly credentials?: CredentialRepository;
   readonly challenges?: ChallengeStore;
-  /** Holder-side cumulative disclosure control (P10); omit to answer every threshold request. */
+  /**
+   * Resolved feature flags. Defaults to the catalog defaults, never to the environment, so tests do not
+   * depend on the machine; entry points pass `loadFeatures(process.env).features`.
+   */
+  readonly features?: FeatureSet;
+  /** Holder-side cumulative disclosure control (P10); only wired when `disclosure-control` is enabled. */
   readonly disclosure?: DisclosureControl;
   /** Holder key source for the HTTP simulation server; defaults to a key that lives only in memory. */
   readonly holderKeyring?: HolderKeyring;
@@ -71,12 +77,20 @@ interface UseCaseParts {
   readonly randomness: Randomness;
   readonly disclosure?: DisclosureControl;
   readonly verifyCredentialGas?: number;
+  readonly features: FeatureSet;
 }
+
+/**
+ * The decision stays in the composition root: the use case only receives a `DisclosureControl` (or
+ * none), so `generateProof` never reads a flag (docs/architecture/feature-flag.md, section 3).
+ */
+export const disclosureFor = (features: FeatureSet, control: DisclosureControl | undefined): DisclosureControl | undefined =>
+  isEnabled(features, 'disclosure-control') ? control : undefined;
 
 /** Binds the use cases to their ports. Pure wiring: it opens no connection and reads no file. */
 const wireUseCases = (parts: UseCaseParts) => {
   const { issuer, issuers, signer, proofEngine, credentials, challenges, holderKeyring, clock, randomness } = parts;
-  const { verifyCredentialGas, disclosure } = parts;
+  const { verifyCredentialGas, disclosure, features } = parts;
   const issueCredential = makeIssueCredential({ credentials, issuers, signer, clock, randomness });
   const issueChallenge = makeIssueChallenge({ challenges, clock, randomness });
   const generateProof = makeGenerateProof({ credentials, proofEngine, ...(disclosure ? { disclosure } : {}) });
@@ -89,6 +103,7 @@ const wireUseCases = (parts: UseCaseParts) => {
     issueChallenge,
     generateProof,
     verifyCredential,
+    resolveFeatures: makeResolveFeatures({ features }),
     getIssuerProfile: makeGetIssuerProfile({ issuer, issuers }),
     listCredentials: makeListCredentials({ credentials }),
     listChallenges: makeListChallenges({ challenges, clock }),
@@ -138,7 +153,10 @@ export const createContainer = async (config: AppConfig, overrides: ContainerOve
     credentialVerifierAddress: chain.credentialVerifierAddress,
   });
 
+  const features = overrides.features ?? defaultFeatureSet();
+  const disclosure = disclosureFor(features, overrides.disclosure);
   const useCases = wireUseCases({
+    features,
     issuer,
     issuers,
     signer,
@@ -148,7 +166,7 @@ export const createContainer = async (config: AppConfig, overrides: ContainerOve
     holderKeyring: overrides.holderKeyring ?? createInMemoryHolderKeyring(),
     clock: systemClock,
     randomness: cryptoRandomness,
-    ...(overrides.disclosure ? { disclosure: overrides.disclosure } : {}),
+    ...(disclosure ? { disclosure } : {}),
     ...(overrides.verifyCredentialGas === undefined ? {} : { verifyCredentialGas: overrides.verifyCredentialGas }),
   });
 

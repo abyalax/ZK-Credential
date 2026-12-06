@@ -227,11 +227,11 @@ Dikerjakan lebih dulu: P12 memakai `Command.feature` dan P13 digerbang oleh flag
 
 **P11.2 Konfigurasi dan composition root**
 
-- [ ] `features.config.json` di root (versi 1) dan `readFeatureConfig` di `infrastructure/features/`
-- [ ] `loadFeatures(env)` di `interfaces/composition/`; fail fast bila file rusak
-- [ ] `ContainerOverrides.features` (default: default katalog, bukan env), `Container.resolveFeatures`, `makeResolveFeatures` di `application/features/`
-- [ ] Alias `ZK_THRESHOLD_STEP` dan `ZK_MIN_ANONYMITY_SET` menyalakan `disclosure-control` dengan peringatan deprecation; wiring `disclosure` di container hanya bila flag aktif
-- [ ] `.env.example`: `ZK_FEATURES` dan `ZK_FEATURES_FILE`
+- [x] `features.config.json` di root (versi 1) dan `readFeatureConfig` di `infrastructure/features/`
+- [x] `loadFeatures(env)` di `interfaces/composition/`; fail fast bila file rusak
+- [x] `ContainerOverrides.features` (default: default katalog, bukan env), `Container.resolveFeatures`, `makeResolveFeatures` di `application/features/`
+- [x] Alias `ZK_THRESHOLD_STEP` dan `ZK_MIN_ANONYMITY_SET` menyalakan `disclosure-control` dengan peringatan deprecation; wiring `disclosure` di container hanya bila flag aktif
+- [x] `.env.example`: `ZK_FEATURES` dan `ZK_FEATURES_FILE`
 
 **P11.3 CLI**
 

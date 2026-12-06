@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "features": {
+    "auth": { "enabled": false },
+    "simulation": { "enabled": true },
+    "manual-flow": { "enabled": true },
+    "api-docs": { "enabled": true },
+    "disclosure-control": {
+      "enabled": false,
+      "params": { "thresholdStep": 25, "minAnonymitySet": 50 }
+    }
+  }
+}

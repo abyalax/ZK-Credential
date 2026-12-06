@@ -1,7 +1,6 @@
 import { join } from 'node:path';
 import { makeListChallenges, makeListCredentials } from '../../application/index.js';
 import type { FeatureSet } from '../../domain/feature/index.js';
-import { defaultFeatureSet } from '../../domain/feature/index.js';
 import type { HolderPrivateKey, HolderPublicKey } from '../../domain/index.js';
 import { asHolderPrivateKey, asHolderPublicKey } from '../../domain/index.js';
 import {
@@ -13,7 +12,7 @@ import {
   writeJsonFile,
 } from '../../infrastructure/index.js';
 import type { Container } from '../composition/index.js';
-import { createContainer, loadConfig, loadDisclosurePolicy, resolveStateDir } from '../composition/index.js';
+import { createContainer, loadConfig, loadFeatures, resolveStateDir } from '../composition/index.js';
 import { CliError } from './args.js';
 
 export { DEFAULT_STATE_DIR } from '../composition/index.js';
@@ -47,11 +46,15 @@ export const statePath = (context: CliContext, name: string): string => join(con
 export const createDefaultContext = (
   env: Readonly<Record<string, string | undefined>>,
   runBench: CliContext['runBench'],
+  warn: (text: string) => void = () => undefined,
 ): CliContext => {
   const stateDir = resolveStateDir(env);
+  // Resolved once, before any command runs: a corrupted file or a typo in ZK_FEATURES fails fast.
+  const { features, disclosurePolicy, warnings } = loadFeatures(env);
+  for (const warning of warnings) warn(warning);
   return {
     stateDir,
-    features: defaultFeatureSet(),
+    features,
     runBench,
     openReadSlice: () => ({
       listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),
@@ -60,14 +63,15 @@ export const createDefaultContext = (
         clock: systemClock,
       }),
     }),
-    openContainer: () => {
-      const policy = loadDisclosurePolicy(env);
-      return createContainer(loadConfig(env), {
+    openContainer: () =>
+      createContainer(loadConfig(env), {
+        features,
         credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),
         challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
-        ...(policy ? { disclosure: { policy, ledger: createFileDisclosureLedger(join(stateDir, 'disclosure.json')) } } : {}),
-      });
-    },
+        ...(disclosurePolicy
+          ? { disclosure: { policy: disclosurePolicy, ledger: createFileDisclosureLedger(join(stateDir, 'disclosure.json')) } }
+          : {}),
+      }),
   };
 };
 

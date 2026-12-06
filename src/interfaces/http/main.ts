@@ -7,7 +7,7 @@ import {
   loadP6GasReference,
   REPOSITORY_ROOT,
 } from '../../infrastructure/index.js';
-import { createContainer, loadConfig, resolveStateDir } from '../composition/index.js';
+import { createContainer, loadConfig, loadFeatures, resolveStateDir } from '../composition/index.js';
 import { loadHttpConfig } from './config.js';
 import { startHttpServer } from './server.js';
 
@@ -25,7 +25,12 @@ console.log(
     : 'Gas reference: none (no P6 run with gas under experiments/results; run pnpm experiment:p6)',
 );
 
+// Resolved once per process; a corrupted file or an invalid ZK_FEATURES stops the server before it listens.
+const { features, warnings } = loadFeatures(process.env);
+for (const warning of warnings) console.error(warning);
+
 const container = await createContainer(loadConfig(process.env), {
+  features,
   ...(gasReference ? { verifyCredentialGas: gasReference.verifyCredentialGas } : {}),
   credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),
   challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
