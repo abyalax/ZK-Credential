@@ -67,7 +67,8 @@ export interface StabilityRow {
 
 const samples = (raw: readonly WorkerResult[], configuration: string, metric: Metric): readonly number[] | undefined => {
   const result = raw.find((item) => item.configuration === configuration);
-  return result === undefined ? undefined : metric === 'prove' ? result.proveMs : result.verifyMs;
+  if (result === undefined) return;
+  return metric === 'prove' ? result.proveMs : result.verifyMs;
 };
 
 const compare = (raw: readonly WorkerResult[], metric: Metric, [from, to]: readonly [string, string]) => {

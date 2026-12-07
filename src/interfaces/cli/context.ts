@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { inspect } from "node:util";
 import { makeListChallenges, makeListCredentials } from '../../application/index.js';
 import type { FeatureSet } from '../../domain/feature/index.js';
 import type { HolderPrivateKey, HolderPublicKey } from '../../domain/index.js';
@@ -84,7 +85,7 @@ export const createDefaultContext = (
     openIdentityContainer: async () => {
       try {
         const identityConfig = loadIdentityConfig(env);
-        return await createIdentityContainer(identityConfig);
+        return createIdentityContainer(identityConfig);
       } catch {
         // If auth is disabled or config is missing, return undefined
         return;
@@ -113,7 +114,7 @@ export const withIdentityContainer = async <T>(
   try {
     return await task(identity);
   } finally {
-    await identity.close();
+    identity.close();
   }
 };
 
@@ -139,4 +140,9 @@ export const loadHolderKeys = async (context: CliContext): Promise<HolderKeyFile
   };
 };
 
-export const printJson = (io: CliIo, value: unknown): void => io.stdout(JSON.stringify(value, null, 2));
+export const printJson = (io: CliIo, value: unknown): void => {
+  const out = process.stdout.isTTY
+    ? inspect(value, { colors: true, depth: null, compact: false })
+    : JSON.stringify(value, null, 2);
+  io.stdout(`${out}\n`);
+};

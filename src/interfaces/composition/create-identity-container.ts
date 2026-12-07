@@ -81,7 +81,7 @@ const wireIdentityUseCases = (adapters: IdentityAdapters, config: IdentityConfig
  * This is separate from the main `createContainer` to avoid initializing the chain client and
  * snarkjs worker for identity-only CLI commands.
  */
-export const createIdentityContainer = async (config: IdentityConfig, overrides: IdentityContainerOverrides = {}) => {
+export const createIdentityContainer = (config: IdentityConfig, overrides: IdentityContainerOverrides = {}) => {
   const db = openIdentityDatabase();
   const adapters = createIdentityAdapters(db, config, overrides);
   const useCases = wireIdentityUseCases(adapters, config);
@@ -93,4 +93,4 @@ export const createIdentityContainer = async (config: IdentityConfig, overrides:
   };
 };
 
-export type IdentityContainer = Awaited<ReturnType<typeof createIdentityContainer>>;
+export type IdentityContainer = ReturnType<typeof createIdentityContainer>;

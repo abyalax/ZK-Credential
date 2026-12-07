@@ -42,7 +42,6 @@ export const readCookie = (header: string | undefined, name: string): string | u
     const [key, value] = cookie.split('=');
     if (key === name) return value;
   }
-  return;
 };
 
 export const readAccessCookie = (req: Request): string | undefined => readCookie(req.headers.cookie, ACCESS_COOKIE);

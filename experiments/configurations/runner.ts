@@ -139,7 +139,7 @@ const createSdJwtRunner = async (): Promise<Runner> => {
     gpa: 375,
     issuedAt: 1_700_000_000_000,
   };
-  const issueOnce = () =>
+  const issueOnce = async () =>
     issueSdJwt({
       issuer: SD_ISSUER,
       issuerPrivateKey: issuerKeys.privateKey,
@@ -147,7 +147,7 @@ const createSdJwtRunner = async (): Promise<Runner> => {
       claims,
       issuedAt: 1_700_000_000,
     });
-  const sdJwt = issueOnce();
+  const sdJwt = await issueOnce();
 
   return {
     constraints: undefined,

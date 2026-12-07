@@ -100,13 +100,28 @@ export const executePlan = async (
   allowFeatures = false,
 ): Promise<WorkerResult[]> => {
   const byConfiguration = new Map<string, WorkerResult[]>();
-  for (const [round, ids] of plan.order.entries()) {
-    for (const id of ids) {
+
+  const processRound = async (round: number, ids: readonly string[]): Promise<void> => {
+    const processSequentially = async (idsToProcess: readonly string[]): Promise<void> => {
+      if (idsToProcess.length === 0) return;
+      const [id, ...rest] = idsToProcess;
       log(`[round ${round + 1}/${plan.rounds}] ${id}: ${warmup} warm-up + ${plan.runsPerRound} runs`);
       const result = await run(id, plan.runsPerRound, warmup, allowFeatures);
       byConfiguration.set(id, [...(byConfiguration.get(id) ?? []), result]);
-    }
-  }
+      await processSequentially(rest);
+    };
+    await processSequentially(ids);
+  };
+
+  const processAllRounds = async (roundsEntries: readonly (readonly [number, readonly string[]])[]): Promise<void> => {
+    if (roundsEntries.length === 0) return;
+    const [[round, ids], ...rest] = roundsEntries;
+    await processRound(round, ids);
+    await processAllRounds(rest);
+  };
+
+  await processAllRounds(Array.from(plan.order.entries()));
+
   const firstRound = plan.order[0] ?? [];
   return firstRound.flatMap((id) => {
     const rounds = byConfiguration.get(id);

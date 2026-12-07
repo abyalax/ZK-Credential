@@ -1,19 +1,29 @@
 [
   {
-    "path": "experiments\\benchmarks\\worker.ts",
-    "line": 41,
-    "column": 7,
-    "endLine": 41,
-    "endColumn": 27,
-    "rule": "typescript:S4123",
+    "path": "experiments\\analysis\\significance.ts",
+    "line": 70,
+    "column": 45,
+    "endLine": 70,
+    "endColumn": 98,
+    "rule": "typescript:S3358",
     "severity": "warning",
-    "message": "This \"await\" does not apply to a \"Promise\". Remove it or fix the expression."
+    "message": "Extract this nested ternary operation into an independent statement."
+  },
+  {
+    "path": "experiments\\benchmarks\\isolated.ts",
+    "line": 106,
+    "column": 22,
+    "endLine": 106,
+    "endColumn": 77,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
   },
   {
     "path": "experiments\\benchmarks\\worker.ts",
-    "line": 41,
+    "line": 72,
     "column": 7,
-    "endLine": 41,
+    "endLine": 72,
     "endColumn": 27,
     "rule": "typescript:S9382",
     "severity": "warning",
@@ -21,9 +31,9 @@
   },
   {
     "path": "experiments\\benchmarks\\worker.ts",
-    "line": 43,
+    "line": 74,
     "column": 28,
-    "endLine": 43,
+    "endLine": 74,
     "endColumn": 48,
     "rule": "typescript:S9382",
     "severity": "warning",
@@ -31,9 +41,9 @@
   },
   {
     "path": "experiments\\benchmarks\\worker.ts",
-    "line": 45,
+    "line": 76,
     "column": 24,
-    "endLine": 45,
+    "endLine": 76,
     "endColumn": 57,
     "rule": "typescript:S9382",
     "severity": "warning",
@@ -41,23 +51,13 @@
   },
   {
     "path": "experiments\\configurations\\runner.ts",
-    "line": 122,
+    "line": 129,
     "column": 53,
-    "endLine": 122,
+    "endLine": 129,
     "endColumn": 55,
     "rule": "typescript:S7503",
     "severity": "warning",
     "message": "Review this async function: it has no await expression."
-  },
-  {
-    "path": "experiments\\configurations\\runner.ts",
-    "line": 148,
-    "column": 7,
-    "endLine": 148,
-    "endColumn": 11,
-    "rule": "typescript:S3735",
-    "severity": "warning",
-    "message": "Remove this use of the \"void\" operator."
   },
   {
     "path": "experiments\\scenarios\\run.ts",
@@ -100,10 +100,110 @@
     "message": "Unexpected `await` inside a loop."
   },
   {
+    "path": "scripts\\generate-visualization-html.ts",
+    "line": 13,
+    "column": 41,
+    "endLine": 13,
+    "endColumn": 48,
+    "rule": "typescript:S7781",
+    "severity": "warning",
+    "message": "Use `replaceAll()` with a string literal instead of this global regex."
+  },
+  {
+    "path": "scripts\\generate-visualization-html.ts",
+    "line": 142,
+    "column": 24,
+    "endLine": 142,
+    "endColumn": 31,
+    "rule": "typescript:S7781",
+    "severity": "warning",
+    "message": "Use `replaceAll()` with a string literal instead of this global regex."
+  },
+  {
+    "path": "scripts\\generate-visualization-html.ts",
+    "line": 142,
+    "column": 46,
+    "endLine": 142,
+    "endColumn": 53,
+    "rule": "typescript:S7781",
+    "severity": "warning",
+    "message": "Use `replaceAll()` with a string literal instead of this global regex."
+  },
+  {
+    "path": "scripts\\render-diagrams.ts",
+    "line": 45,
+    "column": 9,
+    "endLine": 45,
+    "endColumn": 67,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "scripts\\render-diagrams.ts",
+    "line": 47,
+    "column": 21,
+    "endLine": 47,
+    "endColumn": 66,
+    "rule": "typescript:S9382",
+    "severity": "warning",
+    "message": "Unexpected `await` inside a loop."
+  },
+  {
+    "path": "scripts\\render-diagrams.ts",
+    "line": 63,
+    "column": 1,
+    "endLine": 63,
+    "endColumn": 17,
+    "rule": "typescript:S7785",
+    "severity": "warning",
+    "message": "Prefer top-level await over an async function `renderDiagrams` call."
+  },
+  {
+    "path": "scripts\\render-diagrams.ts",
+    "line": 63,
+    "column": 1,
+    "endLine": 63,
+    "endColumn": 18,
+    "rule": "typescript:S9383",
+    "severity": "warning",
+    "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+  },
+  {
+    "path": "scripts\\run-cli-full-flow.ts",
+    "line": 29,
+    "column": 25,
+    "endLine": 29,
+    "endColumn": 31,
+    "rule": "typescript:S4036",
+    "severity": "warning",
+    "message": "Make sure the \"PATH\" variable only contains fixed, unwriteable directories."
+  },
+  {
+    "path": "scripts\\run-cli-full-flow.ts",
+    "line": 83,
+    "column": 23,
+    "endLine": 83,
+    "endColumn": 25,
+    "rule": "typescript:S3776",
+    "severity": "warning",
+    "message": "Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed. [+10 locations]"
+  },
+  {
+    "path": "scripts\\run-cli-full-flow.ts",
+    "line": 189,
+    "column": 8,
+    "endLine": 189,
+    "endColumn": 13,
+    "rule": "typescript:S7785",
+    "severity": "warning",
+    "message": "Prefer top-level await over using a promise chain."
+  },
+  {
     "path": "scripts\\zk-setup.ts",
-    "line": 265,
+    "line": 274,
     "column": 20,
-    "endLine": 265,
+    "endLine": 274,
     "endColumn": 57,
     "rule": "typescript:S9382",
     "severity": "warning",
@@ -111,23 +211,113 @@
   },
   {
     "path": "scripts\\zk-setup.ts",
-    "line": 269,
+    "line": 278,
     "column": 5,
-    "endLine": 269,
+    "endLine": 278,
     "endColumn": 44,
     "rule": "typescript:S9382",
     "severity": "warning",
     "message": "Unexpected `await` inside a loop."
   },
   {
-    "path": "src\\infrastructure\\sd-jwt\\sd-jwt.ts",
-    "line": 214,
-    "column": 7,
-    "endLine": 214,
-    "endColumn": 48,
-    "rule": "typescript:S6582",
+    "path": "src\\infrastructure\\persistence\\in-memory-disclosure-ledger.ts",
+    "line": 12,
+    "column": 34,
+    "endLine": 12,
+    "endColumn": 98,
+    "rule": "typescript:S4123",
     "severity": "warning",
-    "message": "Prefer using an optional chain expression instead, as it's more concise and easier to read."
+    "message": "This \"await\" does not apply to a \"Promise\". Remove it or fix the expression."
+  },
+  {
+    "path": "src\\interfaces\\cli\\commands\\identity.ts",
+    "line": 27,
+    "column": 60,
+    "endLine": 27,
+    "endColumn": 62,
+    "rule": "typescript:S7503",
+    "severity": "warning",
+    "message": "Review this async function: it has no await expression."
+  },
+  {
+    "path": "src\\interfaces\\cli\\context.ts",
+    "line": 116,
+    "column": 5,
+    "endLine": 116,
+    "endColumn": 27,
+    "rule": "typescript:S4123",
+    "severity": "warning",
+    "message": "This \"await\" does not apply to a \"Promise\". Remove it or fix the expression."
+  },
+  {
+    "path": "src\\interfaces\\composition\\create-container.ts",
+    "line": 209,
+    "column": 5,
+    "endLine": 209,
+    "endColumn": 18,
+    "rule": "typescript:S7503",
+    "severity": "warning",
+    "message": "Review this async function: it has no await expression."
+  },
+  {
+    "path": "src\\interfaces\\composition\\create-container.ts",
+    "line": 210,
+    "column": 7,
+    "endLine": 210,
+    "endColumn": 29,
+    "rule": "typescript:S9383",
+    "severity": "warning",
+    "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+  },
+  {
+    "path": "src\\interfaces\\composition\\create-identity-container.ts",
+    "line": 84,
+    "column": 115,
+    "endLine": 84,
+    "endColumn": 117,
+    "rule": "typescript:S7503",
+    "severity": "warning",
+    "message": "Review this async function: it has no await expression."
+  },
+  {
+    "path": "src\\interfaces\\http\\create-app.ts",
+    "line": 75,
+    "column": 3,
+    "endLine": 86,
+    "endColumn": 4,
+    "rule": "typescript:S3923",
+    "severity": "warning",
+    "message": "Remove this conditional structure or edit its code blocks so that they're not all the same."
+  },
+  {
+    "path": "src\\interfaces\\http\\create-app.ts",
+    "line": 80,
+    "column": 10,
+    "endLine": 86,
+    "endColumn": 4,
+    "rule": "typescript:S1871",
+    "severity": "warning",
+    "message": "Merge this branch with the identical one on line 75, or update it if it should differ. [+1 location]"
+  },
+  {
+    "path": "src\\interfaces\\http\\identity\\cookies.ts",
+    "line": 45,
+    "column": 3,
+    "endLine": 45,
+    "endColumn": 10,
+    "rule": "typescript:S3626",
+    "severity": "warning",
+    "message": "Remove this \"return\" that does not affect the flow of execution."
+  },
+  {
+    "path": "src\\interfaces\\http\\identity\\csrf-guard.ts",
+    "line": 8,
+    "column": 7,
+    "endLine": 8,
+    "endColumn": 20,
+    "rule": "typescript:S7776",
+    "severity": "warning",
+    "message": "`ALLOWED_SITES` should be a `Set`, and use `ALLOWED_SITES.has()` to check existence or non-existence."
   },
   {
     "path": "tests\\chain\\support\\local-chain.ts",
@@ -140,33 +330,23 @@
     "message": "The signature '(networkOrParams?: string | NetworkConnectionParams<\"generic\"> | undefined): Promise<NetworkConnection<\"generic\">>' of 'hre.network.connect' is deprecated."
   },
   {
-    "path": "web\\src\\application\\use-cases\\manual-flow.ts",
-    "line": 19,
-    "column": 15,
-    "endLine": 19,
-    "endColumn": 24,
-    "rule": "typescript:S7763",
+    "path": "web\\src\\app\\App.tsx",
+    "line": 145,
+    "column": 38,
+    "endLine": 145,
+    "endColumn": 72,
+    "rule": "typescript:S3358",
     "severity": "warning",
-    "message": "Use `export…from` to re-export `ProofView`."
+    "message": "Extract this nested ternary operation into an independent statement."
   },
   {
-    "path": "web\\src\\features\\issuer\\IssueForm.tsx",
-    "line": 30,
-    "column": 32,
-    "endLine": 30,
-    "endColumn": 41,
+    "path": "web\\src\\features\\auth\\LoginPage.tsx",
+    "line": 20,
+    "column": 40,
+    "endLine": 20,
+    "endColumn": 49,
     "rule": "typescript:S1874",
     "severity": "warning",
     "message": "'FormEvent' is deprecated."
-  },
-  {
-    "path": "web\\src\\infrastructure\\mock\\mock-manual-gateways.ts",
-    "line": 93,
-    "column": 9,
-    "endLine": 93,
-    "endColumn": 52,
-    "rule": "typescript:S6582",
-    "severity": "warning",
-    "message": "Prefer using an optional chain expression instead, as it's more concise and easier to read."
   }
 ]

@@ -66,8 +66,8 @@ export const runWorker = async (id: string, runs: number, warmup: number, allowF
   let sizes = { proofBytes: 0, payloadBytes: 0 };
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-loop-func -- Sequential execution is intentional for performance measurement
-    for (let index = 0; index < warmup + runs; index++) {
+    const processIteration = async (index: number): Promise<void> => {
+      if (index >= warmup + runs) return;
       const issueStart = performance.now();
       await runner.issue();
       const proveStart = performance.now();
@@ -77,11 +77,14 @@ export const runWorker = async (id: string, runs: number, warmup: number, allowF
       const verifyEnd = performance.now();
       if (!accepted) throw new Error(`Configuration ${id} rejected its own honest presentation`);
       sizes = { proofBytes: presentation.proofBytes, payloadBytes: presentation.payloadBytes };
-      if (index < warmup) continue;
-      issueMs.push(proveStart - issueStart);
-      proveMs.push(verifyStart - proveStart);
-      verifyMs.push(verifyEnd - verifyStart);
-    }
+      if (index >= warmup) {
+        issueMs.push(proveStart - issueStart);
+        proveMs.push(verifyStart - proveStart);
+        verifyMs.push(verifyEnd - verifyStart);
+      }
+      await processIteration(index + 1);
+    };
+    await processIteration(0);
   } finally {
     await runner.close();
   }

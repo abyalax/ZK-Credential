@@ -24,7 +24,7 @@ const authMigrate: Command = {
   description: 'Apply identity database migrations',
   feature: 'auth',
   run: async (_args, context, io) => {
-    await withIdentityContainer(context, async (_identity) => {
+    await withIdentityContainer(context, (_identity) => {
       io.stdout('Database migrations applied successfully.');
     });
     return 0;

@@ -10,7 +10,7 @@ const mmdFiles = readdirSync(diagramsDir)
 
 const diagrams = mmdFiles.map((file) => {
   const content = readFileSync(join(diagramsDir, file), 'utf-8');
-  const name = file.replace('.mmd', '').replace(/-/g, ' ');
+  const name = file.replace('.mmd', '').replaceAll('-', ' ');
   return {
     name,
     id: file.replace('.mmd', ''),
@@ -139,10 +139,10 @@ ${d.content}
       <button onclick="toggleSource('${d.id}')">Show Source</button>
     </div>
     <div class="source-code" id="${d.id}-source">
-      <pre>${d.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+      <pre>${d.content.replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</pre>
     </div>
   </div>
-`
+`,
   )
   .join('\n')}
 

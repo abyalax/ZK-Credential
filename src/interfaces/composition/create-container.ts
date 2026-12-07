@@ -184,8 +184,7 @@ export const createContainer = async (
   const disclosure = disclosureFor(features, overrides.disclosure);
 
   const identity =
-    overrides.identity ??
-    (identityConfig && isEnabled(features, 'auth') ? await createIdentityContainer(identityConfig) : undefined);
+    overrides.identity ?? (identityConfig && isEnabled(features, 'auth') ? createIdentityContainer(identityConfig) : undefined);
 
   const useCases = wireUseCases({
     features,
@@ -207,8 +206,8 @@ export const createContainer = async (
     issuers,
     ...(identity ? { identity } : {}),
     close: async () => {
-      snarkjsEngine.close();
-      identity?.close();
+      await snarkjsEngine.close();
+      await identity?.close();
     },
   };
 };

@@ -6,7 +6,7 @@
     "manual-flow": { "enabled": true },
     "api-docs": { "enabled": true },
     "disclosure-control": {
-      "enabled": false,
+      "enabled": true,
       "params": { "thresholdStep": 25, "minAnonymitySet": 50 }
     }
   }

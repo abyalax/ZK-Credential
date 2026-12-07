@@ -268,16 +268,24 @@ const main = async (): Promise<void> => {
   await mkdir(DEFAULT_ARTIFACTS_DIR, { recursive: true });
   const sourceHash = await hashSources();
 
-  // eslint-disable-next-line @typescript-eslint/no-loop-func -- Sequential execution is intentional for setup
-  for (const variant of variants) {
+  const processVariant = async (variant: string): Promise<void> => {
     log(`[${variant}]`);
     if (!force && (await isUpToDate(variant, sourceHash))) {
       log('  up to date');
-      continue;
+      return;
     }
     await buildVariant(variant, sourceHash);
     log('  done');
-  }
+  };
+
+  const processVariants = async (variantList: readonly string[]): Promise<void> => {
+    if (variantList.length === 0) return;
+    const [variant, ...rest] = variantList;
+    await processVariant(variant);
+    await processVariants(rest);
+  };
+
+  await processVariants(variants);
 };
 
 try {

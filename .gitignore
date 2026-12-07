@@ -31,6 +31,9 @@ Thumbs.db
 # Local CLI state: credentials, challenges, holder private key, proofs (never commit)
 .zk-state/
 
+# Chain node PID file (never commit)
+.chain-node.pid
+
 # zk-SNARK build artifacts (regenerate via scripts, never commit)
 circuits/artifacts/*
 !circuits/artifacts/.gitkeep

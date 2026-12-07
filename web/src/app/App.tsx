@@ -129,6 +129,12 @@ export function App() {
   // The simulator canvas benefits from the extra width; the role pages stay at a readable form width.
   const width = page === 'simulator' ? 'max-w-[100rem]' : 'max-w-7xl';
 
+  const renderPage = () => {
+    if (showLogin) return <LoginPage />;
+    if (page) return PAGES[page]();
+    return <NoPages />;
+  };
+
   return (
     <div className="min-h-screen">
       <header className="border-b bg-card">
@@ -142,7 +148,7 @@ export function App() {
         </div>
       </header>
       <main className={cn('mx-auto grid gap-6 px-6 py-8', width)}>
-        {showLogin ? <LoginPage /> : page ? PAGES[page]() : <NoPages />}
+        {renderPage()}
         {container && <DemoLimits container={container} />}
       </main>
     </div>

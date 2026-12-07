@@ -72,18 +72,9 @@ export const createApp = async ({ services, features, logger = consoleLogger, id
   // When identity is not configured, auth routes are not mounted at all (not gated)
 
   // P13: Protected routes (only when `auth` is on)
-  if (identityConfig && services.identity) {
-    api.use(
-      await gate(features, 'manual-flow', () => [issuerRoutes(services), holderRoutes(services), verifierRoutes(services)]),
-    );
-    api.use(await gate(features, 'simulation', () => runRoutes(services, runs)));
-  } else {
-    // When auth is off, routes are mounted without authentication
-    api.use(
-      await gate(features, 'manual-flow', () => [issuerRoutes(services), holderRoutes(services), verifierRoutes(services)]),
-    );
-    api.use(await gate(features, 'simulation', () => runRoutes(services, runs)));
-  }
+  // When auth is off, routes are mounted without authentication
+  api.use(await gate(features, 'manual-flow', () => [issuerRoutes(services), holderRoutes(services), verifierRoutes(services)]));
+  api.use(await gate(features, 'simulation', () => runRoutes(services, runs)));
 
   const app = express();
   app.disable('x-powered-by');

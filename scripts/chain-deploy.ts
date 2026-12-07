@@ -17,6 +17,7 @@ import {
   HARDHAT_DEV_PRIVATE_KEY,
 } from '../src/infrastructure/chain/index.js';
 import { REPOSITORY_ROOT } from '../src/infrastructure/proof-system/artifact-paths.js';
+import { updateEnvKey } from './utils/env.js';
 
 const main = async (): Promise<void> => {
   const rpcUrl = process.env.CHAIN_RPC_URL || DEFAULT_LOCAL_RPC_URL;
@@ -31,9 +32,14 @@ const main = async (): Promise<void> => {
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'localhost.json'), `${JSON.stringify(deployed, null, 2)}\n`);
 
+  // Auto-update .env with deployed addresses
+  await updateEnvKey('CHAIN_RPC_URL', rpcUrl);
+  await updateEnvKey('ISSUER_REGISTRY_ADDRESS', deployed.issuerRegistry);
+  await updateEnvKey('CREDENTIAL_VERIFIER_ADDRESS', deployed.credentialVerifier);
+
   process.stdout.write(
     [
-      'Deployed. Add these to .env:',
+      'Deployed. Updated .env with:',
       `CHAIN_RPC_URL=${rpcUrl}`,
       `ISSUER_REGISTRY_ADDRESS=${deployed.issuerRegistry}`,
       `CREDENTIAL_VERIFIER_ADDRESS=${deployed.credentialVerifier}`,

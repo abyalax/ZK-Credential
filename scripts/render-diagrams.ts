@@ -16,7 +16,7 @@ async function renderDiagrams() {
   const page = await context.newPage();
 
   try {
-    for (const file of mmdFiles) {
+    const renderDiagram = async (file: string): Promise<void> => {
       const inputPath = join(diagramsDir, file);
       const outputPath = join(diagramsDir, file.replace('.mmd', '.svg'));
 
@@ -43,7 +43,6 @@ ${definition}
         `;
 
         await page.setContent(html, { waitUntil: 'networkidle0' });
-
         const svg = await page.$eval('svg', (el) => el.outerHTML);
         writeFileSync(outputPath, svg);
 
@@ -52,7 +51,16 @@ ${definition}
         console.error(`✗ Failed to render ${file}:`, error);
         process.exit(1);
       }
-    }
+    };
+
+    const renderAllDiagrams = async (files: readonly string[]): Promise<void> => {
+      if (files.length === 0) return;
+      const [file, ...rest] = files;
+      await renderDiagram(file);
+      await renderAllDiagrams(rest);
+    };
+
+    await renderAllDiagrams(mmdFiles);
 
     console.log('\nAll diagrams rendered successfully!');
   } finally {
@@ -60,4 +68,4 @@ ${definition}
   }
 }
 
-renderDiagrams();
+await renderDiagrams();

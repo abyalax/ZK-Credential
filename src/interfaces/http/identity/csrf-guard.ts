@@ -5,7 +5,7 @@ export interface CsrfConfig {
   readonly allowedOrigins: readonly string[];
 }
 
-const ALLOWED_SITES = ['same-origin', 'same-site', 'none'];
+const ALLOWED_SITES = new Set(['same-origin', 'same-site', 'none']);
 
 export const csrfGuard = (cfg: CsrfConfig) => {
   const origins = new Set(cfg.allowedOrigins);
@@ -25,7 +25,7 @@ export const csrfGuard = (cfg: CsrfConfig) => {
 
     // Validate Sec-Fetch-Site when present
     const fetchSite = req.headers['sec-fetch-site'] as string | undefined;
-    if (fetchSite && !ALLOWED_SITES.includes(fetchSite)) {
+    if (fetchSite && !ALLOWED_SITES.has(fetchSite)) {
       throw new HttpError(403, 'CSRF_REJECTED');
     }
 

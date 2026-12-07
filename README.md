@@ -75,6 +75,8 @@ pnpm setup:zk full && pnpm chain:sync && pnpm chain:build
 
 # terminal 1: local chain
 pnpm chain:node
+# or for background (logs will appear in the terminal where started):
+pnpm chain:node:bg
 
 # terminal 2: generate issuer key, deploy, then copy the printed addresses into .env (see .env.example)
 pnpm generate:issuer-key                          # generates and prints ISSUER_PRIVATE_KEY
