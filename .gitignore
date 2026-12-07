@@ -7,6 +7,10 @@ coverage/
 !.env.example
 *.patch
 
+# Sonar
+sonar-report.json
+sonar-report.log
+
 # Temporary files
 *.temp
 *.tmp
