@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { inspect } from "node:util";
+import { inspect } from 'node:util';
 import { makeListChallenges, makeListCredentials } from '../../application/index.js';
 import type { FeatureSet } from '../../domain/feature/index.js';
 import type { HolderPrivateKey, HolderPublicKey } from '../../domain/index.js';

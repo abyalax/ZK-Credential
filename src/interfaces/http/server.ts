@@ -13,7 +13,8 @@ export interface RunningServer {
 
 const listening = (app: Express, config: HttpConfig): Promise<Server> =>
   new Promise((resolve, reject) => {
-    const server = app.listen(config.port, config.host, () => resolve(server));
+    const server = app.listen(config.port, config.host);
+    server.once('listening', () => resolve(server));
     server.once('error', reject);
   });
 
@@ -27,7 +28,9 @@ const closeServer = (server: Server): Promise<void> =>
 export const startHttpServer = async (options: AppOptions, config: HttpConfig): Promise<RunningServer> => {
   const { app, runs } = await createApp({ ...options, identityConfig: config.identity });
   const server = await listening(app, config);
-  const { port } = server.address() as AddressInfo;
+  const address = server.address();
+  if (!address) throw new Error('Server address is null');
+  const { port } = typeof address === 'string' ? { port: Number.parseInt(address, 10) } : (address as AddressInfo);
   return {
     url: `http://${config.host}:${port}`,
     close: async () => {

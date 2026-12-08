@@ -1,6 +1,7 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { Info, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   containerAtom,
@@ -17,6 +18,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/ui/components/alert';
 import { Button } from '@/ui/components/button';
 import { LanguageToggle } from '@/ui/components/language-toggle';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/components/select';
 import { cn } from '@/ui/lib/cn';
 import { DemoLimits } from './DemoLimits';
 import { enabledRoutesAtom, type RouteId, routeAtom } from './route';
@@ -36,6 +38,41 @@ const ROLE_ROUTES: Record<string, readonly RouteId[]> = {
   verifier: ['verifier'],
 };
 
+function CurrentRoleBadge() {
+  const { t } = useTranslation();
+  const userRole = useAtomValue(userRoleAtom);
+  const container = useAtomValue(containerAtom);
+  const [route, setRoute] = useAtom(routeAtom);
+
+  if (!(container?.auth && userRole)) return null;
+
+  if (userRole === 'admin') {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-muted-foreground">{t('nav.currentRole')}:</span>
+        <Select value={route} onValueChange={(value) => setRoute(value as RouteId)}>
+          <SelectTrigger className="h-8 w-[140px] text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="simulator">{t('pages.simulator.title')}</SelectItem>
+            <SelectItem value="issuer">{t('pages.issuer.title')}</SelectItem>
+            <SelectItem value="holder">{t('pages.holder.title')}</SelectItem>
+            <SelectItem value="verifier">{t('pages.verifier.title')}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted text-sm font-medium">
+      <span className="text-muted-foreground">{t('nav.currentRole')}:</span>
+      <span className="text-foreground capitalize">{userRole}</span>
+    </div>
+  );
+}
+
 function Nav() {
   const { t } = useTranslation();
   const [route, setRoute] = useAtom(routeAtom);
@@ -43,11 +80,11 @@ function Nav() {
   const userRole = useAtomValue(userRoleAtom);
   const container = useAtomValue(containerAtom);
 
-  // P13: Filter routes by role when auth is enabled and user is authenticated
-  const roleFilteredRoutes =
-    container?.auth && userRole
-      ? routes.filter((item) => item.group === 'mode' || ROLE_ROUTES[userRole]?.includes(item.id))
-      : routes;
+  // P13: When auth is enabled and user is authenticated, hide role toggle tabs
+  const isAuthEnabledWithUser = container?.auth && userRole;
+  const roleFilteredRoutes = isAuthEnabledWithUser
+    ? routes.filter((item) => item.group === 'mode' || ROLE_ROUTES[userRole]?.includes(item.id))
+    : routes;
 
   const link = (id: RouteId, label: string) => (
     <button
@@ -70,7 +107,7 @@ function Nav() {
   return (
     <nav aria-label={t('nav.ariaLabel')} className="flex flex-wrap items-center gap-1">
       {modes.map((item) => link(item.id, t(`pages.${item.id}.title`)))}
-      {roles.length > 0 && (
+      {!isAuthEnabledWithUser && roles.length > 0 && (
         <>
           {modes.length > 0 && <span className="mx-2 h-5 w-px bg-border" aria-hidden />}
           <span className="mr-1 text-sm text-muted-foreground">{t('nav.tryYourself')}</span>
@@ -116,13 +153,30 @@ function AuthHeader() {
 }
 
 export function App() {
-  const route = useAtomValue(routeAtom);
+  const [route, setRoute] = useAtom(routeAtom);
   const container = useAtomValue(containerAtom);
   const features = useAtomValue(featuresAtom);
   const isAuthenticated = useAtomValue(isAuthenticatedAtom);
+  const userRole = useAtomValue(userRoleAtom);
+  const _enabledRoutes = useAtomValue(enabledRoutesAtom);
 
   // P13: Show login page when auth is enabled and user is not authenticated (in http mode only)
   const showLogin = container?.mode === 'http' && features?.auth && !isAuthenticated;
+
+  // Route guard: redirect if user tries to access a page they don't have permission for
+  useEffect(() => {
+    if (!showLogin && isAuthenticated && userRole && route) {
+      const allowedRoutes = ROLE_ROUTES[userRole] || [];
+      // Allow simulator for all roles
+      const isAllowed = route === 'simulator' || allowedRoutes.includes(route);
+
+      if (!isAllowed) {
+        // Redirect to the first allowed route for this role
+        const defaultRoute = allowedRoutes[0] || 'simulator';
+        setRoute(defaultRoute);
+      }
+    }
+  }, [showLogin, isAuthenticated, userRole, route, setRoute]);
 
   // `routeAtom` already holds the enabled routes only: a replay has no role pages and a disabled feature has no route.
   const page = route;
@@ -141,9 +195,16 @@ export function App() {
         <div className={cn('mx-auto flex flex-wrap items-center justify-between gap-3 px-6 py-3', width)}>
           <span className="font-serif text-xl font-semibold">ZK-Credential</span>
           <div className="flex items-center gap-3">
-            <Nav />
-            <AuthHeader />
-            <LanguageToggle />
+            {showLogin ? (
+              <LanguageToggle />
+            ) : (
+              <>
+                <Nav />
+                <CurrentRoleBadge />
+                <AuthHeader />
+                <LanguageToggle />
+              </>
+            )}
           </div>
         </div>
       </header>

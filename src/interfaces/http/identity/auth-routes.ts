@@ -1,4 +1,5 @@
-import type { Request, Response, Router } from 'express';
+import type { Request, Response } from 'express';
+import { Router } from 'express';
 import { asUserId } from '../../../domain/index.js';
 import type { IdentityContainer } from '../../composition/index.js';
 import { HttpError } from '../http-error.js';
@@ -122,7 +123,7 @@ const handleChangePassword = (services: AuthServices) => async (req: Request, re
 };
 
 export const authRoutes = (services: AuthServices, cookieConfig: CookieConfig, _csrfConfig: CsrfConfig): Router => {
-  const router = require('express').Router();
+  const router = Router();
 
   router.post('/login', handleLogin(services, cookieConfig));
   router.post('/refresh', handleRefresh(services, cookieConfig));

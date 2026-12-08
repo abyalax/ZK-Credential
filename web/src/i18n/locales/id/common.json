@@ -8,6 +8,7 @@
     "ariaLabel": "Halaman",
     "simulator": "Simulator",
     "tryYourself": "Coba sendiri:",
+    "currentRole": "Role",
     "noPagesTitle": "Tidak ada halaman yang aktif",
     "noPagesDescription": "Semua fitur yang punya halaman dimatikan. Aktifkan simulation atau manual-flow (server: ZK_FEATURES, mock dan replay: VITE_FEATURES)."
   },

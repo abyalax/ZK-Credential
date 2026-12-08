@@ -8,6 +8,7 @@
     "ariaLabel": "Pages",
     "simulator": "Simulator",
     "tryYourself": "Try yourself:",
+    "currentRole": "Role",
     "noPagesTitle": "No page is enabled",
     "noPagesDescription": "Every feature that has a page is turned off. Enable simulation or manual-flow (server: ZK_FEATURES, mock and replay: VITE_FEATURES)."
   },

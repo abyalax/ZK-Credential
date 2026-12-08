@@ -1,4 +1,14 @@
 import { bench } from './bench.js';
+import {
+  dbDeleteLoginAttempt,
+  dbDeleteRefreshToken,
+  dbDeleteUser,
+  dbLoginAttempts,
+  dbRefreshTokens,
+  dbSchema,
+  dbTables,
+  dbUsers,
+} from './db.js';
 import { features } from './features.js';
 import { identityCommands } from './identity.js';
 import { challenge, issue, prove, verify } from './protocol.js';
@@ -23,5 +33,13 @@ export const protocolCommands: readonly Command[] = [
   run,
   bench,
   features,
+  dbUsers,
+  dbRefreshTokens,
+  dbLoginAttempts,
+  dbTables,
+  dbSchema,
+  dbDeleteUser,
+  dbDeleteRefreshToken,
+  dbDeleteLoginAttempt,
   ...identityCommands,
 ];

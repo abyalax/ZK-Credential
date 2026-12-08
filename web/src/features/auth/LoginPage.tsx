@@ -1,17 +1,26 @@
-import { useAtom, useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { AlertCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { containerOf, sessionAtom } from '@/features';
+import { routeAtom } from '@/app/route';
+import { containerAtom, sessionAtom } from '@/features';
 import { Alert, AlertDescription, AlertTitle } from '@/ui/components/alert';
 import { Button } from '@/ui/components/button';
 import { Input } from '@/ui/components/input';
 import { Label } from '@/ui/components/label';
 
+const roleRouteMap: Record<string, 'issuer' | 'holder' | 'verifier' | 'simulator'> = {
+  admin: 'simulator',
+  issuer: 'issuer',
+  holder: 'holder',
+  verifier: 'verifier',
+};
+
 export function LoginPage() {
   const { t } = useTranslation();
-  const container = containerOf(useAtom);
+  const container = useAtomValue(containerAtom);
   const setSession = useSetAtom(sessionAtom);
+  const setRoute = useSetAtom(routeAtom);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +28,9 @@ export function LoginPage() {
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
-    if (!container.auth) return;
+    if (!container?.auth) {
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -28,6 +39,10 @@ export function LoginPage() {
     try {
       const user = await container.auth.login(username, password);
       setSession({ user, loading: false, error: null });
+      // Redirect to role-specific page after successful login
+      if (user.role) {
+        setRoute(roleRouteMap[user.role] || 'simulator');
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'LOGIN_FAILED';
       setError(message);

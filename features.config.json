@@ -1,7 +1,7 @@
 {
   "version": 1,
   "features": {
-    "auth": { "enabled": false },
+    "auth": { "enabled": true },
     "simulation": { "enabled": true },
     "manual-flow": { "enabled": true },
     "api-docs": { "enabled": true },
