@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZK-Credential Visualizations</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #09090b;
+      color: #e4e4e7;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    h1 {
+      border-bottom: 1px solid #3f3f46;
+      padding-bottom: 0.5em;
+    }
+    h2 {
+      margin-top: 2em;
+      color: #a1a1aa;
+    }
+    .diagram-container {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .diagram-content {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .source-toggle {
+      margin-top: 10px;
+    }
+    .source-toggle button {
+      background: #27272a;
+      color: #e4e4e7;
+      border: 1px solid #52525b;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .source-toggle button:hover {
+      background: #3f3f46;
+    }
+    .source-code {
+      display: none;
+      background: #09090b;
+      border: 1px solid #3f3f46;
+      border-radius: 4px;
+      padding: 15px;
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+    .source-code pre {
+      margin: 0;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      color: #a1a1aa;
+    }
+    .source-code.visible {
+      display: block;
+    }
+    .toc {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+    .toc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .toc li {
+      margin: 8px 0;
+    }
+    .toc a {
+      color: #a1a1aa;
+      text-decoration: none;
+    }
+    .toc a:hover {
+      color: #e4e4e7;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h1>ZK-Credential Visualizations</h1>
+  <p>
+    All diagrams rendered dynamically from Mermaid source files in <code>docs/diagrams/</code>.
+    Click "Show Source" to view the Mermaid code for each diagram.
+  </p>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#challenge-lifecycle">challenge lifecycle</a></li>
+      <li><a href="#challenge-validation-flow">challenge validation flow</a></li>
+      <li><a href="#circuit-constraints-full">circuit constraints full</a></li>
+      <li><a href="#combined-security-model">combined security model</a></li>
+      <li><a href="#consumption-timing-security">consumption timing security</a></li>
+      <li><a href="#credential-challenge-flow">credential challenge flow</a></li>
+      <li><a href="#holder-key-binding-flow">holder key binding flow</a></li>
+      <li><a href="#hybrid-enforcement-map">hybrid enforcement map</a></li>
+      <li><a href="#key-binding-jwt-structure">key binding jwt structure</a></li>
+      <li><a href="#module-architecture">module architecture</a></li>
+      <li><a href="#proof-generation-pipeline">proof generation pipeline</a></li>
+      <li><a href="#replay-protection-check">replay protection check</a></li>
+      <li><a href="#sd-jwt-structure">sd jwt structure</a></li>
+      <li><a href="#selective-disclosure-protection">selective disclosure protection</a></li>
+      <li><a href="#signature-binding-flow">signature binding flow</a></li>
+      <li><a href="#verification-flow">verification flow</a></li>
+    </ul>
+  </div>
+
+
+  <div class="diagram-container" id="challenge-lifecycle">
+    <h2>challenge lifecycle</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+stateDiagram-v2
+    [*] --> Issued: createChallenge()
+    Issued --> Consumed: Successful verification
+    Issued --> Expired: TTL expires
+    Consumed --> [*]: Challenge stays used
+    Expired --> [*]: Challenge invalid
+
+    note right of Issued
+        consumedAt = undefined
+        expiresAt = now + ttlMs
+    end note
+
+    note right of Consumed
+        consumedAt = timestamp
+        Stays consumed even if expired
+    end note
+
+    note right of Expired
+        now >= expiresAt
+        Cannot be used
+    end note
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('challenge-lifecycle')">Show Source</button>
+    </div>
+    <div class="source-code" id="challenge-lifecycle-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+stateDiagram-v2
+    [*] --&gt; Issued: createChallenge()
+    Issued --&gt; Consumed: Successful verification
+    Issued --&gt; Expired: TTL expires
+    Consumed --&gt; [*]: Challenge stays used
+    Expired --&gt; [*]: Challenge invalid
+
+    note right of Issued
+        consumedAt = undefined
+        expiresAt = now + ttlMs
+    end note
+
+    note right of Consumed
+        consumedAt = timestamp
+        Stays consumed even if expired
+    end note
+
+    note right of Expired
+        now &gt;= expiresAt
+        Cannot be used
+    end note
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="challenge-validation-flow">
+    <h2>challenge validation flow</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Start Evaluation] --> B{Challenge exists?}
+    B -->|No| C[CHALLENGE_UNKNOWN]
+    B -->|Yes| D{Verifier ID matches?}
+    D -->|No| E[CHALLENGE_VERIFIER_MISMATCH]
+    D -->|Yes| F{Already consumed?}
+    F -->|Yes| G[CHALLENGE_ALREADY_USED]
+    F -->|No| H{Expired?}
+    H -->|Yes| I[CHALLENGE_EXPIRED]
+    H -->|No| J[Challenge Valid]
+
+    C --> K[Reject]
+    E --> K
+    G --> K
+    I --> K
+    J --> L[Accept]
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('challenge-validation-flow')">Show Source</button>
+    </div>
+    <div class="source-code" id="challenge-validation-flow-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Start Evaluation] --&gt; B{Challenge exists?}
+    B --&gt;|No| C[CHALLENGE_UNKNOWN]
+    B --&gt;|Yes| D{Verifier ID matches?}
+    D --&gt;|No| E[CHALLENGE_VERIFIER_MISMATCH]
+    D --&gt;|Yes| F{Already consumed?}
+    F --&gt;|Yes| G[CHALLENGE_ALREADY_USED]
+    F --&gt;|No| H{Expired?}
+    H --&gt;|Yes| I[CHALLENGE_EXPIRED]
+    H --&gt;|No| J[Challenge Valid]
+
+    C --&gt; K[Reject]
+    E --&gt; K
+    G --&gt; K
+    I --&gt; K
+    J --&gt; L[Accept]
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="circuit-constraints-full">
+    <h2>circuit constraints full</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "fontFamily": "Inter, sans-serif"
+  },
+  "flowchart": {
+    "curve": "linear",
+    "nodeSpacing": 35,
+    "rankSpacing": 45,
+    "htmlLabels": true
+  }
+}}%%
+flowchart TB
+    subgraph INPUTS["Circuit Inputs"]
+        direction LR
+
+        subgraph PRIVATE["Private Inputs"]
+            direction TB
+            ATTRS["Credential Attributes<br/>id · issuerId · holderPublicKey<br/>studentNumber · fullName · degree<br/>graduationDate · gpa · issuedAt"]
+            SIG["Issuer Signature<br/>Ax · Ay · R8x · R8y · S"]
+            HOLDER["holderPrivateKey"]
+        end
+
+        subgraph PUBLIC["Public Inputs"]
+            direction TB
+            THRESHOLD["gpaThreshold"]
+            CHALLENGE["challenge"]
+            VERIFIER["verifierId"]
+        end
+    end
+
+    subgraph CONSTRAINTS["Constraint Verification"]
+        direction LR
+
+        subgraph CREDENTIAL["1. Credential Validation"]
+            direction TB
+            GPA["GpaThreshold<br/>0 ≤ gpa ≤ 400<br/>gpa ≥ gpaThreshold"]
+            COMMIT["Poseidon(9)<br/>Credential Commitment C"]
+        end
+
+        subgraph ISSUER["2. Issuer Authentication"]
+            direction TB
+            HASH["Poseidon(2)<br/>issuerKeyHash = Poseidon(Ax, Ay)"]
+            EDDSA["EdDSAPoseidonVerifier<br/>verify(Ax, Ay, R8x, R8y, S, C)"]
+        end
+
+        subgraph HOLDER_BIND["3. Holder-Key Binding"]
+            direction TB
+            KEY["Poseidon(1)<br/>Poseidon(holderPrivateKey)<br/>=== holderPublicKey"]
+        end
+
+        subgraph REPLAY["4. Replay Protection"]
+            direction TB
+            BIND["ReplayBinding<br/>challenge² · verifierId²"]
+        end
+    end
+
+    OUTPUT["Public Output<br/>issuerKeyHash"]
+
+    ATTRS --> GPA
+    THRESHOLD --> GPA
+
+    ATTRS --> COMMIT
+    SIG --> HASH
+    SIG --> EDDSA
+    COMMIT -->|Message M = C| EDDSA
+
+    ATTRS -->|holderPublicKey| KEY
+    HOLDER --> KEY
+
+    CHALLENGE --> BIND
+    VERIFIER --> BIND
+
+    HASH --> OUTPUT
+
+    classDef input fill:#27272a,stroke:#71717a,color:#e4e4e7
+    classDef constraint fill:#18181b,stroke:#52525b,color:#e4e4e7
+    classDef output fill:#fafafa,stroke:#a1a1aa,color:#18181b
+
+    class ATTRS,SIG,HOLDER,THRESHOLD,CHALLENGE,VERIFIER input
+    class GPA,COMMIT,HASH,EDDSA,KEY,BIND constraint
+    class OUTPUT output
+
+    style INPUTS fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style PRIVATE fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style PUBLIC fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style CONSTRAINTS fill:#09090b,stroke:#52525b,color:#e4e4e7
+    style CREDENTIAL fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style ISSUER fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style HOLDER_BIND fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style REPLAY fill:#18181b,stroke:#52525b,color:#e4e4e7
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('circuit-constraints-full')">Show Source</button>
+    </div>
+    <div class="source-code" id="circuit-constraints-full-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "fontFamily": "Inter, sans-serif"
+  },
+  "flowchart": {
+    "curve": "linear",
+    "nodeSpacing": 35,
+    "rankSpacing": 45,
+    "htmlLabels": true
+  }
+}}%%
+flowchart TB
+    subgraph INPUTS["Circuit Inputs"]
+        direction LR
+
+        subgraph PRIVATE["Private Inputs"]
+            direction TB
+            ATTRS["Credential Attributes&lt;br/&gt;id · issuerId · holderPublicKey&lt;br/&gt;studentNumber · fullName · degree&lt;br/&gt;graduationDate · gpa · issuedAt"]
+            SIG["Issuer Signature&lt;br/&gt;Ax · Ay · R8x · R8y · S"]
+            HOLDER["holderPrivateKey"]
+        end
+
+        subgraph PUBLIC["Public Inputs"]
+            direction TB
+            THRESHOLD["gpaThreshold"]
+            CHALLENGE["challenge"]
+            VERIFIER["verifierId"]
+        end
+    end
+
+    subgraph CONSTRAINTS["Constraint Verification"]
+        direction LR
+
+        subgraph CREDENTIAL["1. Credential Validation"]
+            direction TB
+            GPA["GpaThreshold&lt;br/&gt;0 ≤ gpa ≤ 400&lt;br/&gt;gpa ≥ gpaThreshold"]
+            COMMIT["Poseidon(9)&lt;br/&gt;Credential Commitment C"]
+        end
+
+        subgraph ISSUER["2. Issuer Authentication"]
+            direction TB
+            HASH["Poseidon(2)&lt;br/&gt;issuerKeyHash = Poseidon(Ax, Ay)"]
+            EDDSA["EdDSAPoseidonVerifier&lt;br/&gt;verify(Ax, Ay, R8x, R8y, S, C)"]
+        end
+
+        subgraph HOLDER_BIND["3. Holder-Key Binding"]
+            direction TB
+            KEY["Poseidon(1)&lt;br/&gt;Poseidon(holderPrivateKey)&lt;br/&gt;=== holderPublicKey"]
+        end
+
+        subgraph REPLAY["4. Replay Protection"]
+            direction TB
+            BIND["ReplayBinding&lt;br/&gt;challenge² · verifierId²"]
+        end
+    end
+
+    OUTPUT["Public Output&lt;br/&gt;issuerKeyHash"]
+
+    ATTRS --&gt; GPA
+    THRESHOLD --&gt; GPA
+
+    ATTRS --&gt; COMMIT
+    SIG --&gt; HASH
+    SIG --&gt; EDDSA
+    COMMIT --&gt;|Message M = C| EDDSA
+
+    ATTRS --&gt;|holderPublicKey| KEY
+    HOLDER --&gt; KEY
+
+    CHALLENGE --&gt; BIND
+    VERIFIER --&gt; BIND
+
+    HASH --&gt; OUTPUT
+
+    classDef input fill:#27272a,stroke:#71717a,color:#e4e4e7
+    classDef constraint fill:#18181b,stroke:#52525b,color:#e4e4e7
+    classDef output fill:#fafafa,stroke:#a1a1aa,color:#18181b
+
+    class ATTRS,SIG,HOLDER,THRESHOLD,CHALLENGE,VERIFIER input
+    class GPA,COMMIT,HASH,EDDSA,KEY,BIND constraint
+    class OUTPUT output
+
+    style INPUTS fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style PRIVATE fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style PUBLIC fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style CONSTRAINTS fill:#09090b,stroke:#52525b,color:#e4e4e7
+    style CREDENTIAL fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style ISSUER fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style HOLDER_BIND fill:#18181b,stroke:#52525b,color:#e4e4e7
+    style REPLAY fill:#18181b,stroke:#52525b,color:#e4e4e7
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="combined-security-model">
+    <h2>combined security model</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph TD
+    A[Presentation] --> B[Replay Protection]
+    A --> C[Signature Binding]
+
+    B --> B1[Challenge state tracking]
+    B --> B2[Single-use enforcement]
+    B --> B3[Verifier scoping]
+    B --> B4[TTL expiration]
+
+    C --> C1[Cryptographic signature]
+    C --> C2[Nonce binding]
+    C --> C3[Audience binding]
+    C --> C4[Disclosure hash binding]
+
+    B1 --> D[Prevents state-based replay]
+    B2 --> D
+    B3 --> D
+    B4 --> D
+
+    C1 --> E[Prevents crypto-based replay]
+    C2 --> E
+    C3 --> E
+    C4 --> E
+
+    D --> F[Multi-layered security]
+    E --> F
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('combined-security-model')">Show Source</button>
+    </div>
+    <div class="source-code" id="combined-security-model-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph TD
+    A[Presentation] --&gt; B[Replay Protection]
+    A --&gt; C[Signature Binding]
+
+    B --&gt; B1[Challenge state tracking]
+    B --&gt; B2[Single-use enforcement]
+    B --&gt; B3[Verifier scoping]
+    B --&gt; B4[TTL expiration]
+
+    C --&gt; C1[Cryptographic signature]
+    C --&gt; C2[Nonce binding]
+    C --&gt; C3[Audience binding]
+    C --&gt; C4[Disclosure hash binding]
+
+    B1 --&gt; D[Prevents state-based replay]
+    B2 --&gt; D
+    B3 --&gt; D
+    B4 --&gt; D
+
+    C1 --&gt; E[Prevents crypto-based replay]
+    C2 --&gt; E
+    C3 --&gt; E
+    C4 --&gt; E
+
+    D --&gt; F[Multi-layered security]
+    E --&gt; F
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="consumption-timing-security">
+    <h2>consumption timing security</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Holder has valid challenge] --> B[Attacker submits forged proof]
+    B --> C{Proof valid?}
+    C -->|No| D[Proof verification fails]
+    D --> E[Challenge NOT consumed]
+    E --> F[Holder can still use<br/>same challenge]
+    F --> G[Holder submits valid proof]
+    G --> H{Proof valid?}
+    H -->|Yes| I[Challenge consumed]
+    I --> J[Verification succeeds]
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('consumption-timing-security')">Show Source</button>
+    </div>
+    <div class="source-code" id="consumption-timing-security-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Holder has valid challenge] --&gt; B[Attacker submits forged proof]
+    B --&gt; C{Proof valid?}
+    C --&gt;|No| D[Proof verification fails]
+    D --&gt; E[Challenge NOT consumed]
+    E --&gt; F[Holder can still use&lt;br/&gt;same challenge]
+    F --&gt; G[Holder submits valid proof]
+    G --&gt; H{Proof valid?}
+    H --&gt;|Yes| I[Challenge consumed]
+    I --&gt; J[Verification succeeds]
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="credential-challenge-flow">
+    <h2>credential challenge flow</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    autonumber
+    actor Issuer
+    actor Holder
+    actor Verifier
+    participant Store as ChallengeStore
+    participant Chain as Blockchain
+
+    rect rgb(30, 41, 59)
+        Note over Issuer,Chain: 1. Issuer Registration & Credential Issuance
+        Issuer->>Chain: registerIssuer(issuerKeyHash)
+        Issuer->>Holder: Issue signed credential C
+    end
+
+    rect rgb(39, 39, 42)
+        Note over Holder,Store: 2. Challenge Generation
+        Verifier->>Store: createChallenge(verifierId)
+        Store-->>Verifier: challenge
+    end
+
+    rect rgb(28, 48, 40)
+        Note over Holder: 3. Proof Generation (Local)
+        Note over Holder: Generate Groth16 proof using C, challenge, verifierId, threshold
+    end
+
+    rect rgb(55, 42, 30)
+        Note over Holder,Chain: 4. Proof Verification
+        Holder->>Verifier: Submit proof + public signals
+        Verifier->>Chain: verifyCredential(proof, publicSignals)
+        Chain-->>Verifier: Verification result
+    end
+
+    rect rgb(39, 39, 42)
+        Note over Verifier,Store: 5. Challenge Consumption
+        alt Proof is valid
+            Verifier->>Store: consumeChallenge(challenge)
+            Store-->>Verifier: Consumed
+            Verifier-->>Holder: Accepted
+        else Proof is invalid
+            Verifier-->>Holder: Rejected
+        end
+    end
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('credential-challenge-flow')">Show Source</button>
+    </div>
+    <div class="source-code" id="credential-challenge-flow-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    autonumber
+    actor Issuer
+    actor Holder
+    actor Verifier
+    participant Store as ChallengeStore
+    participant Chain as Blockchain
+
+    rect rgb(30, 41, 59)
+        Note over Issuer,Chain: 1. Issuer Registration & Credential Issuance
+        Issuer-&gt;&gt;Chain: registerIssuer(issuerKeyHash)
+        Issuer-&gt;&gt;Holder: Issue signed credential C
+    end
+
+    rect rgb(39, 39, 42)
+        Note over Holder,Store: 2. Challenge Generation
+        Verifier-&gt;&gt;Store: createChallenge(verifierId)
+        Store--&gt;&gt;Verifier: challenge
+    end
+
+    rect rgb(28, 48, 40)
+        Note over Holder: 3. Proof Generation (Local)
+        Note over Holder: Generate Groth16 proof using C, challenge, verifierId, threshold
+    end
+
+    rect rgb(55, 42, 30)
+        Note over Holder,Chain: 4. Proof Verification
+        Holder-&gt;&gt;Verifier: Submit proof + public signals
+        Verifier-&gt;&gt;Chain: verifyCredential(proof, publicSignals)
+        Chain--&gt;&gt;Verifier: Verification result
+    end
+
+    rect rgb(39, 39, 42)
+        Note over Verifier,Store: 5. Challenge Consumption
+        alt Proof is valid
+            Verifier-&gt;&gt;Store: consumeChallenge(challenge)
+            Store--&gt;&gt;Verifier: Consumed
+            Verifier--&gt;&gt;Holder: Accepted
+        else Proof is invalid
+            Verifier--&gt;&gt;Holder: Rejected
+        end
+    end
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="holder-key-binding-flow">
+    <h2>holder key binding flow</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Holder
+    participant Issuer
+    participant Verifier
+
+    Note over Holder: Generate Ed25519 Key Pair
+    Holder->>Holder: public_key + private_key
+
+    Note over Holder,Issuer: Issuance Phase
+    Holder->>Issuer: public_key
+    Issuer->>Issuer: Embed public_key in credential
+    Issuer->>Holder: Credential (with embedded public_key)
+
+    Note over Holder,Verifier: Presentation Phase
+    Holder->>Holder: Sign presentation with private_key
+    Holder->>Verifier: Presentation + Signature
+
+    Note over Verifier: Verification Phase
+    Verifier->>Verifier: Extract public_key from credential
+    Verifier->>Verifier: Verify signature with public_key
+    alt Signature Valid
+        Verifier->>Verifier: Accept presentation
+    else Signature Invalid
+        Verifier->>Verifier: Reject presentation
+    end
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('holder-key-binding-flow')">Show Source</button>
+    </div>
+    <div class="source-code" id="holder-key-binding-flow-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Holder
+    participant Issuer
+    participant Verifier
+
+    Note over Holder: Generate Ed25519 Key Pair
+    Holder-&gt;&gt;Holder: public_key + private_key
+
+    Note over Holder,Issuer: Issuance Phase
+    Holder-&gt;&gt;Issuer: public_key
+    Issuer-&gt;&gt;Issuer: Embed public_key in credential
+    Issuer-&gt;&gt;Holder: Credential (with embedded public_key)
+
+    Note over Holder,Verifier: Presentation Phase
+    Holder-&gt;&gt;Holder: Sign presentation with private_key
+    Holder-&gt;&gt;Verifier: Presentation + Signature
+
+    Note over Verifier: Verification Phase
+    Verifier-&gt;&gt;Verifier: Extract public_key from credential
+    Verifier-&gt;&gt;Verifier: Verify signature with public_key
+    alt Signature Valid
+        Verifier-&gt;&gt;Verifier: Accept presentation
+    else Signature Invalid
+        Verifier-&gt;&gt;Verifier: Reject presentation
+    end
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="hybrid-enforcement-map">
+    <h2>hybrid enforcement map</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart LR
+    subgraph OnChain["On-chain"]
+        Registry["IssuerRegistry<br/>isTrusted(issuerKeyHash)<br/>owner-only registration"]
+        Groth["Groth16Verifier<br/>(generated, full variant)"]
+        CredVerifier["CredentialVerifier<br/>verifyCredential(proof, publicSignals)"]
+    end
+
+    subgraph OffChain["Off-chain"]
+        Store["ChallengeStore<br/>verifier-scoped, single-use, time-limited"]
+        VerifierSvc["Verifier service<br/>(domain checks, challenge lifecycle)"]
+        HolderProc["Holder<br/>(local proof generation)"]
+    end
+
+    VerifierSvc -- "1. createChallenge" --> Store
+    HolderProc -- "2. submit proof referencing challenge" --> VerifierSvc
+    VerifierSvc -- "3. verifyCredential" --> CredVerifier
+    CredVerifier -- "lookup issuerKeyHash" --> Registry
+    CredVerifier -- "verifyProof" --> Groth
+    CredVerifier -- "result" --> VerifierSvc
+    VerifierSvc -- "4. consumeChallenge<br/>(only if proof valid)" --> Store
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('hybrid-enforcement-map')">Show Source</button>
+    </div>
+    <div class="source-code" id="hybrid-enforcement-map-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart LR
+    subgraph OnChain["On-chain"]
+        Registry["IssuerRegistry&lt;br/&gt;isTrusted(issuerKeyHash)&lt;br/&gt;owner-only registration"]
+        Groth["Groth16Verifier&lt;br/&gt;(generated, full variant)"]
+        CredVerifier["CredentialVerifier&lt;br/&gt;verifyCredential(proof, publicSignals)"]
+    end
+
+    subgraph OffChain["Off-chain"]
+        Store["ChallengeStore&lt;br/&gt;verifier-scoped, single-use, time-limited"]
+        VerifierSvc["Verifier service&lt;br/&gt;(domain checks, challenge lifecycle)"]
+        HolderProc["Holder&lt;br/&gt;(local proof generation)"]
+    end
+
+    VerifierSvc -- "1. createChallenge" --&gt; Store
+    HolderProc -- "2. submit proof referencing challenge" --&gt; VerifierSvc
+    VerifierSvc -- "3. verifyCredential" --&gt; CredVerifier
+    CredVerifier -- "lookup issuerKeyHash" --&gt; Registry
+    CredVerifier -- "verifyProof" --&gt; Groth
+    CredVerifier -- "result" --&gt; VerifierSvc
+    VerifierSvc -- "4. consumeChallenge&lt;br/&gt;(only if proof valid)" --&gt; Store
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="key-binding-jwt-structure">
+    <h2>key binding jwt structure</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph LR
+    A[Key-Binding JWT] --> B[Header]
+    A --> C[Payload]
+    A --> D[Signature]
+
+    B --> B1[alg: EdDSA]
+    B --> B2[typ: kb+jwt]
+
+    C --> C1[iat: timestamp]
+    C --> C2[aud: verifier_id]
+    C --> C3[nonce: challenge]
+    C --> C4[sd_hash: disclosure_hash]
+
+    D --> D1[EdDSA Signature<br/>Signed with holder private key]
+
+    C3 --> E[Prevents replay]
+    C2 --> F[Prevents cross-verifier reuse]
+    C4 --> G[Prevents disclosure tampering]
+    C1 --> H[Enforces time window]
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('key-binding-jwt-structure')">Show Source</button>
+    </div>
+    <div class="source-code" id="key-binding-jwt-structure-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph LR
+    A[Key-Binding JWT] --&gt; B[Header]
+    A --&gt; C[Payload]
+    A --&gt; D[Signature]
+
+    B --&gt; B1[alg: EdDSA]
+    B --&gt; B2[typ: kb+jwt]
+
+    C --&gt; C1[iat: timestamp]
+    C --&gt; C2[aud: verifier_id]
+    C --&gt; C3[nonce: challenge]
+    C --&gt; C4[sd_hash: disclosure_hash]
+
+    D --&gt; D1[EdDSA Signature&lt;br/&gt;Signed with holder private key]
+
+    C3 --&gt; E[Prevents replay]
+    C2 --&gt; F[Prevents cross-verifier reuse]
+    C4 --&gt; G[Prevents disclosure tampering]
+    C1 --&gt; H[Enforces time window]
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="module-architecture">
+    <h2>module architecture</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    subgraph Interfaces["interfaces/"]
+        CLI["CLI commands"]
+        HTTP["HTTP (Express simulation server)"]
+        Comp["composition (config, container)"]
+    end
+
+    subgraph Infrastructure["infrastructure/ (adapters)"]
+        Persist["persistence<br/>(credential/challenge stores)"]
+        ProofSys["proof-system<br/>(snarkjs ProofEngine)"]
+        Crypto["cryptography + key-management<br/>(EdDSA-Poseidon signer, holder keys)"]
+        Chain["chain<br/>(viem: IssuerRegistry, CredentialVerifier)"]
+    end
+
+    subgraph Application["application/"]
+        UseCases["use-cases (make* factories)"]
+        Ports["ports"]
+    end
+
+    subgraph Domain["domain/ (functional core, pure)"]
+        Credential["credential"]
+        Issuer["issuer"]
+        Holder["holder"]
+        Proof["proof"]
+        Verification["verification"]
+    end
+
+    Shared["shared/<br/>Result, Brand, errors, utils"]
+    Circuits["circuits/<br/>Circom sources + setup"]
+    Contracts["contracts/<br/>Hardhat (Solidity)"]
+
+    Interfaces --> Infrastructure
+    Infrastructure --> Application
+    Application --> Domain
+    Domain --> Shared
+
+    ProofSys -. "generated wasm + zkey" .-> Circuits
+    Chain -. "ABI + deployed bytecode" .-> Contracts
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('module-architecture')">Show Source</button>
+    </div>
+    <div class="source-code" id="module-architecture-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    subgraph Interfaces["interfaces/"]
+        CLI["CLI commands"]
+        HTTP["HTTP (Express simulation server)"]
+        Comp["composition (config, container)"]
+    end
+
+    subgraph Infrastructure["infrastructure/ (adapters)"]
+        Persist["persistence&lt;br/&gt;(credential/challenge stores)"]
+        ProofSys["proof-system&lt;br/&gt;(snarkjs ProofEngine)"]
+        Crypto["cryptography + key-management&lt;br/&gt;(EdDSA-Poseidon signer, holder keys)"]
+        Chain["chain&lt;br/&gt;(viem: IssuerRegistry, CredentialVerifier)"]
+    end
+
+    subgraph Application["application/"]
+        UseCases["use-cases (make* factories)"]
+        Ports["ports"]
+    end
+
+    subgraph Domain["domain/ (functional core, pure)"]
+        Credential["credential"]
+        Issuer["issuer"]
+        Holder["holder"]
+        Proof["proof"]
+        Verification["verification"]
+    end
+
+    Shared["shared/&lt;br/&gt;Result, Brand, errors, utils"]
+    Circuits["circuits/&lt;br/&gt;Circom sources + setup"]
+    Contracts["contracts/&lt;br/&gt;Hardhat (Solidity)"]
+
+    Interfaces --&gt; Infrastructure
+    Infrastructure --&gt; Application
+    Application --&gt; Domain
+    Domain --&gt; Shared
+
+    ProofSys -. "generated wasm + zkey" .-&gt; Circuits
+    Chain -. "ABI + deployed bytecode" .-&gt; Contracts
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="proof-generation-pipeline">
+    <h2>proof generation pipeline</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart LR
+    A[Inputs: attributes, holderPrivateKey,<br/>challenge, verifierId] --> B[Witness generation<br/>circom wasm witness calculator]
+    B --> C["full.circom constraints<br/>(issuer-sig + holder-key + challenge)"]
+    C --> D[snarkjs Groth16 prove]
+    D --> E[Proof + public signals]
+    E --> F["On-chain verify<br/>(CredentialVerifier → Groth16Verifier,<br/>IssuerRegistry lookup)"]
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('proof-generation-pipeline')">Show Source</button>
+    </div>
+    <div class="source-code" id="proof-generation-pipeline-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart LR
+    A[Inputs: attributes, holderPrivateKey,&lt;br/&gt;challenge, verifierId] --&gt; B[Witness generation&lt;br/&gt;circom wasm witness calculator]
+    B --&gt; C["full.circom constraints&lt;br/&gt;(issuer-sig + holder-key + challenge)"]
+    C --&gt; D[snarkjs Groth16 prove]
+    D --&gt; E[Proof + public signals]
+    E --&gt; F["On-chain verify&lt;br/&gt;(CredentialVerifier → Groth16Verifier,&lt;br/&gt;IssuerRegistry lookup)"]
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="replay-protection-check">
+    <h2>replay protection check</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Verifier issues challenge] --> B["ChallengeStore: unconsumed,<br/>verifier-scoped, time-limited"]
+    B --> C[Holder submits proof referencing challenge]
+    C --> D{Correct verifier,<br/>not expired,<br/>not already consumed?}
+    D -- no --> E["Reject<br/>(CHALLENGE_ALREADY_USED / EXPIRED / WRONG_VERIFIER)"]
+    D -- yes --> F[Verify Groth16 proof]
+    F -- invalid --> G[Reject: PROOF_INVALID<br/>challenge stays unconsumed]
+    F -- valid --> H[Consume challenge]
+    H --> I[Accept]
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('replay-protection-check')">Show Source</button>
+    </div>
+    <div class="source-code" id="replay-protection-check-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+flowchart TD
+    A[Verifier issues challenge] --&gt; B["ChallengeStore: unconsumed,&lt;br/&gt;verifier-scoped, time-limited"]
+    B --&gt; C[Holder submits proof referencing challenge]
+    C --&gt; D{Correct verifier,&lt;br/&gt;not expired,&lt;br/&gt;not already consumed?}
+    D -- no --&gt; E["Reject&lt;br/&gt;(CHALLENGE_ALREADY_USED / EXPIRED / WRONG_VERIFIER)"]
+    D -- yes --&gt; F[Verify Groth16 proof]
+    F -- invalid --&gt; G[Reject: PROOF_INVALID&lt;br/&gt;challenge stays unconsumed]
+    F -- valid --&gt; H[Consume challenge]
+    H --&gt; I[Accept]
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="sd-jwt-structure">
+    <h2>sd jwt structure</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph TD
+    A[SD-JWT Presentation] --> B[Issuer JWT]
+    A --> C[Disclosures]
+    A --> D[Key-Binding JWT]
+
+    B --> B1[Header: alg=EdDSA, typ=dc+sd-jwt]
+    B --> B2[Payload: iss, iat, vct, _sd_alg, _sd, cnf]
+    B --> B3[Signature: Issuer signed]
+
+    B2 --> E[cnf claim]
+    E --> E1[holder public key in JWK format]
+
+    C --> C1[Disclosure 1: salt, name, value]
+    C --> C2[Disclosure 2: salt, name, value]
+    C --> C3[Disclosure N: salt, name, value]
+
+    D --> D1[Header: alg=EdDSA, typ=kb+jwt]
+    D --> D2[Payload: iat, aud, nonce, sd_hash]
+    D --> D3[Signature: Holder signed with private key]
+
+    D2 --> F[sd_hash]
+    F --> F1[SHA-256 of JWT + Disclosures]
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('sd-jwt-structure')">Show Source</button>
+    </div>
+    <div class="source-code" id="sd-jwt-structure-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph TD
+    A[SD-JWT Presentation] --&gt; B[Issuer JWT]
+    A --&gt; C[Disclosures]
+    A --&gt; D[Key-Binding JWT]
+
+    B --&gt; B1[Header: alg=EdDSA, typ=dc+sd-jwt]
+    B --&gt; B2[Payload: iss, iat, vct, _sd_alg, _sd, cnf]
+    B --&gt; B3[Signature: Issuer signed]
+
+    B2 --&gt; E[cnf claim]
+    E --&gt; E1[holder public key in JWK format]
+
+    C --&gt; C1[Disclosure 1: salt, name, value]
+    C --&gt; C2[Disclosure 2: salt, name, value]
+    C --&gt; C3[Disclosure N: salt, name, value]
+
+    D --&gt; D1[Header: alg=EdDSA, typ=kb+jwt]
+    D --&gt; D2[Payload: iat, aud, nonce, sd_hash]
+    D --&gt; D3[Signature: Holder signed with private key]
+
+    D2 --&gt; F[sd_hash]
+    F --&gt; F1[SHA-256 of JWT + Disclosures]
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="selective-disclosure-protection">
+    <h2>selective disclosure protection</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph TD
+    A[Presentation] --> B[Issuer JWT]
+    A --> C[Selected Disclosures]
+    A --> D[Key-Binding JWT]
+
+    C --> C1[Disclosure: gpa]
+    C --> C2[Disclosure: degree]
+
+    D --> D1[sd_hash = SHA256<br/>JWT + Disclosures]
+
+    E[Attacker Attempts] --> F[Add disclosure]
+    E --> G[Remove disclosure]
+    E --> H[Swap disclosures]
+
+    F --> I[Hash mismatch]
+    G --> I
+    H --> I
+
+    I --> J[Verification fails<br/>KEY_BINDING_HASH_MISMATCH]
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('selective-disclosure-protection')">Show Source</button>
+    </div>
+    <div class="source-code" id="selective-disclosure-protection-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b"
+  }
+}}%%
+graph TD
+    A[Presentation] --&gt; B[Issuer JWT]
+    A --&gt; C[Selected Disclosures]
+    A --&gt; D[Key-Binding JWT]
+
+    C --&gt; C1[Disclosure: gpa]
+    C --&gt; C2[Disclosure: degree]
+
+    D --&gt; D1[sd_hash = SHA256&lt;br/&gt;JWT + Disclosures]
+
+    E[Attacker Attempts] --&gt; F[Add disclosure]
+    E --&gt; G[Remove disclosure]
+    E --&gt; H[Swap disclosures]
+
+    F --&gt; I[Hash mismatch]
+    G --&gt; I
+    H --&gt; I
+
+    I --&gt; J[Verification fails&lt;br/&gt;KEY_BINDING_HASH_MISMATCH]
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="signature-binding-flow">
+    <h2>signature binding flow</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Holder
+    participant Verifier
+
+    Note over Verifier: Issue Challenge
+    Verifier->>Verifier: Generate nonce
+    Verifier->>Holder: nonce + verifier_id
+
+    Note over Holder: Create Presentation
+    Holder->>Holder: Select disclosures
+    Holder->>Holder: Compute sd_hash = SHA256(jwt + disclosures)
+    Holder->>Holder: Sign key-binding JWT<br/>{nonce, verifier_id, sd_hash, iat}
+    Holder->>Verifier: Presentation with key-binding JWT
+
+    Note over Verifier: Verify Binding
+    Verifier->>Verifier: Extract nonce and aud from key-binding
+    Verifier->>Verifier: Check challenge exists and is unused
+    Verifier->>Verifier: Verify signature with holder public key
+    Verifier->>Verifier: Verify sd_hash matches presentation
+    Verifier->>Verifier: Verify aud matches verifier_id
+    alt All checks pass
+        Verifier->>Verifier: Accept presentation
+    else Any check fails
+        Verifier->>Verifier: Reject presentation
+    end
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('signature-binding-flow')">Show Source</button>
+    </div>
+    <div class="source-code" id="signature-binding-flow-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Holder
+    participant Verifier
+
+    Note over Verifier: Issue Challenge
+    Verifier-&gt;&gt;Verifier: Generate nonce
+    Verifier-&gt;&gt;Holder: nonce + verifier_id
+
+    Note over Holder: Create Presentation
+    Holder-&gt;&gt;Holder: Select disclosures
+    Holder-&gt;&gt;Holder: Compute sd_hash = SHA256(jwt + disclosures)
+    Holder-&gt;&gt;Holder: Sign key-binding JWT&lt;br/&gt;{nonce, verifier_id, sd_hash, iat}
+    Holder-&gt;&gt;Verifier: Presentation with key-binding JWT
+
+    Note over Verifier: Verify Binding
+    Verifier-&gt;&gt;Verifier: Extract nonce and aud from key-binding
+    Verifier-&gt;&gt;Verifier: Check challenge exists and is unused
+    Verifier-&gt;&gt;Verifier: Verify signature with holder public key
+    Verifier-&gt;&gt;Verifier: Verify sd_hash matches presentation
+    Verifier-&gt;&gt;Verifier: Verify aud matches verifier_id
+    alt All checks pass
+        Verifier-&gt;&gt;Verifier: Accept presentation
+    else Any check fails
+        Verifier-&gt;&gt;Verifier: Reject presentation
+    end
+</pre>
+    </div>
+  </div>
+
+
+  <div class="diagram-container" id="verification-flow">
+    <h2>verification flow</h2>
+    <div class="diagram-content">
+      <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Verifier
+    participant Holder
+    participant ChallengeStore
+    participant ProofEngine
+
+    Note over Verifier: Issue Challenge
+    Verifier->>ChallengeStore: createChallenge(nonce, verifierId, ttl)
+    ChallengeStore-->>Verifier: Challenge (nonce)
+    Verifier->>Holder: Return nonce
+
+    Note over Holder: Create Presentation
+    Holder->>Holder: Sign presentation with nonce
+    Holder->>Verifier: Submit presentation
+
+    Note over Verifier: Validate Challenge
+    Verifier->>ChallengeStore: lookupChallenge(nonce)
+    ChallengeStore-->>Verifier: StoredChallenge
+    Verifier->>Verifier: evaluateChallenge()
+
+    alt Challenge invalid
+        Verifier-->>Holder: Reject (challenge error)
+    else Challenge valid
+        Note over Verifier: Verify Proof
+        Verifier->>ProofEngine: verifyProof(proof)
+        ProofEngine-->>Verifier: ProofResult
+
+        alt Proof invalid
+            Note over Verifier: Do NOT consume challenge
+            Verifier-->>Holder: Reject (proof error)
+        else Proof valid
+            Verifier->>ChallengeStore: consumeChallenge(nonce)
+            ChallengeStore-->>Verifier: Success
+            Verifier-->>Holder: Accept
+        end
+    end
+
+      </div>
+    </div>
+    <div class="source-toggle">
+      <button onclick="toggleSource('verification-flow')">Show Source</button>
+    </div>
+    <div class="source-code" id="verification-flow-source">
+      <pre>%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Verifier
+    participant Holder
+    participant ChallengeStore
+    participant ProofEngine
+
+    Note over Verifier: Issue Challenge
+    Verifier-&gt;&gt;ChallengeStore: createChallenge(nonce, verifierId, ttl)
+    ChallengeStore--&gt;&gt;Verifier: Challenge (nonce)
+    Verifier-&gt;&gt;Holder: Return nonce
+
+    Note over Holder: Create Presentation
+    Holder-&gt;&gt;Holder: Sign presentation with nonce
+    Holder-&gt;&gt;Verifier: Submit presentation
+
+    Note over Verifier: Validate Challenge
+    Verifier-&gt;&gt;ChallengeStore: lookupChallenge(nonce)
+    ChallengeStore--&gt;&gt;Verifier: StoredChallenge
+    Verifier-&gt;&gt;Verifier: evaluateChallenge()
+
+    alt Challenge invalid
+        Verifier--&gt;&gt;Holder: Reject (challenge error)
+    else Challenge valid
+        Note over Verifier: Verify Proof
+        Verifier-&gt;&gt;ProofEngine: verifyProof(proof)
+        ProofEngine--&gt;&gt;Verifier: ProofResult
+
+        alt Proof invalid
+            Note over Verifier: Do NOT consume challenge
+            Verifier--&gt;&gt;Holder: Reject (proof error)
+        else Proof valid
+            Verifier-&gt;&gt;ChallengeStore: consumeChallenge(nonce)
+            ChallengeStore--&gt;&gt;Verifier: Success
+            Verifier--&gt;&gt;Holder: Accept
+        end
+    end
+</pre>
+    </div>
+  </div>
+
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        background: '#09090b',
+        primaryColor: '#27272a',
+        primaryTextColor: '#e4e4e7',
+        primaryBorderColor: '#52525b',
+        lineColor: '#71717a',
+        secondaryColor: '#1e1e22',
+        tertiaryColor: '#18181b',
+      }
+    });
+
+    function toggleSource(id) {
+      const source = document.getElementById(id + '-source');
+      const button = source.previousElementSibling.querySelector('button');
+      if (source.classList.contains('visible')) {
+        source.classList.remove('visible');
+        button.textContent = 'Show Source';
+      } else {
+        source.classList.add('visible');
+        button.textContent = 'Hide Source';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -70,7 +70,7 @@ Local research setup only: the Hardhat dev key and the trusted setup below are n
 pnpm install
 pnpm setup:zk full && pnpm chain:sync && pnpm chain:build
 
-# Optional: Clean old state for fresh setup (see docs/command/cli.md#state-management)
+# Optional: Clean old state for fresh setup (see docs/architecture/state-management)
 # Remove-Item .zk-state\* -Recurse -Force
 
 # terminal 1: local chain
@@ -83,7 +83,7 @@ pnpm generate:issuer-key                          # generates and prints ISSUER_
 pnpm chain:deploy
 
 pnpm cli keygen                                   # holder key pair (private key stays in .zk-state/)
-# Note: Regenerating holder key invalidates existing credentials. See docs/command/cli.md#state-management
+# Note: Regenerating holder key invalidates existing credentials. See docs/architecture/state-management
 pnpm cli register-issuer                          # owner registers the issuer key on-chain
 pnpm cli issue --student-number 2210001 --name "Test Student" --degree "S1 Teknik Komputer" --graduation-date 2026-08-01 --gpa 3.75
 pnpm cli challenge --verifier-id verifier-a       # prints the challenge value

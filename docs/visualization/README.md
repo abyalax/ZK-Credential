@@ -4,6 +4,8 @@ Interactive visualization page for ZK-Credential diagrams. All diagrams are rend
 
 ## Viewing Diagrams
 
+### HTML Visualization
+
 Open the interactive visualization page:
 
 ```bash
@@ -17,6 +19,32 @@ This generates an HTML file that:
 - Renders them dynamically using mermaid.js
 - Provides a table of contents for navigation
 - Allows you to view the source code for each diagram
+
+### Markdown Visualization
+
+Generate a single markdown file with all diagrams:
+
+```bash
+pnpm docs:visualize:md
+```
+
+This generates [`index.md`](index.md) with:
+- All Mermaid diagrams as code blocks
+- Table of contents with links to each diagram
+- Pure markdown format (no JavaScript required)
+
+To overwrite existing file:
+
+```bash
+pnpm docs:visualize:md:sync
+```
+
+You can also use the CLI command:
+
+```bash
+pnpm cli docs md
+pnpm cli docs md:sync
+```
 
 ## Rendering SVG Artifacts
 

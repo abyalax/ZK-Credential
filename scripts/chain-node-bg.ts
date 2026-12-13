@@ -27,7 +27,7 @@ const main = async (): Promise<void> => {
   // Start hardhat with inherited stdio to show logs in this terminal
   const child = spawn('pnpm', ['chain:node'], {
     stdio: 'inherit',
-    shell: process.platform === 'win32',
+    shell: process.platform === 'win32', // NOSONAR(S4036): required for Windows pnpm execution
   });
 
   // Save PID for later cleanup
@@ -38,10 +38,10 @@ const main = async (): Promise<void> => {
   console.log('To stop the node from another terminal, run: pnpm chain:node:stop\n');
 
   // Handle child process exit
-  child.on('close', (code) => {
+  child.on('close', async (code) => {
     console.log(`\nHardhat node exited with code ${code}`);
     try {
-      unlink(PID_FILE);
+      await unlink(PID_FILE);
     } catch {
       // Ignore if file doesn't exist
     }

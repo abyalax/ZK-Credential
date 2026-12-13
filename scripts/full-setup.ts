@@ -32,7 +32,7 @@ function runCommand(command: string, args: string[], cwd: string = REPOSITORY_RO
     const child = spawn(command, args, {
       cwd,
       stdio: 'inherit',
-      shell: process.platform === 'win32',
+      shell: process.platform === 'win32', // NOSONAR(S4036): required for Windows pnpm execution
     });
 
     child.on('close', (code) => {
@@ -93,7 +93,7 @@ const main = async (): Promise<void> => {
     console.log('Step 1: Starting Hardhat node...');
     nodeChild = spawn('pnpm', ['chain:node'], {
       stdio: 'inherit',
-      shell: process.platform === 'win32',
+      shell: process.platform === 'win32', // NOSONAR(S4036): required for Windows pnpm execution
     });
 
     // Save PID

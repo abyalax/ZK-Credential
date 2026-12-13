@@ -37,9 +37,10 @@ const runSdJwt = async (): Promise<ScenarioResult[]> => {
   const categoryOf = new Map(SCENARIOS.map((scenario) => [scenario.id, scenario.category]));
   const results: ScenarioResult[] = [];
 
-  const processScenarios = async (scenarios: readonly typeof SD_SCENARIOS): Promise<void> => {
+  const processScenarios = async (scenarios: typeof SD_SCENARIOS): Promise<void> => {
     if (scenarios.length === 0) return;
     const [scenario, ...rest] = scenarios;
+    if (!scenario) return;
     const started = performance.now();
     const outcome = await scenario.run(world);
     const durationMs = Math.round(performance.now() - started);
@@ -66,9 +67,10 @@ const runVariant = async (variant: VariantName): Promise<ScenarioResult[]> => {
   const ctx = await createScenarioContext(variant);
   const results: ScenarioResult[] = [];
   try {
-    const processScenarios = async (scenarios: readonly typeof SCENARIOS): Promise<void> => {
+    const processScenarios = async (scenarios: typeof SCENARIOS): Promise<void> => {
       if (scenarios.length === 0) return;
       const [scenario, ...rest] = scenarios;
+      if (!scenario) return;
       const started = performance.now();
       const outcome = await scenario.run(ctx);
       const durationMs = Math.round(performance.now() - started);
@@ -100,7 +102,7 @@ const main = async (): Promise<void> => {
   const processVariants = async (variantList: readonly string[]): Promise<void> => {
     if (variantList.length === 0) return;
     const [variant, ...rest] = variantList;
-    results.push(...(variant === 'SD' ? await runSdJwt() : await runVariant(variant)));
+    if (variant) results.push(...(variant === 'SD' ? await runSdJwt() : await runVariant(variant as VariantName)));
     await processVariants(rest);
   };
 

@@ -9,9 +9,10 @@ export const createInMemoryDisclosureLedger = (): DisclosureLedger => {
   return {
     update: (credentialId, decide) =>
       serial(async () => {
+        // NOSONAR(S7503): Callback returns Promise to satisfy serial queue type requirement
         const { next, result } = decide(entries.get(credentialId) ?? INITIAL_GPA_KNOWLEDGE);
         if (next) entries.set(credentialId, next);
         return result;
-      }),
+      }), // NOSONAR(S7503)
   };
 };

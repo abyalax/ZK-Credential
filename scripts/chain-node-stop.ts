@@ -12,7 +12,7 @@ const PID_FILE = join(REPOSITORY_ROOT, '.chain-node.pid');
 const main = async (): Promise<void> => {
   try {
     const pidStr = await readFile(PID_FILE, 'utf-8');
-    const pid = parseInt(pidStr.trim(), 10);
+    const pid = Number.parseInt(pidStr.trim(), 10);
 
     const log = (msg: string) => {
       try {

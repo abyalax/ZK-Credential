@@ -156,7 +156,7 @@ const createIssuerSetup = async (config: AppConfig, publicClient: PublicClient, 
   return { issuer, issuers, signer };
 };
 
-const createProofEngineSetup = async (issuers: IssuerRegistry, publicClient: PublicClient, credentialVerifierAddress: string) => {
+const createProofEngineSetup = async (issuers: IssuerRegistry, publicClient: PublicClient, credentialVerifierAddress: `0x${string}`) => {
   const snarkjsEngine = await createSnarkjsProofEngine({ variant: fullVariant, issuers });
   const proofEngine = createOnChainProofEngine({
     generator: snarkjsEngine,
@@ -207,7 +207,7 @@ export const createContainer = async (
     ...(identity ? { identity } : {}),
     close: async () => {
       await snarkjsEngine.close();
-      await identity?.close();
+      identity?.close();
     },
   };
 };

@@ -42,7 +42,7 @@ ${definition}
           </html>
         `;
 
-        await page.setContent(html, { waitUntil: 'networkidle0' });
+        await page.setContent(html, { waitUntil: 'networkidle' });
         const svg = await page.$eval('svg', (el) => el.outerHTML);
         writeFileSync(outputPath, svg);
 
@@ -56,7 +56,7 @@ ${definition}
     const renderAllDiagrams = async (files: readonly string[]): Promise<void> => {
       if (files.length === 0) return;
       const [file, ...rest] = files;
-      await renderDiagram(file);
+      if (file) await renderDiagram(file);
       await renderAllDiagrams(rest);
     };
 

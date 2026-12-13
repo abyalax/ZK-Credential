@@ -14,3 +14,9 @@ exclude = [
     "*.yml",
     "*.circom"
 ]
+
+[rules]
+# Disable rules that have false positives in this project
+"typescript:S4036" = { level = "off" }  # PATH variable security - false positive for Windows pnpm execution
+"typescript:S7503" = { level = "off" }  # async function with no await - false positives for type requirements
+"typescript:S3735" = { level = "off" }  # void operator - fire-and-forget pattern is intentional

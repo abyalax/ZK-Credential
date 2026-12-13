@@ -281,7 +281,7 @@ const main = async (): Promise<void> => {
   const processVariants = async (variantList: readonly string[]): Promise<void> => {
     if (variantList.length === 0) return;
     const [variant, ...rest] = variantList;
-    await processVariant(variant);
+    if (variant) await processVariant(variant);
     await processVariants(rest);
   };
 

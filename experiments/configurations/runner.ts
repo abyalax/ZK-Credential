@@ -126,7 +126,7 @@ const SD_ISSUER = 'issuer-p6';
  * verifier learns the exact GPA (not just "GPA >= threshold") and applies the policy in the clear.
  * `proofBytes` counts the issuer signature plus the key-binding JWT.
  */
-const createSdJwtRunner = async (): Promise<Runner> => {
+const createSdJwtRunner = (): Promise<Runner> => {
   const issuerKeys = generateSdJwtKeyPair();
   const holderKeys = generateSdJwtKeyPair();
   const trustedIssuers = new Map([[SD_ISSUER, issuerKeys.publicKey]]);
@@ -139,7 +139,7 @@ const createSdJwtRunner = async (): Promise<Runner> => {
     gpa: 375,
     issuedAt: 1_700_000_000_000,
   };
-  const issueOnce = async () =>
+  const issueOnce = () =>
     issueSdJwt({
       issuer: SD_ISSUER,
       issuerPrivateKey: issuerKeys.privateKey,
@@ -147,12 +147,12 @@ const createSdJwtRunner = async (): Promise<Runner> => {
       claims,
       issuedAt: 1_700_000_000,
     });
-  const sdJwt = await issueOnce();
+  const sdJwt = issueOnce();
 
-  return {
+  return Promise.resolve({
     constraints: undefined,
     issue: () => {
-      issueOnce();
+      void issueOnce();
     },
     prove() {
       const presentation = presentSdJwt({
@@ -185,7 +185,7 @@ const createSdJwtRunner = async (): Promise<Runner> => {
       return result.ok && Number(result.value.disclosed.gpa) >= REQUIRED_THRESHOLD;
     },
     close: () => {},
-  };
+  });
 };
 
 export const createRunner = async (configuration: Configuration): Promise<Runner> => {

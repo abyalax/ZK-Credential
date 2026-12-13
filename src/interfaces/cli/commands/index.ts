@@ -9,6 +9,7 @@ import {
   dbTables,
   dbUsers,
 } from './db.js';
+import { docs } from './docs.js';
 import { features } from './features.js';
 import { identityCommands } from './identity.js';
 import { challenge, issue, prove, verify } from './protocol.js';
@@ -20,6 +21,7 @@ export type { Command } from './types.js';
 
 /** Order = order in the help text: simulation flow first. */
 export const protocolCommands: readonly Command[] = [
+  docs,
   keygen,
   registerIssuer,
   issue,

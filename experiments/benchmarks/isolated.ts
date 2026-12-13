@@ -105,6 +105,7 @@ export const executePlan = async (
     const processSequentially = async (idsToProcess: readonly string[]): Promise<void> => {
       if (idsToProcess.length === 0) return;
       const [id, ...rest] = idsToProcess;
+      if (!id) return;
       log(`[round ${round + 1}/${plan.rounds}] ${id}: ${warmup} warm-up + ${plan.runsPerRound} runs`);
       const result = await run(id, plan.runsPerRound, warmup, allowFeatures);
       byConfiguration.set(id, [...(byConfiguration.get(id) ?? []), result]);
@@ -115,9 +116,9 @@ export const executePlan = async (
 
   const processAllRounds = async (roundsEntries: readonly (readonly [number, readonly string[]])[]): Promise<void> => {
     if (roundsEntries.length === 0) return;
-    const [[round, ids], ...rest] = roundsEntries;
-    await processRound(round, ids);
-    await processAllRounds(rest);
+    const [round, ids] = roundsEntries[0] ?? [undefined, undefined];
+    if (round !== undefined && ids) await processRound(round, ids);
+    await processAllRounds(roundsEntries.slice(1));
   };
 
   await processAllRounds(Array.from(plan.order.entries()));
