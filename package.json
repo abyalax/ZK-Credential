@@ -52,6 +52,7 @@
     "test:cli-full-flow": "pwsh -File scripts/run-cli-full-flow.ps1",
     "test:cli-full-flow:auto": "pwsh -File scripts/run-cli-full-flow-auto.ps1",
     "sonar:scan": "pwsh -File scripts/sonar-scan.ps1",
+    "test:duplicates": "pnpm exec tsx scripts/jscpd-top.ts",
     "prepare": "husky"
   },
   "dependencies": {
@@ -80,6 +81,7 @@
     "cross-env": "^10.1.0",
     "hardhat": "3.22.0",
     "husky": "^9.1.7",
+    "jscpd": "^5.4.4",
     "lint-staged": "^17.7.1",
     "tsx": "4.23.15",
     "typescript": "7.0.2",

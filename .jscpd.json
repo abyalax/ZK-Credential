@@ -1,0 +1,9 @@
+{
+  "threshold": 5,
+  "minTokens": 30,
+  "minLines": 3,
+  "format": ["typescript", "javascript"],
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/coverage/**", "**/.next/**", "**/.turbo/**", "**/*.generated.ts"],
+  "reporters": ["console", "json"],
+  "output": "report"
+}
