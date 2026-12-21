@@ -54,3 +54,5 @@ contracts/artifacts/
 contracts/cache/
 contracts/src/generated/
 contracts/deployments/
+
+docs/visualization/index.html

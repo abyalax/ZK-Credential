@@ -20,8 +20,12 @@ const runBench = (args: readonly string[]): Promise<number> =>
     child.on('exit', (code) => resolve(code ?? 1));
   });
 
+// No arguments in a real terminal opens the shell; pipes and CI still get the help text.
+const argv = process.argv.slice(2);
+const interactive = process.stdin.isTTY && process.stdout.isTTY;
+
 process.exitCode = await runCli(
-  process.argv.slice(2),
+  argv.length === 0 && interactive ? ['shell'] : argv,
   {
     stdout: (text) => process.stdout.write(`${text}\n`),
     stderr: (text) => process.stderr.write(`${text}\n`),

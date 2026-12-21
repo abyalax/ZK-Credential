@@ -60,6 +60,7 @@ export const createApp = async ({ services, features, logger = consoleLogger, id
 
     // Auth public routes (login, refresh, logout) - no authentication required
     const authRouter = await gate(features, 'auth', () =>
+      // biome-ignore lint/style/noNonNullAssertion: <>
       authRoutes({ ...services, identity: services.identity! }, cookieConfig, csrfConfig),
     );
     api.use('/auth', authRouter);

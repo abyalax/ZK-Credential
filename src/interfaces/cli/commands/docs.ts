@@ -33,7 +33,7 @@ export const docs: Command = {
     try {
       execSync(command, { stdio: 'inherit' });
       return Promise.resolve(0);
-    } catch (error) {
+    } catch {
       io.stderr(`Failed to run: ${command}`);
       return Promise.resolve(1);
     }

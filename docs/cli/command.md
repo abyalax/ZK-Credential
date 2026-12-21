@@ -20,7 +20,10 @@
 | **CLI**           | `pnpm run`                         | Researcher     | `--configuration --scenario`                                                     | Execute a research scenario. Outputs NDJSON `RunEvent` lines, with `RunSummary` as the final line.     |
 | **CLI**           | `pnpm bench`                       | Researcher     | Pass-through arguments, e.g. `--runs=30 --no-gas B4`                             | Run benchmarks using the P6 harness.                                                                   |
 | **CLI**           | `pnpm features`                    | Any            | `[--assert-core]`                                                                | Display resolved feature flags and their sources. No blockchain connection required.                   |
-| **CLI**           | `pnpm cli docs`                    | Developer      | `[md|html|render|md:sync]`                                                       | Generate documentation visualization (md for markdown, html for HTML, render for images).               |
+| **CLI**           | `pnpm cli docs`                    | Developer      | `[md                                                                             | html                                                                                                   | render | md:sync]` | Generate documentation visualization (md for markdown, html for HTML, render for images). |
+| **CLI**           | `pnpm cli shell`                   | Any            | None                                                                             | Interactive shell (same as `pnpm cli`). Command `shell`.                                               |
+| **CLI**           | `pnpm cli up`                      | Developer      | `[chain] [server] [web] [--deploy]`                                              | Run services in one terminal. Command `up`.                                                            |
+| **CLI**           | `pnpm cli reset-state`             | Admin          | None                                                                             | Reset all state by removing the `.zk-state` directory (credentials, challenges, proofs, database). Command `reset-state`. ||
 | **Database**      | `pnpm cli db-users`                | Admin          | None                                                                             | List all users from the identity database.                                                             |
 | **Database**      | `pnpm cli db-refresh-tokens`       | Admin          | None                                                                             | List all refresh tokens from the identity database.                                                    |
 | **Database**      | `pnpm cli db-login-attempts`       | Admin          | None                                                                             | List all login attempts from the identity database.                                                    |
@@ -72,7 +75,7 @@
 | **Documentation** | `pnpm docs:render`                 | Developer      | None                                                                             | Render Mermaid diagrams as images.                                                                     |
 | **Documentation** | `pnpm docs:visualize`              | Developer      | None                                                                             | Generate HTML visualization of protocol flows.                                                         |
 | **Documentation** | `pnpm docs:visualize:md`           | Developer      | None                                                                             | Generate markdown visualization of protocol flows (no overwrite).                                      |
-| **Documentation** | `pnpm docs:visualize:md:sync`      | Developer      | None                                                                             | Generate markdown visualization of protocol flows (sync/overwrite).                                     |
+| **Documentation** | `pnpm docs:visualize:md:sync`      | Developer      | None                                                                             | Generate markdown visualization of protocol flows (sync/overwrite).                                    |
 
 ### Notes
 
@@ -83,3 +86,25 @@
 - Commands that interact with the blockchain require a running local Hardhat node unless stated otherwise.
 - Optional arguments are enclosed in square brackets (`[]`).
 - Database and Identity commands require the `auth` feature flag to be enabled (`ZK_FEATURES=auth=on`).
+
+## Interactive Shell
+
+`pnpm cli` in a terminal opens a shell with fuzzy command search. Missing required flags are asked for one by one.
+
+| Key            | Action                                                  |
+| -------------- | ------------------------------------------------------- |
+| `Enter`        | Run the typed or highlighted entry                      |
+| `Tab`          | Complete the highlighted entry                          |
+| `↑` / `↓`      | Select a suggestion; with an empty line, browse history |
+| `Ctrl+C`       | Clear the line, or quit when empty                      |
+| `Ctrl+C` (run) | Cancel the running command; services keep running       |
+
+Shell-only entries: `start`, `stop`, `restart` (`chain`, `server`, `web`, `all`), `status`, `logs`, `mute`, `unmute`,
+`setup-zk`, `deploy`, `issuer-key`, `exit`. Services stop when the shell exits.
+
+A first run in the shell: `setup-zk`, `issuer-key`, `start chain`, `deploy`, `register-issuer`, `start server`, `start web`.
+Restarting the chain discards its state, so run `deploy` and `register-issuer` again.
+
+## Command Names
+
+Arguments of `pnpm cli`: `help`, `docs`, `keygen`, `register-issuer`, `issue`, `challenge`, `prove`, `verify`, `issuer-info`, `credentials`, `challenges`, `scenarios`, `run`, `bench`, `features`, `db-users`, `db-refresh-tokens`, `db-login-attempts`, `db-tables`, `db-schema`, `db-delete-user`, `db-delete-refresh-token`, `db-delete-login-attempt`, `auth-secret`, `auth-migrate`, `user-create`, `user-list`, `user-set-role`, `user-disable`, `user-enable`, `user-reset-password`, `session-revoke`, `shell`, `up`.

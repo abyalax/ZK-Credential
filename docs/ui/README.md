@@ -12,7 +12,7 @@ lihat [server.md](server.md). Kontrak di sini adalah syarat yang dipenuhi adapte
 | [architecture.md](architecture.md) | Arsitektur `web/`: lapisan, aturan dependensi, modul, state Jotai, graf React Flow                  |
 | [screens.md](screens.md)           | Halaman, komponen, state kosong dan galat, teks antarmuka, aksesibilitas, token desain              |
 
-## Tumpukan
+## Techstack
 
 Vite, React 19, React Flow (`@xyflow/react`), Jotai, shadcn/ui (Radix, Tailwind v4). Tipe dan aturan lapisan memakai
 TypeScript strict seperti `src/`.

@@ -44,8 +44,8 @@ describe('operation manifest (docs/architecture/cli-first.md, section 8)', () =>
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('T5: docs/command/cli.md documents every command', () => {
-    const doc = read('docs/command/cli.md');
+  it('T5: docs/cli/command.md documents every command', () => {
+    const doc = read('docs/cli/command.md');
     const undocumented = commandNames.filter((name) => !doc.includes(`\`${name}\``));
     expect(undocumented).toEqual([]);
   });

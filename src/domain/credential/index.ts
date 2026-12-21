@@ -17,6 +17,7 @@ export {
   anonymitySetSize,
   createDisclosurePolicy,
   evaluateDisclosure,
+  formatDisclosureRejection,
   INITIAL_GPA_KNOWLEDGE,
   leakedBits,
   narrowKnowledge,

@@ -152,7 +152,7 @@ const createSdJwtRunner = (): Promise<Runner> => {
   return Promise.resolve({
     constraints: undefined,
     issue: () => {
-      void issueOnce();
+      issueOnce();
     },
     prove() {
       const presentation = presentSdJwt({

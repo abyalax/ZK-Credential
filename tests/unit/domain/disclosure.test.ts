@@ -4,6 +4,7 @@ import {
   anonymitySetSize,
   createDisclosurePolicy,
   evaluateDisclosure,
+  formatDisclosureRejection,
   GPA_MAX,
   GPA_MIN,
   INITIAL_GPA_KNOWLEDGE,
@@ -136,5 +137,24 @@ describe('disclosure policy against adversaries', () => {
   it('throws when an answer contradicts the recorded knowledge', () => {
     expect(() => narrowKnowledge({ lo: 300, hi: 400 }, 200, false)).toThrow(RangeError);
     expect(() => narrowKnowledge({ lo: 100, hi: 200 }, 300, true)).toThrow(RangeError);
+  });
+});
+
+describe('formatDisclosureRejection', () => {
+  it('formats THRESHOLD_NOT_ON_GRID with a clear message', () => {
+    const message = formatDisclosureRejection('THRESHOLD_NOT_ON_GRID');
+    expect(message).toContain('threshold');
+    expect(message).toContain('step');
+  });
+
+  it('formats DISCLOSURE_BUDGET_EXHAUSTED with tradeoff explanation and disable hints', () => {
+    const message = formatDisclosureRejection('DISCLOSURE_BUDGET_EXHAUSTED');
+    expect(message).toContain('Disclosure budget exhausted');
+    expect(message).toContain('Tradeoff');
+    expect(message).toContain('protects your GPA');
+    expect(message).toContain('adaptive queries');
+    expect(message).toContain('ZK_FEATURES');
+    expect(message).toContain('features.config.json');
+    expect(message).toContain('Warning');
   });
 });

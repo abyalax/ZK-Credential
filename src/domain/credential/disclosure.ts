@@ -77,6 +77,32 @@ export interface DisclosureCheck {
 }
 
 /**
+ * Formats a disclosure rejection with user-friendly message and tradeoff hint.
+ * When the budget is exhausted, explains the privacy tradeoff and how to disable.
+ */
+export const formatDisclosureRejection = (error: DisclosureRejection): string => {
+  if (error === 'THRESHOLD_NOT_ON_GRID') {
+    return 'Requested threshold does not satisfy the configured step.';
+  }
+  if (error === 'DISCLOSURE_BUDGET_EXHAUSTED') {
+    return (
+      'Disclosure budget exhausted for this credential.\n' +
+      '\n' +
+      'Tradeoff: This limit protects your GPA from being identified through adaptive queries.\n' +
+      'Each proof request reveals information, and multiple requests could narrow down your exact GPA.\n' +
+      '\n' +
+      'To disable this protection and allow unlimited proofs:\n' +
+      '  CLI: Set ZK_FEATURES=disclosure-control=off or edit features.config.json\n' +
+      '  HTTP: Disable the disclosure-control feature flag\n' +
+      '\n' +
+      'Warning: Disabling disclosure control allows verifiers to potentially identify your exact GPA\n' +
+      'through multiple adaptive queries (e.g., by asking for different thresholds).'
+    );
+  }
+  return `Unknown disclosure rejection: ${error}`;
+};
+
+/**
  * Whether the holder may answer a request. Both outcomes that are still possible given the public
  * knowledge are checked, so the decision cannot depend on the secret GPA. An outcome that adds no
  * information (the threshold is at or below `lo`, or above `hi`) is always allowed.

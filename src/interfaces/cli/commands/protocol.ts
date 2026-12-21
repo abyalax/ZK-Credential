@@ -1,6 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { asChallengeValue, asCredentialId, asVerifierId, challengeStatus, type Proof } from '../../../domain/index.js';
+import {
+  asChallengeValue,
+  asCredentialId,
+  asVerifierId,
+  challengeStatus,
+  formatDisclosureRejection,
+  type Proof,
+} from '../../../domain/index.js';
 import { writeJsonFile } from '../../../infrastructure/index.js';
 import { challengeView, credentialView, proofView, verificationView } from '../../presenters/index.js';
 import { CliError, parseGpa, requireFlag } from '../args.js';
@@ -71,7 +78,13 @@ export const prove: Command = {
           gpaThreshold: parseGpa(requireFlag(args, 'threshold'), 'threshold'),
         },
       });
-      if (!result.ok) throw new CliError(`Proving failed: ${result.error}`);
+      if (!result.ok) {
+        const errorMessage =
+          result.error === 'THRESHOLD_NOT_ON_GRID' || result.error === 'DISCLOSURE_BUDGET_EXHAUSTED'
+            ? formatDisclosureRejection(result.error)
+            : `Proving failed: ${result.error}`;
+        throw new CliError(errorMessage);
+      }
       const out = args.flags.get('out') ?? statePath(context, join('proofs', `${challengeValue}.json`));
       await writeJsonFile(out, result.value);
       // `proofFile` and `publicSignals` keep their place; size and duration come from the shared `proofView`.

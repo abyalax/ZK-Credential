@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { asChallengeValue, asCredentialId, asVerifierId } from '../../../domain/index.js';
+import { asChallengeValue, asCredentialId, asVerifierId, formatDisclosureRejection } from '../../../domain/index.js';
 import { ok } from '../../../shared/index.js';
 import { credentialView, proofView } from '../../presenters/index.js';
 import { requirePermission } from '../identity/index.js';
@@ -44,7 +44,15 @@ export const holderRoutes = (services: HttpServices): Router => {
           gpaThreshold: input.threshold,
         },
       });
-      res.json(result.ok ? ok(proofView(result.value, services.clock.now() - startedAt)) : result);
+      if (result.ok) {
+        res.json(ok(proofView(result.value, services.clock.now() - startedAt)));
+      } else {
+        const error =
+          result.error === 'THRESHOLD_NOT_ON_GRID' || result.error === 'DISCLOSURE_BUDGET_EXHAUSTED'
+            ? formatDisclosureRejection(result.error)
+            : result.error;
+        res.json({ ok: false, error });
+      }
     },
   );
 

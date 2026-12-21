@@ -7,88 +7,88 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
   <style>
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      background: #09090b;
-      color: #e4e4e7;
-      margin: 0;
-      padding: 20px;
-      line-height: 1.6;
-    }
-    h1 {
-      border-bottom: 1px solid #3f3f46;
-      padding-bottom: 0.5em;
-    }
-    h2 {
-      margin-top: 2em;
-      color: #a1a1aa;
-    }
-    .diagram-container {
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      border-radius: 8px;
-      padding: 20px;
-      margin: 20px 0;
-    }
-    .diagram-content {
-      display: flex;
-      justify-content: center;
-      overflow-x: auto;
-    }
-    .source-toggle {
-      margin-top: 10px;
-    }
-    .source-toggle button {
-      background: #27272a;
-      color: #e4e4e7;
-      border: 1px solid #52525b;
-      padding: 8px 16px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .source-toggle button:hover {
-      background: #3f3f46;
-    }
-    .source-code {
-      display: none;
-      background: #09090b;
-      border: 1px solid #3f3f46;
-      border-radius: 4px;
-      padding: 15px;
-      margin-top: 10px;
-      overflow-x: auto;
-    }
-    .source-code pre {
-      margin: 0;
-      font-family: 'Courier New', monospace;
-      font-size: 14px;
-      color: #a1a1aa;
-    }
-    .source-code.visible {
-      display: block;
-    }
-    .toc {
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 30px;
-    }
-    .toc ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-    .toc li {
-      margin: 8px 0;
-    }
-    .toc a {
-      color: #a1a1aa;
-      text-decoration: none;
-    }
-    .toc a:hover {
-      color: #e4e4e7;
-      text-decoration: underline;
-    }
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+          background: #09090b;
+          color: #e4e4e7;
+          margin: 0;
+          padding: 20px;
+          line-height: 1.6;
+        }
+        h1 {
+          border-bottom: 1px solid #3f3f46;
+          padding-bottom: 0.5em;
+        }
+        h2 {
+          margin-top: 2em;
+          color: #a1a1aa;
+        }
+        .diagram-container {
+          background: #18181b;
+          border: 1px solid #3f3f46;
+          border-radius: 8px;
+          padding: 20px;
+          margin: 20px 0;
+        }
+        .diagram-content {
+          display: flex;
+          justify-content: center;
+          overflow-x: auto;
+        }
+        .source-toggle {
+          margin-top: 10px;
+        }
+        .source-toggle button {
+          background: #27272a;
+          color: #e4e4e7;
+          border: 1px solid #52525b;
+          padding: 8px 16px;
+          border-radius: 4px;
+          cursor: pointer;
+        }
+        .source-toggle button:hover {
+          background: #3f3f46;
+        }
+        .source-code {
+          display: none;
+          background: #09090b;
+          border: 1px solid #3f3f46;
+          border-radius: 4px;
+          padding: 15px;
+          margin-top: 10px;
+          overflow-x: auto;
+        }
+        .source-code pre {
+          margin: 0;
+          font-family: 'Courier New', monospace;
+          font-size: 14px;
+          color: #a1a1aa;
+        }
+        .source-code.visible {
+          display: block;
+        }
+        .toc {
+          background: #18181b;
+          border: 1px solid #3f3f46;
+          border-radius: 8px;
+          padding: 20px;
+          margin-bottom: 30px;
+        }
+        .toc ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+        .toc li {
+          margin: 8px 0;
+        }
+        .toc a {
+          color: #a1a1aa;
+          text-decoration: none;
+        }
+        .toc a:hover {
+          color: #e4e4e7;
+          text-decoration: underline;
+        }
   </style>
 </head>
 <body>
@@ -1723,30 +1723,30 @@ sequenceDiagram
 
   <script>
     mermaid.initialize({
-      startOnLoad: true,
-      theme: 'dark',
-      themeVariables: {
-        background: '#09090b',
-        primaryColor: '#27272a',
-        primaryTextColor: '#e4e4e7',
-        primaryBorderColor: '#52525b',
-        lineColor: '#71717a',
-        secondaryColor: '#1e1e22',
-        tertiaryColor: '#18181b',
-      }
-    });
+          startOnLoad: true,
+          theme: 'dark',
+          themeVariables: {
+            background: '#09090b',
+            primaryColor: '#27272a',
+            primaryTextColor: '#e4e4e7',
+            primaryBorderColor: '#52525b',
+            lineColor: '#71717a',
+            secondaryColor: '#1e1e22',
+            tertiaryColor: '#18181b',
+          }
+        });
 
-    function toggleSource(id) {
-      const source = document.getElementById(id + '-source');
-      const button = source.previousElementSibling.querySelector('button');
-      if (source.classList.contains('visible')) {
-        source.classList.remove('visible');
-        button.textContent = 'Show Source';
-      } else {
-        source.classList.add('visible');
-        button.textContent = 'Hide Source';
-      }
-    }
+        function toggleSource(id) {
+          const source = document.getElementById(id + '-source');
+          const button = source.previousElementSibling.querySelector('button');
+          if (source.classList.contains('visible')) {
+            source.classList.remove('visible');
+            button.textContent = 'Show Source';
+          } else {
+            source.classList.add('visible');
+            button.textContent = 'Hide Source';
+          }
+        }
   </script>
 </body>
 </html>

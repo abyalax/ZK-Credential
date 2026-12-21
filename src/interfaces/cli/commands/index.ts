@@ -9,12 +9,14 @@ import {
   dbTables,
   dbUsers,
 } from './db.js';
+import { shell, up } from './dev.js';
 import { docs } from './docs.js';
 import { features } from './features.js';
 import { identityCommands } from './identity.js';
 import { challenge, issue, prove, verify } from './protocol.js';
 import { challenges, credentials, issuerInfo, run, scenarios } from './query.js';
 import { keygen, registerIssuer } from './setup.js';
+import { resetState } from './state.js';
 import type { Command } from './types.js';
 
 export type { Command } from './types.js';
@@ -43,5 +45,8 @@ export const protocolCommands: readonly Command[] = [
   dbDeleteUser,
   dbDeleteRefreshToken,
   dbDeleteLoginAttempt,
+  resetState,
   ...identityCommands,
+  shell,
+  up,
 ];

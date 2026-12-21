@@ -9,12 +9,13 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "cli": "pnpm exec tsx src/interfaces/cli/main.ts",
+    "cli": "pnpm exec tsx --disable-warning=ExperimentalWarning src/interfaces/cli/main.ts",
     "serve": "pnpm exec tsx src/interfaces/http/main.ts",
     "client": "cd web && pnpm dev",
     "docs:operations": "pnpm exec tsx scripts/generate-operations-doc.ts",
     "record:simulation": "pnpm exec tsx scripts/record-simulation.ts",
     "generate:issuer-key": "pnpm exec tsx scripts/generate-issuer-key.ts",
+    "generate:auth-secret": "pnpm exec tsx scripts/generate-auth-secret.ts",
     "env:set": "pnpm exec tsx scripts/env-set.ts",
     "typecheck": "tsc --noEmit",
     "typecheck:contracts": "tsc -p contracts/tsconfig.json --noEmit",
@@ -45,17 +46,21 @@
     "chain:build": "hardhat build",
     "chain:deploy": "pnpm exec tsx scripts/chain-deploy.ts",
     "chain:setup": "pnpm generate:issuer-key && pnpm chain:deploy",
+    "reset-state": "pnpm cli reset-state",
     "chain:test": "pnpm setup:zk full && pnpm chain:sync && pnpm chain:build && vitest run --config vitest.chain.config.ts",
     "test:e2e": "pnpm setup:zk full && pnpm chain:sync && pnpm chain:build && vitest run --config vitest.e2e.config.ts",
     "test:cli-full-flow": "pwsh -File scripts/run-cli-full-flow.ps1",
     "test:cli-full-flow:auto": "pwsh -File scripts/run-cli-full-flow-auto.ps1",
-    "sonar:scan": "pwsh -File scripts/sonar-scan.ps1"
+    "sonar:scan": "pwsh -File scripts/sonar-scan.ps1",
+    "prepare": "husky"
   },
   "dependencies": {
+    "@clack/prompts": "1.9.0",
     "@scalar/api-reference": "1.77.0",
     "@scalar/express-api-reference": "0.10.35",
     "circomlibjs": "0.1.7",
     "express": "5.3.0",
+    "fuse.js": "7.5.0",
     "i18next": "^27.2.10",
     "i18next-fs-backend": "^2.7.3",
     "i18next-http-middleware": "^3.11.1",
@@ -73,9 +78,17 @@
     "circom2": "0.2.23",
     "circomlib": "2.0.5",
     "hardhat": "3.22.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
   },
-  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0"
+  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0",
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,css}": [
+      "biome format --fix",
+      "biome check --write --no-errors-on-unmatched"
+    ]
+  }
 }
