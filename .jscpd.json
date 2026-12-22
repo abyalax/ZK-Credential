@@ -3,7 +3,15 @@
   "minTokens": 30,
   "minLines": 3,
   "format": ["typescript", "javascript"],
-  "ignore": ["**/node_modules/**", "**/dist/**", "**/coverage/**", "**/.next/**", "**/.turbo/**", "**/*.generated.ts"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/.next/**",
+    "**/.turbo/**",
+    "**/*.generated.ts",
+    "docs/visualization/index.html"
+  ],
   "reporters": ["console", "json"],
   "output": "report"
 }

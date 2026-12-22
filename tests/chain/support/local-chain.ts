@@ -33,8 +33,8 @@ export const startLocalChain = async (): Promise<LocalChain> => {
     { config: join(REPOSITORY_ROOT, 'contracts', 'hardhat.config.ts') },
     REPOSITORY_ROOT,
   );
-  const provider = (hre as unknown as { network: { provider: unknown } }).network.provider;
-  const transport = custom(provider as unknown as { request: EIP1193RequestFn });
+  const connection = await hre.network.create({ network: 'hardhat', chainType: 'l1' });
+  const transport = custom(connection.provider as unknown as { request: EIP1193RequestFn });
   const publicClient = createPublicClient({ chain: hardhat, transport });
   const accounts = await createWalletClient({ chain: hardhat, transport }).getAddresses();
   return {
