@@ -9,6 +9,7 @@ import {
 } from '../../src/domain/index.js';
 import { createEddsaCredentialSigner, createSnarkjsProofEngine, issuerVariant } from '../../src/infrastructure/index.js';
 import { InfrastructureError } from '../../src/shared/index.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 
 const ISSUER_SECRET = '11'.repeat(32);
 const OTHER_ISSUER_SECRET = '22'.repeat(32);
@@ -18,6 +19,7 @@ let issuer: Issuer;
 let signer: Awaited<ReturnType<typeof createEddsaCredentialSigner>>;
 let engine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let credential: Credential;
+const lifecycle = new TestLifecycle();
 
 beforeAll(async () => {
   signer = await createEddsaCredentialSigner(ISSUER_SECRET);
@@ -43,10 +45,11 @@ beforeAll(async () => {
     variant: issuerVariant,
     issuers: { list: async () => [issuer] },
   });
+  lifecycle.track(engine);
 });
 
 afterAll(async () => {
-  await engine?.close();
+  await lifecycle.close();
 });
 
 const prove = (signedCredential: SignedCredential) =>

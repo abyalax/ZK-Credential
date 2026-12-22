@@ -1,16 +1,16 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFeatureConfig } from '../../../src/infrastructure/index.js';
+import { TestLifecycle } from '../../support/lifecycle.js';
 
 let dir: string;
+let lifecycle: TestLifecycle;
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'zk-feature-config-'));
+  lifecycle = new TestLifecycle();
+  dir = await lifecycle.temporaryDirectory('zk-feature-config-');
 });
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
-});
+afterEach(async () => lifecycle.close());
 
 const write = async (content: unknown): Promise<string> => {
   const path = join(dir, 'features.config.json');

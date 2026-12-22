@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -14,22 +13,22 @@ import {
 } from '../../../scripts/record-simulation-lib.js';
 import { privateDataKeys } from '../../../src/application/index.js';
 import { type RunningServer, startHttpServer } from '../../../src/interfaces/http/index.js';
+import { TestLifecycle } from '../../support/lifecycle.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 
 const GAS = 251_374;
 let server: RunningServer;
 let outDir: string;
+let lifecycle: TestLifecycle;
 
 beforeEach(async () => {
+  lifecycle = new TestLifecycle();
+  outDir = await lifecycle.temporaryDirectory('recordings-');
   const { services, features } = createSimulationServices({}, { verifyCredentialGas: GAS });
-  server = await startHttpServer({ services, features }, { host: '127.0.0.1', port: 0 });
-  outDir = mkdtempSync(join(tmpdir(), 'recordings-'));
+  server = lifecycle.track(await startHttpServer({ services, features }, { host: '127.0.0.1', port: 0 }));
 });
 
-afterEach(async () => {
-  await server.close();
-  rmSync(outDir, { recursive: true, force: true });
-});
+afterEach(async () => lifecycle.close());
 
 const record = (scenarioId: string): Promise<readonly Recording[]> =>
   recordAll({ baseUrl: server.url, scenarioIds: [scenarioId], configuration: 'B4' });

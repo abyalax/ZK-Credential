@@ -19,6 +19,7 @@ import {
   issuerVariant,
 } from '../../src/infrastructure/index.js';
 import { InfrastructureError } from '../../src/shared/index.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
  * Real Groth16 proofs for the "holder" circuit variant (P2). Needs `pnpm setup:zk` (run by
@@ -33,6 +34,7 @@ let holderEngine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let issuerEngine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let owner: HolderKeyPair;
 let attacker: HolderKeyPair;
+const lifecycle = new TestLifecycle();
 
 beforeAll(async () => {
   signer = await createEddsaCredentialSigner('11'.repeat(32));
@@ -44,10 +46,12 @@ beforeAll(async () => {
     generateHolderKeyPair(deterministic(0x11)),
     generateHolderKeyPair(deterministic(0x22)),
   ]);
+  lifecycle.track(holderEngine);
+  lifecycle.track(issuerEngine);
 });
 
 afterAll(async () => {
-  await Promise.all([holderEngine?.close(), issuerEngine?.close()]);
+  await lifecycle.close();
 });
 
 const issue = async (holder: HolderKeyPair): Promise<SignedCredential> => {

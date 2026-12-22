@@ -1,9 +1,9 @@
-import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FeatureName, FeatureSet } from '../../../src/domain/index.js';
 import { allOn, coreProfile, defaultFeatureSet, FEATURES } from '../../../src/domain/index.js';
 import { createApp, FEATURE_ROUTES, formatFeatureBanner } from '../../../src/interfaces/http/index.js';
+import { TestLifecycle } from '../../support/lifecycle.js';
 import { listRoutes } from '../../support/routes.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 
@@ -18,28 +18,22 @@ interface Running {
   readonly base: string;
 }
 
-const servers: Server[] = [];
+let lifecycle = new TestLifecycle();
 
 const start = async (features: FeatureSet): Promise<Running> => {
   const { services } = createSimulationServices({}, { features });
   const { app } = await createApp({ services, features, logger: quietLogger });
-  const server: Server = await new Promise((resolve) => {
-    const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
-  });
-  servers.push(server);
+  const server = lifecycle.trackServer(
+    await new Promise<ReturnType<typeof app.listen>>((resolve) => {
+      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
+    }),
+  );
   return { base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
 };
 
 afterEach(async () => {
-  await Promise.all(
-    servers.splice(0).map(
-      (server) =>
-        new Promise<void>((resolve) => {
-          server.close(() => resolve());
-          server.closeAllConnections();
-        }),
-    ),
-  );
+  await lifecycle.close();
+  lifecycle = new TestLifecycle();
   vi.doUnmock('../../../src/interfaces/http/routes/docs.js');
   vi.resetModules();
 });

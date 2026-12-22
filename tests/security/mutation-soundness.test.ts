@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createScenarioContext, prepareAttempt, type ScenarioContext } from '../../experiments/scenarios/context.js';
 import { asProofPayload, type Proof } from '../../src/domain/index.js';
 import { BN254_FIELD_ORDER } from '../../src/infrastructure/index.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
  * Systematic mutation of one honest proof of the proposed model. The attack catalogue lists attacks
@@ -103,16 +104,18 @@ const mutants = (honest: Proof): Mutant[] => {
 describe('mutation soundness of the proposed model (full circuit)', () => {
   let ctx: ScenarioContext;
   let honest: Proof;
+  const lifecycle = new TestLifecycle();
 
   beforeAll(async () => {
     ctx = await createScenarioContext('full');
+    lifecycle.track(ctx);
     const prepared = await prepareAttempt(ctx);
     if (!prepared.proof) throw new Error('honest proof could not be generated');
     honest = prepared.proof;
   });
 
   afterAll(async () => {
-    await ctx?.close();
+    await lifecycle.close();
   });
 
   it('accepts the unmodified proof (the mutants are not rejected for an unrelated reason)', async () => {

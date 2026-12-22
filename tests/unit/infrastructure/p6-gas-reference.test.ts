@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadP6GasReference } from '../../../src/infrastructure/index.js';
+import { TestLifecycle } from '../../support/lifecycle.js';
 
 let dir: string;
+let lifecycle: TestLifecycle;
 
 const writeRun = (runId: string, gas: unknown, folder = 'gas'): void => {
   const target = join(dir, runId, folder);
@@ -14,10 +15,11 @@ const writeRun = (runId: string, gas: unknown, folder = 'gas'): void => {
 
 const measured = (verifyCredentialGas: number) => ({ status: 'measured', verifyCredentialGas, note: 'estimateGas' });
 
-beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'p6-results-'));
+beforeEach(async () => {
+  lifecycle = new TestLifecycle();
+  dir = await lifecycle.temporaryDirectory('p6-results-');
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(async () => lifecycle.close());
 
 describe('loadP6GasReference', () => {
   it('returns undefined when the results directory does not exist', () => {

@@ -9,6 +9,7 @@ import {
 import { InfrastructureError } from '../../src/shared/index.js';
 import { testHolderPrivateKey, testHolderPublicKey, testIssuer } from '../support/fakes.js';
 import { createHarness, gpa, verifierA } from '../support/harness.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
  * Real Groth16 proofs for the "threshold" circuit variant, driven through the same use cases as the
@@ -18,16 +19,18 @@ import { createHarness, gpa, verifierA } from '../support/harness.js';
 const policy = { verifierId: verifierA, requiredGpaThreshold: gpa(300) };
 
 let engine: SnarkjsProofEngine;
+const lifecycle = new TestLifecycle();
 
 beforeAll(async () => {
   engine = await createSnarkjsProofEngine({
     variant: thresholdVariant,
     issuers: createStaticIssuerRegistry([testIssuer]),
   });
+  lifecycle.track(engine);
 });
 
 afterAll(async () => {
-  await engine?.close();
+  await lifecycle.close();
 });
 
 const harness = () => createHarness({ proofEngine: engine });

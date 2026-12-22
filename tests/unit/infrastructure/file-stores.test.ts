@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { asChallengeValue, asVerifierId, createChallenge } from '../../../src/domain/index.js';
@@ -10,14 +8,15 @@ import {
   createInMemoryCredentialRepository,
 } from '../../../src/infrastructure/index.js';
 import { createFakeClock, createFakeRandomness, createFakeSigner, testIssuer } from '../../support/fakes.js';
+import { TestLifecycle } from '../../support/lifecycle.js';
 
 let dir: string;
+let lifecycle: TestLifecycle;
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'zk-file-stores-'));
+  lifecycle = new TestLifecycle();
+  dir = await lifecycle.temporaryDirectory('zk-file-stores-');
 });
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
-});
+afterEach(async () => lifecycle.close());
 
 const challenge = createChallenge({
   value: asChallengeValue('ab'.repeat(31)),

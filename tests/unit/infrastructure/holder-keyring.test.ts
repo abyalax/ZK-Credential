@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -7,14 +6,15 @@ import {
   createInMemoryHolderKeyring,
   deriveHolderPublicKey,
 } from '../../../src/infrastructure/index.js';
+import { TestLifecycle } from '../../support/lifecycle.js';
 
 let dir: string;
+let lifecycle: TestLifecycle;
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'zk-keyring-'));
+  lifecycle = new TestLifecycle();
+  dir = await lifecycle.temporaryDirectory('zk-keyring-');
 });
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
-});
+afterEach(async () => lifecycle.close());
 
 describe('holder keyring', () => {
   it('keeps one current key and derives its public half from the private half', async () => {

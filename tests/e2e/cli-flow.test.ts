@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeListChallenges, makeListCredentials } from '../../src/application/index.js';
@@ -14,6 +12,7 @@ import type { CliContext } from '../../src/interfaces/cli/index.js';
 import { runCli } from '../../src/interfaces/cli/index.js';
 import { createContainer, loadConfig } from '../../src/interfaces/composition/index.js';
 import { startLocalChain } from '../chain/support/local-chain.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
  * P7: the whole simulation through the CLI against the in-process Hardhat chain, with real Groth16
@@ -24,6 +23,7 @@ const VERIFIER = 'verifier-e2e';
 
 let stateDir: string;
 let context: CliContext;
+const lifecycle = new TestLifecycle();
 
 const run = async (...argv: string[]) => {
   const out: string[] = [];
@@ -34,7 +34,7 @@ const run = async (...argv: string[]) => {
 };
 
 beforeAll(async () => {
-  const chain = await startLocalChain();
+  const chain = lifecycle.track(await startLocalChain());
   const owner = chain.accounts[0];
   if (!owner) throw new Error('local chain has no accounts');
   const walletClient = chain.walletFor(owner);
@@ -43,7 +43,7 @@ beforeAll(async () => {
     walletClient,
   });
 
-  stateDir = await mkdtemp(join(tmpdir(), 'zk-credential-e2e-'));
+  stateDir = await lifecycle.temporaryDirectory('zk-credential-e2e-');
   const config = loadConfig({
     ISSUER_REGISTRY_ADDRESS: deployed.issuerRegistry,
     CREDENTIAL_VERIFIER_ADDRESS: deployed.credentialVerifier,
@@ -72,7 +72,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  if (stateDir) await rm(stateDir, { recursive: true, force: true });
+  await lifecycle.close();
 });
 
 let credentialId: string;

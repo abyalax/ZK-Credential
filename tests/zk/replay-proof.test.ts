@@ -14,6 +14,7 @@ import {
 } from '../../src/infrastructure/index.js';
 import { FORGED_PAYLOAD } from '../support/fakes.js';
 import { createHarness, gpa, verifierA, verifierB } from '../support/harness.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
  * Real Groth16 proofs for the "full" circuit variant (P3). Needs `pnpm setup:zk` (run by
@@ -28,6 +29,7 @@ let signer: Awaited<ReturnType<typeof createEddsaCredentialSigner>>;
 let holder: HolderKeyPair;
 let fullEngine: SnarkjsProofEngine;
 let holderEngine: SnarkjsProofEngine;
+const lifecycle = new TestLifecycle();
 
 beforeAll(async () => {
   signer = await createEddsaCredentialSigner('11'.repeat(32));
@@ -38,10 +40,12 @@ beforeAll(async () => {
     createSnarkjsProofEngine({ variant: holderVariant, issuers }),
     generateHolderKeyPair(deterministic(0x11)),
   ]);
+  lifecycle.track(fullEngine);
+  lifecycle.track(holderEngine);
 });
 
 afterAll(async () => {
-  await Promise.all([fullEngine?.close(), holderEngine?.close()]);
+  await lifecycle.close();
 });
 
 const harness = (proofEngine: SnarkjsProofEngine = fullEngine) => createHarness({ proofEngine, signer, issuer, holder });

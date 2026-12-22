@@ -19,6 +19,7 @@ import {
   type VerifyCredentialArgs,
 } from '../../src/infrastructure/index.js';
 import { createHarness, gpa, verifierA } from '../support/harness.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 import { type LocalChain, startLocalChain } from './support/local-chain.js';
 
 /**
@@ -35,6 +36,7 @@ let holder: HolderKeyPair;
 let snarkjsEngine: SnarkjsProofEngine;
 let proof: Proof;
 let args: VerifyCredentialArgs;
+const lifecycle = new TestLifecycle();
 
 beforeAll(async () => {
   signer = await createEddsaCredentialSigner('22'.repeat(32));
@@ -44,6 +46,7 @@ beforeAll(async () => {
     variant: fullVariant,
     issuers: createStaticIssuerRegistry([issuer]),
   });
+  lifecycle.track(snarkjsEngine);
 
   const h = createHarness({ proofEngine: snarkjsEngine, signer, issuer, holder });
   proof = await h.presentProof(await h.issueTestCredential(375));
@@ -51,7 +54,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await snarkjsEngine?.close();
+  await lifecycle.close();
 });
 
 interface Setup {
@@ -67,7 +70,7 @@ interface Setup {
 
 /** Fresh chain with the contracts deployed; the test issuer is registered only when asked. */
 const setup = async ({ registerIssuer }: { registerIssuer: boolean }): Promise<Setup> => {
-  const chain = await startLocalChain();
+  const chain = lifecycle.track(await startLocalChain());
   const [owner, stranger] = chain.accounts as [Address, Address];
   const deployed = await deployCredentialVerifierStack({
     publicClient: chain.publicClient,

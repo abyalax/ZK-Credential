@@ -1,13 +1,13 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { defaultFeatureSet } from '../../src/domain/feature/index.js';
 import { type CliContext, runCli } from '../../src/interfaces/cli/index.js';
 import type { Container } from '../../src/interfaces/composition/index.js';
 import { createApp } from '../../src/interfaces/http/index.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 import { createSimulationServices, simulationHolder } from '../support/simulation-services.js';
 
 /**
@@ -35,6 +35,7 @@ let server: Server;
 let base: string;
 let context: CliContext;
 let runs: { idle: () => Promise<void> };
+const lifecycle = new TestLifecycle();
 
 const http = async <T = unknown>(method: string, path: string, body?: unknown): Promise<T> => {
   const response = await fetch(`${base}${path}`, {
@@ -64,13 +65,15 @@ beforeAll(async () => {
     logger: { error: () => undefined },
   });
   runs = registry;
-  server = await new Promise((resolve) => {
-    const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
-  });
+  server = lifecycle.trackServer(
+    await new Promise<Server>((resolve) => {
+      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
+    }),
+  );
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
   const cliSide = createSimulationServices().services;
-  stateDir = await mkdtemp(join(tmpdir(), 'zk-parity-'));
+  stateDir = await lifecycle.temporaryDirectory('zk-parity-');
   await writeFile(join(stateDir, 'holder.json'), JSON.stringify(simulationHolder), 'utf8');
   context = {
     stateDir,
@@ -84,9 +87,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await runs.idle();
-  server.closeAllConnections();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
-  await rm(stateDir, { recursive: true, force: true });
+  await lifecycle.close();
 });
 
 let proofFile = '';

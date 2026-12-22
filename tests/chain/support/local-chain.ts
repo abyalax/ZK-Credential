@@ -21,6 +21,8 @@ export interface LocalChain {
   readonly accounts: readonly Address[];
   /** Wallet client acting as one of the unlocked Hardhat accounts. */
   readonly walletFor: (account: Address) => WalletClient<Transport, Chain, Account>;
+  /** Releases the in-process Hardhat provider. */
+  readonly close: () => Promise<void>;
 }
 
 /**
@@ -41,5 +43,6 @@ export const startLocalChain = async (): Promise<LocalChain> => {
     publicClient,
     accounts,
     walletFor: (account) => createWalletClient({ account, chain: hardhat, transport }),
+    close: () => connection.close(),
   };
 };

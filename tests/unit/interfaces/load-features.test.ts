@@ -1,18 +1,18 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { makeResolveFeatures } from '../../../src/application/index.js';
 import { allOn, coreProfile, defaultFeatureSet, enabledFeatures, FEATURES } from '../../../src/domain/index.js';
 import { DEFAULT_FEATURES_FILE, disclosureFor, loadFeatures } from '../../../src/interfaces/composition/index.js';
+import { TestLifecycle } from '../../support/lifecycle.js';
 
 let dir: string;
+let lifecycle: TestLifecycle;
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'zk-load-features-'));
+  lifecycle = new TestLifecycle();
+  dir = await lifecycle.temporaryDirectory('zk-load-features-');
 });
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
-});
+afterEach(async () => lifecycle.close());
 
 const fileWith = async (features: unknown): Promise<string> => {
   const path = join(dir, 'features.config.json');

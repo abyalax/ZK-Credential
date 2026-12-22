@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SCENARIOS } from '../../experiments/scenarios/catalog.js';
 import { createScenarioContext, type ScenarioContext } from '../../experiments/scenarios/context.js';
 import { expectedAcceptance, type Outcome, VARIANT_NAMES, type VariantName } from '../../experiments/scenarios/types.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
  * P5.1: every scenario runs with real Groth16 proofs against every circuit variant. A variant is
@@ -13,13 +14,15 @@ import { expectedAcceptance, type Outcome, VARIANT_NAMES, type VariantName } fro
 describe.each(VARIANT_NAMES)('attack scenarios on the "%s" circuit variant', (variant: VariantName) => {
   let ctx: ScenarioContext;
   const outcomes = new Map<string, Outcome>();
+  const lifecycle = new TestLifecycle();
 
   beforeAll(async () => {
     ctx = await createScenarioContext(variant);
+    lifecycle.track(ctx);
   });
 
   afterAll(async () => {
-    await ctx?.close();
+    await lifecycle.close();
   });
 
   for (const scenario of SCENARIOS) {

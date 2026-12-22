@@ -7,6 +7,7 @@ import { deployCredentialVerifierStack } from '../../src/infrastructure/index.js
 import { type Container, createContainer, loadConfig } from '../../src/interfaces/composition/index.js';
 import { createApp } from '../../src/interfaces/http/index.js';
 import { startLocalChain } from '../chain/support/local-chain.js';
+import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
  * U1: the simulation server end to end, with real Groth16 proofs and the in-process Hardhat chain, as
@@ -17,9 +18,10 @@ import { startLocalChain } from '../chain/support/local-chain.js';
 let container: Container;
 let server: Server;
 let base: string;
+const lifecycle = new TestLifecycle();
 
 beforeAll(async () => {
-  const chain = await startLocalChain();
+  const chain = lifecycle.track(await startLocalChain());
   const owner = chain.accounts[0];
   if (!owner) throw new Error('local chain has no accounts');
   const walletClient = chain.walletFor(owner);
@@ -33,19 +35,20 @@ beforeAll(async () => {
     undefined,
     { publicClient: chain.publicClient, walletClient },
   );
+  lifecycle.track(container);
   await container.issuers.addIssuer(container.issuer.publicKey);
 
   const { app } = await createApp({ services: container, features: defaultFeatureSet() });
-  server = await new Promise((resolve) => {
-    const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
-  });
+  server = lifecycle.trackServer(
+    await new Promise<Server>((resolve) => {
+      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
+    }),
+  );
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
 afterAll(async () => {
-  server?.closeAllConnections();
-  await new Promise((resolve) => server?.close(resolve));
-  await container?.close();
+  await lifecycle.close();
 });
 
 const call = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
