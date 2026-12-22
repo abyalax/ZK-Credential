@@ -1,2 +1,19 @@
+echo "Running unit and integration tests..."
 pnpm test
+
+echo "Running ZK circuit and proof tests..."
+pnpm test:zk
+
+echo "Running smart contract and verifier tests on local Hardhat network..."
+pnpm test:chain
+
+echo "Running end-to-end tests with real proofs and smart contracts..."
+pnpm test:e2e
+
+echo "Running complete CLI flow (node, circuits, contracts, and CLI commands)..."
+pnpm test:cli-full-flow:auto
+
+echo "Running lint-staged checks..."
 pnpm lint-staged
+
+echo "All pre-commit checks completed successfully!"
