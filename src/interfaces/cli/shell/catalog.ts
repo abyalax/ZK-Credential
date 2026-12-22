@@ -34,6 +34,8 @@ export const REQUIRED_INPUTS: Readonly<Record<string, readonly Input[]>> = {
     text('graduation-date', 'Graduation date', 'YYYY-MM-DD'),
     text('gpa', 'GPA', '3.75'),
   ],
+  'diploma-issue': [pick('credential-id', 'Credential', 'credential')],
+  'diploma-verify': [text('file', 'Diploma PDF path')],
   challenge: [VERIFIER],
   prove: [pick('credential-id', 'Credential', 'credential'), pick('challenge', 'Challenge', 'challenge'), VERIFIER, THRESHOLD],
   verify: [pick('proof', 'Proof file', 'proof'), VERIFIER, THRESHOLD],

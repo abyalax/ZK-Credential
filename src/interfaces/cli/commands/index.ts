@@ -10,6 +10,7 @@ import {
   dbUsers,
 } from './db.js';
 import { shell, up } from './dev.js';
+import { diplomaCert, diplomaIssue, diplomaVerify } from './diploma.js';
 import { docs } from './docs.js';
 import { features } from './features.js';
 import { identityCommands } from './identity.js';
@@ -27,6 +28,9 @@ export const protocolCommands: readonly Command[] = [
   keygen,
   registerIssuer,
   issue,
+  diplomaCert,
+  diplomaIssue,
+  diplomaVerify,
   challenge,
   prove,
   verify,

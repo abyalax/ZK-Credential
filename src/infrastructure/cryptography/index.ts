@@ -13,6 +13,7 @@ export {
   parseIssuerPublicKey,
   parseIssuerSignature,
 } from './eddsa-credential-signer.js';
+export { createEddsaCredentialVerifier } from './eddsa-credential-verifier.js';
 export type { HolderKeyPair } from './holder-keys.js';
 export { deriveHolderPublicKey, generateHolderKeyPair } from './holder-keys.js';
 export { issuerKeyHash } from './issuer-key-hash.js';

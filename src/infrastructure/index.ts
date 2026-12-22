@@ -1,6 +1,7 @@
 export * from './benchmark-results/index.js';
 export * from './chain/index.js';
 export * from './cryptography/index.js';
+export * from './diploma/index.js';
 export * from './features/index.js';
 export * from './identity/index.js';
 export * from './key-management/index.js';
