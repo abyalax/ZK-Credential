@@ -1,8 +1,8 @@
 import type { AddressInfo } from 'node:net';
+import type { FeatureName, FeatureSet } from '@zk-credential/core/src/domain/index.js';
+import { allOn, coreProfile, defaultFeatureSet, FEATURES } from '@zk-credential/core/src/domain/index.js';
+import { createApp, FEATURE_ROUTES, formatFeatureBanner } from '@zk-credential/server/src/http/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { FeatureName, FeatureSet } from '../../../src/domain/index.js';
-import { allOn, coreProfile, defaultFeatureSet, FEATURES } from '../../../src/domain/index.js';
-import { createApp, FEATURE_ROUTES, formatFeatureBanner } from '../../../src/interfaces/http/index.js';
 import { TestLifecycle } from '../../support/lifecycle.js';
 import { listRoutes } from '../../support/routes.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
@@ -34,7 +34,7 @@ const start = async (features: FeatureSet): Promise<Running> => {
 afterEach(async () => {
   await lifecycle.close();
   lifecycle = new TestLifecycle();
-  vi.doUnmock('../../../src/interfaces/http/routes/docs.js');
+  vi.doUnmock('@zk-credential/server/src/http/routes/docs.js');
   vi.resetModules();
 });
 
@@ -202,12 +202,12 @@ describe('absent, not skipped', () => {
   it('loads the docs module only when api-docs is on', async () => {
     const loaded = vi.fn();
     vi.resetModules();
-    vi.doMock('../../../src/interfaces/http/routes/docs.js', async () => {
+    vi.doMock('@zk-credential/server/src/http/routes/docs.js', async () => {
       const { Router } = await import('express');
       loaded();
       return { docsRoutes: () => Router() };
     });
-    const { createApp: freshCreateApp } = await import('../../../src/interfaces/http/index.js');
+    const { createApp: freshCreateApp } = await import('@zk-credential/server/src/http/index.js');
 
     const off = withFlag(defaultFeatureSet(), 'api-docs', false);
     await freshCreateApp({

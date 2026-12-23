@@ -1,4 +1,4 @@
-import type { ProofGenerationInput } from '../../src/application/index.js';
+import type { ProofGenerationInput } from '@zk-credential/core/src/application/index.js';
 import {
   asChallengeValue,
   asHolderPrivateKey,
@@ -7,8 +7,8 @@ import {
   createCredential,
   type Issuer,
   toGpa,
-} from '../../src/domain/index.js';
-import { createEddsaCredentialSigner } from '../../src/infrastructure/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import { createEddsaCredentialSigner } from '@zk-credential/server/src/infrastructure.js';
 import { testHolderPublicKey } from './fakes.js';
 
 /** Builds a credential signed by a real EdDSA key, plus the proof input and issuer for it. */

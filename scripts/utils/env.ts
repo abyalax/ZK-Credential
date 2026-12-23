@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { REPOSITORY_ROOT } from '../../src/infrastructure/proof-system/artifact-paths.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
 
 const ENV_FILE = join(REPOSITORY_ROOT, '.env');
 

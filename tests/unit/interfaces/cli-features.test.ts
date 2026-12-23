@@ -1,7 +1,7 @@
+import { runCli } from '@zk-credential/cli/src/index.js';
+import { allOn, coreProfile, defaultFeatureSet, type FeatureSet } from '@zk-credential/core/src/domain/index.js';
+import type { Container } from '@zk-credential/server/src/composition/index.js';
 import { describe, expect, it } from 'vitest';
-import { allOn, coreProfile, defaultFeatureSet, type FeatureSet } from '../../../src/domain/index.js';
-import { runCli } from '../../../src/interfaces/cli/index.js';
-import type { Container } from '../../../src/interfaces/composition/index.js';
 
 const capture = () => {
   const out: string[] = [];

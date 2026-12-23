@@ -7,9 +7,9 @@
  * Output: <out>/<scenario>.<configuration>.json and <out>/index.json (merged with what is already there).
  */
 import { join } from 'node:path';
-import { CONFIGURATION_IDS, type ConfigurationId } from '../src/application/index.js';
-import { REPOSITORY_ROOT } from '../src/infrastructure/proof-system/artifact-paths.js';
-import { DEFAULT_HTTP_PORT } from '../src/interfaces/http/index.js';
+import { CONFIGURATION_IDS, type ConfigurationId } from '@zk-credential/core/src/application/index.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { DEFAULT_HTTP_PORT } from '@zk-credential/server/src/http/index.js';
 import { recordAll, writeRecordings } from './record-simulation-lib.js';
 
 const flag = (name: string): string | undefined =>

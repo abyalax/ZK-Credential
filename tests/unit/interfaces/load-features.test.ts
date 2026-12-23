@@ -1,9 +1,9 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { makeResolveFeatures } from '@zk-credential/core/src/application/index.js';
+import { allOn, coreProfile, defaultFeatureSet, enabledFeatures, FEATURES } from '@zk-credential/core/src/domain/index.js';
+import { DEFAULT_FEATURES_FILE, disclosureFor, loadFeatures } from '@zk-credential/server/src/composition/index.js';
 import { describe, expect, it } from 'vitest';
-import { makeResolveFeatures } from '../../../src/application/index.js';
-import { allOn, coreProfile, defaultFeatureSet, enabledFeatures, FEATURES } from '../../../src/domain/index.js';
-import { DEFAULT_FEATURES_FILE, disclosureFor, loadFeatures } from '../../../src/interfaces/composition/index.js';
 import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
 const tmp = useTemporaryDirectory('zk-load-features-');

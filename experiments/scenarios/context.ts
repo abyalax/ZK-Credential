@@ -1,4 +1,4 @@
-import type { CredentialSigner } from '../../src/application/index.js';
+import type { CredentialSigner } from '@zk-credential/core/src/application/index.js';
 import {
   asChallengeValue,
   createCredential,
@@ -8,9 +8,9 @@ import {
   type SignedCredential,
   type VerificationPolicy,
   type VerifierId,
-} from '../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import type { CircuitVariant } from '@zk-credential/proof-system/src/engine/circuit-variants.js';
 import {
-  type CircuitVariant,
   createEddsaCredentialSigner,
   createSnarkjsProofEngine,
   createStaticIssuerRegistry,
@@ -21,8 +21,8 @@ import {
   issuerVariant,
   type SnarkjsProofEngine,
   thresholdVariant,
-} from '../../src/infrastructure/index.js';
-import { InfrastructureError } from '../../src/shared/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { InfrastructureError } from '@zk-credential/shared/src/index.js';
 import { createHarness, gpa, verifierA } from '../../tests/support/harness.js';
 import { ACCEPTED, type Outcome, PROVE_FAILED, type VariantName } from './types.js';
 

@@ -5,8 +5,8 @@ import type {
   PasswordHasher,
   ProofEngine,
   Randomness,
-} from '../../src/application/index.js';
-import type { AccessClaims, Issuer, Proof } from '../../src/domain/index.js';
+} from '@zk-credential/core/src/application/index.js';
+import type { AccessClaims, Issuer, Proof } from '@zk-credential/core/src/domain/index.js';
 import {
   asHolderPrivateKey,
   asHolderPublicKey,
@@ -14,8 +14,8 @@ import {
   asIssuerPublicKey,
   asIssuerSignature,
   asProofPayload,
-} from '../../src/domain/index.js';
-import { err, ok } from '../../src/shared/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import { err, ok } from '@zk-credential/shared/src/index.js';
 
 /** Test doubles only: nothing here is cryptographically meaningful. */
 

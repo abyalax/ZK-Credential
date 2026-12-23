@@ -1,12 +1,12 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { asChallengeValue, asVerifierId, createChallenge } from '../../../src/domain/index.js';
+import { asChallengeValue, asVerifierId, createChallenge } from '@zk-credential/core/src/domain/index.js';
 import {
   createFileChallengeStore,
   createFileCredentialRepository,
   createInMemoryChallengeStore,
   createInMemoryCredentialRepository,
-} from '../../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { describe, expect, it } from 'vitest';
 import { createFakeClock, createFakeRandomness, createFakeSigner, testIssuer } from '../../support/fakes.js';
 import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
@@ -75,8 +75,8 @@ describe('list()', () => {
   ])('%s credential repository lists saved credentials, oldest first', async (_name, create) => {
     const repository = create();
     expect(await repository.list()).toEqual([]);
-    const { makeIssueCredential } = await import('../../../src/application/index.js');
-    const { createStaticIssuerRegistry } = await import('../../../src/infrastructure/index.js');
+    const { makeIssueCredential } = await import('@zk-credential/core/src/application/index.js');
+    const { createStaticIssuerRegistry } = await import('@zk-credential/server/src/infrastructure.js');
     const issue = makeIssueCredential({
       credentials: repository,
       issuers: createStaticIssuerRegistry([testIssuer]),

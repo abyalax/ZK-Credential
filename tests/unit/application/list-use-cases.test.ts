@@ -1,7 +1,7 @@
+import { makeGetIssuerProfile, makeListChallenges } from '@zk-credential/core/src/application/index.js';
+import { asChallengeValue, asVerifierId, createChallenge } from '@zk-credential/core/src/domain/index.js';
+import { createInMemoryChallengeStore, createStaticIssuerRegistry } from '@zk-credential/server/src/infrastructure.js';
 import { describe, expect, it } from 'vitest';
-import { makeGetIssuerProfile, makeListChallenges } from '../../../src/application/index.js';
-import { asChallengeValue, asVerifierId, createChallenge } from '../../../src/domain/index.js';
-import { createInMemoryChallengeStore, createStaticIssuerRegistry } from '../../../src/infrastructure/index.js';
 import { createFakeClock, testIssuer } from '../../support/fakes.js';
 import { createHarness } from '../../support/harness.js';
 

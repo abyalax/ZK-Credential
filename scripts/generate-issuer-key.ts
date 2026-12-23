@@ -1,4 +1,4 @@
-import { generateIssuerPrivateKey } from '../src/infrastructure/cryptography/index.js';
+import { generateIssuerPrivateKey } from '@zk-credential/cryptography/src/credentials/index.js';
 import { updateEnvKey } from './utils/env.js';
 
 const privateKey = generateIssuerPrivateKey();

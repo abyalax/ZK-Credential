@@ -7,8 +7,8 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { REPOSITORY_ROOT } from '../../src/infrastructure/index.js';
-import { loadFeatures } from '../../src/interfaces/composition/features.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { loadFeatures } from '@zk-credential/server/src/composition/features.js';
 import { CONFIGURATION_IDS, CONFIGURATIONS, findConfiguration } from '../configurations/index.js';
 import { generateTimestamp, resolveResultsPath } from '../results-utils.js';
 import { describeEnvironment } from './environment.js';

@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process';
 import { unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { REPOSITORY_ROOT } from '../src/infrastructure/proof-system/artifact-paths.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
 import { runMain } from './utils/run-main.js';
 
 const PID_FILE = join(REPOSITORY_ROOT, '.chain-node.pid');

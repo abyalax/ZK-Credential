@@ -1,6 +1,6 @@
+import type { PayloadContent } from '@zk-credential/proof-system/src/engine/proof-payload.js';
+import { FULL_PUBLIC_SIGNAL_COUNT, toVerifyCredentialArgs } from '@zk-credential/server/src/infrastructure.js';
 import { describe, expect, it } from 'vitest';
-import { FULL_PUBLIC_SIGNAL_COUNT, toVerifyCredentialArgs } from '../../../src/infrastructure/index.js';
-import type { PayloadContent } from '../../../src/infrastructure/proof-system/proof-payload.js';
 
 const content = (publicSignals: string[]): PayloadContent => ({
   proof: {

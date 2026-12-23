@@ -1,8 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import type { ProofGenerationInput } from '../../../src/application/index.js';
+import type { ProofGenerationInput } from '@zk-credential/core/src/application/index.js';
 import {
   asChallengeValue,
   asHolderPrivateKey,
@@ -10,14 +9,15 @@ import {
   asVerifierId,
   createCredential,
   type PublicSignals,
-} from '../../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
 import {
   circuitArtifactPaths,
   createSnarkjsProofEngine,
   createStaticIssuerRegistry,
   thresholdVariant,
-} from '../../../src/infrastructure/index.js';
-import { InfrastructureError } from '../../../src/shared/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { InfrastructureError } from '@zk-credential/shared/src/index.js';
+import { describe, expect, it } from 'vitest';
 import { testHolderPublicKey, testIssuer } from '../../support/fakes.js';
 import { gpa, verifierA } from '../../support/harness.js';
 

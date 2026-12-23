@@ -1,11 +1,11 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { GPA_MAX } from '@zk-credential/core/src/domain/index.js';
+import { circuitArtifactPaths } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { terminateSnarkjs } from '@zk-credential/proof-system/src/engine/snarkjs-runtime.js';
 import * as snarkjs from 'snarkjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { GPA_MAX } from '../../src/domain/index.js';
-import { circuitArtifactPaths } from '../../src/infrastructure/proof-system/artifact-paths.js';
-import { terminateSnarkjs } from '../../src/infrastructure/proof-system/snarkjs-runtime.js';
 
 const paths = circuitArtifactPaths('threshold');
 

@@ -2,17 +2,17 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, it } from 'vitest';
-import { makeIssueCredential } from '../../../src/application/index.js';
-import { asIssuerId, type Issuer } from '../../../src/domain/index.js';
+import { makeIssueCredential } from '@zk-credential/core/src/application/index.js';
+import { asIssuerId, type Issuer } from '@zk-credential/core/src/domain/index.js';
+import { createDiplomaServices } from '@zk-credential/server/src/composition/diploma.js';
+import { createApp } from '@zk-credential/server/src/http/index.js';
 import {
   createEddsaCredentialSigner,
   createInMemoryCredentialRepository,
   createStaticIssuerRegistry,
   generateIssuerPrivateKey,
-} from '../../../src/infrastructure/index.js';
-import { createDiplomaServices } from '../../../src/interfaces/composition/diploma.js';
-import { createApp } from '../../../src/interfaces/http/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { expect, it } from 'vitest';
 import { createFakeClock, createFakeRandomness } from '../../support/fakes.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 

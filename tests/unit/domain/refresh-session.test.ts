@@ -1,5 +1,5 @@
+import { asUserId, evaluateRefresh, type RefreshTokenRecord } from '@zk-credential/core/src/domain/index.js';
 import { describe, expect, it } from 'vitest';
-import { asUserId, evaluateRefresh, type RefreshTokenRecord } from '../../../src/domain/index.js';
 
 const record = (overrides: Partial<RefreshTokenRecord> = {}): RefreshTokenRecord => ({
   id: 'refresh-1',

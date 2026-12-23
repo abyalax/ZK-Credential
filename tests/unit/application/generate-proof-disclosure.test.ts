@@ -1,6 +1,6 @@
+import { anonymitySetSize, createDisclosurePolicy } from '@zk-credential/core/src/domain/index.js';
+import { createInMemoryDisclosureLedger } from '@zk-credential/server/src/infrastructure.js';
 import { describe, expect, it } from 'vitest';
-import { anonymitySetSize, createDisclosurePolicy } from '../../../src/domain/index.js';
-import { createInMemoryDisclosureLedger } from '../../../src/infrastructure/index.js';
 import { testHolderPrivateKey } from '../../support/fakes.js';
 import { createHarness, gpa, verifierA, verifierB } from '../../support/harness.js';
 

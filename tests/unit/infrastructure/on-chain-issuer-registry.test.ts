@@ -1,6 +1,6 @@
+import { createOnChainIssuerRegistry, issuerKeyHash } from '@zk-credential/server/src/infrastructure.js';
 import type { PublicClient, WalletClient } from 'viem';
 import { describe, expect, it, vi } from 'vitest';
-import { createOnChainIssuerRegistry, issuerKeyHash } from '../../../src/infrastructure/index.js';
 import { testIssuer } from '../../support/fakes.js';
 
 describe('on-chain issuer registry adapter', () => {

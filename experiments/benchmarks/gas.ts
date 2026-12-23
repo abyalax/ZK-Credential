@@ -1,10 +1,8 @@
+import { createOnChainIssuerRegistry } from '@zk-credential/database/src/persistence/on-chain-issuer-registry.js';
+import { loadContractArtifact } from '@zk-credential/proof-system/src/chain/contract-artifacts.js';
+import { deployCredentialVerifierStack } from '@zk-credential/proof-system/src/chain/deploy.js';
+import { toVerifyCredentialArgs } from '@zk-credential/proof-system/src/chain/groth16-calldata.js';
 import type { Address } from 'viem';
-import {
-  createOnChainIssuerRegistry,
-  deployCredentialVerifierStack,
-  loadContractArtifact,
-  toVerifyCredentialArgs,
-} from '../../src/infrastructure/index.js';
 import { startLocalChain } from '../../tests/chain/support/local-chain.js';
 import { createScenarioContext } from '../scenarios/context.js';
 

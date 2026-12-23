@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { commandNames } from '@zk-credential/cli/src/index.js';
+import { createApp } from '@zk-credential/server/src/http/index.js';
+import { commandOf, EXEMPT_ROUTES, OPERATIONS } from '@zk-credential/server/src/operations.js';
+import { renderOperationsDoc } from '@zk-credential/server/src/operations-doc.js';
 import { describe, expect, it } from 'vitest';
-import { commandNames } from '../../../src/interfaces/cli/index.js';
-import { createApp } from '../../../src/interfaces/http/index.js';
-import { commandOf, EXEMPT_ROUTES, OPERATIONS } from '../../../src/interfaces/operations.js';
-import { renderOperationsDoc } from '../../../src/interfaces/operations-doc.js';
 import { listRoutes } from '../../support/routes.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 

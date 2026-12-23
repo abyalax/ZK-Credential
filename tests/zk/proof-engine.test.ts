@@ -1,12 +1,18 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { asChallengeValue, asIssuerPublicKey, asVerifierId, createCredential, type Proof } from '../../src/domain/index.js';
+import {
+  asChallengeValue,
+  asIssuerPublicKey,
+  asVerifierId,
+  createCredential,
+  type Proof,
+} from '@zk-credential/core/src/domain/index.js';
 import {
   createSnarkjsProofEngine,
   createStaticIssuerRegistry,
   type SnarkjsProofEngine,
   thresholdVariant,
-} from '../../src/infrastructure/index.js';
-import { InfrastructureError } from '../../src/shared/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { InfrastructureError } from '@zk-credential/shared/src/index.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testHolderPrivateKey, testHolderPublicKey, testIssuer } from '../support/fakes.js';
 import { createHarness, gpa, verifierA } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';

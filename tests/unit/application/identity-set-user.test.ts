@@ -1,5 +1,5 @@
+import { makeLogin, makeRefreshSession, makeSetUserRole, makeSetUserStatus } from '@zk-credential/core/src/application/index.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeLogin, makeRefreshSession, makeSetUserRole, makeSetUserStatus } from '../../../src/application/index.js';
 import { createHarnessWithAlice, type createIdentityHarness } from '../../support/identity-harness.js';
 
 describe('makeSetUserRole', () => {

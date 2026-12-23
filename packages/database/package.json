@@ -1,0 +1,16 @@
+{
+  "name": "@zk-credential/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@zk-credential/core": "workspace:*",
+    "@zk-credential/cryptography": "workspace:*",
+    "@zk-credential/shared": "workspace:*",
+    "jose": "6.3.0",
+    "viem": "2.58.1"
+  }
+}

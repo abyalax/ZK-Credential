@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { REPOSITORY_ROOT } from '@zk-credential/server/src/infrastructure.js';
 import { createHardhatRuntimeEnvironment } from 'hardhat/hre';
 import {
   type Account,
@@ -14,7 +15,6 @@ import {
 } from 'viem';
 import { hardhat } from 'viem/chains';
 import hardhatConfig from '../../../contracts/hardhat.config.js';
-import { REPOSITORY_ROOT } from '../../../src/infrastructure/index.js';
 
 export interface LocalChain {
   readonly publicClient: PublicClient;

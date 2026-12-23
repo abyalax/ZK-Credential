@@ -1,4 +1,3 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   asChallengeValue,
   asHolderPrivateKey,
@@ -9,7 +8,7 @@ import {
   type Issuer,
   type SignedCredential,
   toGpa,
-} from '../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
 import {
   createEddsaCredentialSigner,
   createSnarkjsProofEngine,
@@ -17,8 +16,9 @@ import {
   type HolderKeyPair,
   holderVariant,
   issuerVariant,
-} from '../../src/infrastructure/index.js';
-import { InfrastructureError } from '../../src/shared/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { InfrastructureError } from '@zk-credential/shared/src/index.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TestLifecycle } from '../support/lifecycle.js';
 
 /**

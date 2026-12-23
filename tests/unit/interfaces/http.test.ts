@@ -1,11 +1,11 @@
 import { request as httpRequest, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { RunSummary } from '@zk-credential/core/src/application/index.js';
+import type { FeatureSet } from '@zk-credential/core/src/domain/index.js';
+import { defaultFeatureSet } from '@zk-credential/core/src/domain/index.js';
+import { createApp, type HttpServices } from '@zk-credential/server/src/http/index.js';
+import type { buildOpenApiDocument } from '@zk-credential/server/src/http/openapi/document.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { RunSummary } from '../../../src/application/index.js';
-import type { FeatureSet } from '../../../src/domain/index.js';
-import { defaultFeatureSet } from '../../../src/domain/index.js';
-import { createApp, type HttpServices } from '../../../src/interfaces/http/index.js';
-import type { buildOpenApiDocument } from '../../../src/interfaces/http/openapi/document.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 
 interface Harness {

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { privateDataKeys } from '@zk-credential/core/src/application/index.js';
+import { type RunningServer, startHttpServer } from '@zk-credential/server/src/http/index.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   createSseParser,
@@ -11,8 +13,6 @@ import {
   type SseMessage,
   writeRecordings,
 } from '../../../scripts/record-simulation-lib.js';
-import { privateDataKeys } from '../../../src/application/index.js';
-import { type RunningServer, startHttpServer } from '../../../src/interfaces/http/index.js';
 import { TestLifecycle } from '../../support/lifecycle.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 

@@ -14,17 +14,22 @@ import {
   makeRunScenario,
   makeVerifyCredential,
   type ProofEngine,
-} from '../../src/application/index.js';
-import type { FeatureSet, HolderKeys, Issuer, Proof } from '../../src/domain/index.js';
-import { asHolderPrivateKey, asHolderPublicKey, asProofPayload, defaultFeatureSet } from '../../src/domain/index.js';
+} from '@zk-credential/core/src/application/index.js';
+import type { FeatureSet, HolderKeys, Issuer, Proof } from '@zk-credential/core/src/domain/index.js';
+import {
+  asHolderPrivateKey,
+  asHolderPublicKey,
+  asProofPayload,
+  defaultFeatureSet,
+} from '@zk-credential/core/src/domain/index.js';
+import { createDiplomaServices } from '@zk-credential/server/src/composition/diploma.js';
+import type { HttpServices } from '@zk-credential/server/src/http/index.js';
 import {
   createInMemoryChallengeStore,
   createInMemoryCredentialRepository,
   createStaticIssuerRegistry,
-} from '../../src/infrastructure/index.js';
-import { createDiplomaServices } from '../../src/interfaces/composition/diploma.js';
-import type { HttpServices } from '../../src/interfaces/http/index.js';
-import { InfrastructureError } from '../../src/shared/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { InfrastructureError } from '@zk-credential/shared/src/index.js';
 import { createFakeClock, createFakeRandomness, createFakeSigner, type FakeClock, testIssuer } from './fakes.js';
 
 /** Decimal private keys, because the alias attack adds the field order to the secret. */

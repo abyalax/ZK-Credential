@@ -1,5 +1,5 @@
+import { can, PERMISSIONS, ROLES } from '@zk-credential/core/src/domain/index.js';
 import { describe, expect, it } from 'vitest';
-import { can, PERMISSIONS, ROLES } from '../../../src/domain/index.js';
 
 const expected: Record<string, ReadonlySet<string>> = {
   admin: new Set(['issuer:read', 'simulation:run']),

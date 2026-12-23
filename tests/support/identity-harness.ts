@@ -1,9 +1,9 @@
-import { makeCreateUser, makeLogin } from '../../src/application/index.js';
+import { makeCreateUser, makeLogin } from '@zk-credential/core/src/application/index.js';
 import {
   createInMemoryLoginAttemptStore,
   createInMemoryRefreshTokenStore,
   createInMemoryUserRepository,
-} from '../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
 import { createFakeAccessTokenCodec, createFakeClock, createFakePasswordHasher, createFakeRandomness } from './fakes.js';
 
 /** Shared dependency bundle for identity use-case tests: in-memory stores plus fakes, no real crypto or SQLite. */

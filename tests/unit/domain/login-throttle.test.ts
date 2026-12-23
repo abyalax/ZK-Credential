@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
 import {
   evaluateLoginAttempt,
   LOGIN_FAILURE_WINDOW_MS,
   LOGIN_LOCK_DURATION_MS,
   MAX_LOGIN_FAILURES,
   recordLoginFailure,
-} from '../../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import { describe, expect, it } from 'vitest';
 
 describe('evaluateLoginAttempt', () => {
   it('allows an attempt with no prior state', () => {

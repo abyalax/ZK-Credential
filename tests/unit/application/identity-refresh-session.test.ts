@@ -1,5 +1,5 @@
+import { makeRefreshSession } from '@zk-credential/core/src/application/index.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeRefreshSession } from '../../../src/application/index.js';
 import { type createIdentityHarness, createLoggedInAlice } from '../../support/identity-harness.js';
 
 describe('makeRefreshSession', () => {

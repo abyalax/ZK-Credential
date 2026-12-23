@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
 import {
   asChallengeValue,
   asVerifierId,
   challengeStatus,
   createChallenge,
   evaluateChallenge,
-} from '../../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import { describe, expect, it } from 'vitest';
 
 const verifier = asVerifierId('verifier-a');
 const challenge = createChallenge({

@@ -1,6 +1,4 @@
-import type { Address } from 'viem';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Issuer, Proof } from '../../src/domain/index.js';
+import type { Issuer, Proof } from '@zk-credential/core/src/domain/index.js';
 import {
   BN254_FIELD_ORDER,
   createEddsaCredentialSigner,
@@ -17,7 +15,9 @@ import {
   type SnarkjsProofEngine,
   toVerifyCredentialArgs,
   type VerifyCredentialArgs,
-} from '../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import type { Address } from 'viem';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createHarness, gpa, verifierA } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 import { type LocalChain, startLocalChain } from './support/local-chain.js';

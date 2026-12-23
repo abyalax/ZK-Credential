@@ -1,6 +1,12 @@
-import { DEFAULT_CHALLENGE_TTL_MS } from '../../src/application/index.js';
-import { asChallengeValue, asHolderPrivateKey, asIssuerSignature, asProofPayload, type Proof } from '../../src/domain/index.js';
-import { BN254_FIELD_ORDER } from '../../src/infrastructure/index.js';
+import { DEFAULT_CHALLENGE_TTL_MS } from '@zk-credential/core/src/application/index.js';
+import {
+  asChallengeValue,
+  asHolderPrivateKey,
+  asIssuerSignature,
+  asProofPayload,
+  type Proof,
+} from '@zk-credential/core/src/domain/index.js';
+import { BN254_FIELD_ORDER } from '@zk-credential/server/src/infrastructure.js';
 import { gpa, verifierA, verifierB } from '../../tests/support/harness.js';
 import { attempt, type PresentOptions, policyFor, prepareAttempt, present } from './context.js';
 import { ACCEPTED, PROOF_INVALID, PROVE_FAILED, type Scenario, type VariantName } from './types.js';

@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   allOn,
   coreProfile,
@@ -10,7 +9,8 @@ import {
   parseFeatureOverrides,
   profileOf,
   resolveFeatureSet,
-} from '../../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import { describe, expect, it } from 'vitest';
 
 const parse = (text: string) => {
   const parsed = parseFeatureOverrides(text, FEATURES);

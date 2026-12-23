@@ -1,6 +1,6 @@
+import { makeLogin } from '@zk-credential/core/src/application/index.js';
+import { MAX_LOGIN_FAILURES } from '@zk-credential/core/src/domain/index.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeLogin } from '../../../src/application/index.js';
-import { MAX_LOGIN_FAILURES } from '../../../src/domain/index.js';
 import { createHarnessWithAlice, type createIdentityHarness } from '../../support/identity-harness.js';
 
 describe('makeLogin', () => {

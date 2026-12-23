@@ -1,5 +1,5 @@
+import { createUser, normalizeUsername } from '@zk-credential/core/src/domain/index.js';
 import { describe, expect, it } from 'vitest';
-import { createUser, normalizeUsername } from '../../../src/domain/index.js';
 
 const draft = (overrides: Partial<Parameters<typeof createUser>[0]> = {}) => ({
   id: 'user-1',

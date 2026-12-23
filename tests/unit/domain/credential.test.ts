@@ -1,5 +1,5 @@
+import { createCredential, satisfiesGpaThreshold, toGpa } from '@zk-credential/core/src/domain/index.js';
 import { describe, expect, it } from 'vitest';
-import { createCredential, satisfiesGpaThreshold, toGpa } from '../../../src/domain/index.js';
 
 const draft = {
   id: 'c-1',

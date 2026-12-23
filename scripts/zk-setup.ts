@@ -13,14 +13,14 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative } from 'node:path';
-import * as snarkjs from 'snarkjs';
 import {
   circuitArtifactPaths,
   DEFAULT_ARTIFACTS_DIR,
   ptauPath,
   REPOSITORY_ROOT,
-} from '../src/infrastructure/proof-system/artifact-paths.js';
-import { terminateSnarkjs } from '../src/infrastructure/proof-system/snarkjs-runtime.js';
+} from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { terminateSnarkjs } from '@zk-credential/proof-system/src/engine/snarkjs-runtime.js';
+import * as snarkjs from 'snarkjs';
 import { runMain } from './utils/run-main.js';
 
 const CIRCUITS_SRC = join(REPOSITORY_ROOT, 'circuits', 'src');

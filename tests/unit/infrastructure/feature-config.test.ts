@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { readFeatureConfig } from '@zk-credential/server/src/infrastructure.js';
 import { describe, expect, it } from 'vitest';
-import { readFeatureConfig } from '../../../src/infrastructure/index.js';
 import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
 const tmp = useTemporaryDirectory('zk-feature-config-');

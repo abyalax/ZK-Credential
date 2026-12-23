@@ -2,12 +2,17 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { RunSummary } from '@zk-credential/core/src/application/index.js';
+import { defaultFeatureSet } from '@zk-credential/core/src/domain/index.js';
+import {
+  type Container,
+  createContainer,
+  createDiplomaServices,
+  loadConfig,
+} from '@zk-credential/server/src/composition/index.js';
+import { createApp } from '@zk-credential/server/src/http/index.js';
+import { createInMemoryCredentialRepository, deployCredentialVerifierStack } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RunSummary } from '../../src/application/index.js';
-import { defaultFeatureSet } from '../../src/domain/index.js';
-import { createInMemoryCredentialRepository, deployCredentialVerifierStack } from '../../src/infrastructure/index.js';
-import { type Container, createContainer, createDiplomaServices, loadConfig } from '../../src/interfaces/composition/index.js';
-import { createApp } from '../../src/interfaces/http/index.js';
 import { startLocalChain } from '../chain/support/local-chain.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 

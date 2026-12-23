@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { ConfigurationId, RunEvent, RunSummary, ScenarioView } from '../src/application/index.js';
-import { privateDataKeys } from '../src/application/index.js';
+import type { ConfigurationId, RunEvent, RunSummary, ScenarioView } from '@zk-credential/core/src/application/index.js';
+import { privateDataKeys } from '@zk-credential/core/src/application/index.js';
 
 /**
  * Recording of one real simulation run, for the defense fallback (docs/ui/contract.md, "Format rekaman").

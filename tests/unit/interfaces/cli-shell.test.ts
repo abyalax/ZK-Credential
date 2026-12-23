@@ -1,10 +1,10 @@
+import { commandNames } from '@zk-credential/cli/src/index.js';
+import { resolveServices } from '@zk-credential/cli/src/lib/services/definitions.js';
+import { REQUIRED_INPUTS } from '@zk-credential/cli/src/shell/catalog.js';
+import { type EditorState, emptyState, type Key, reduce } from '@zk-credential/cli/src/shell/editor.js';
+import { createSearch } from '@zk-credential/cli/src/shell/search.js';
+import { formatArgv, tokenize } from '@zk-credential/cli/src/shell/tokenize.js';
 import { describe, expect, it } from 'vitest';
-import { commandNames } from '../../../src/interfaces/cli/index.js';
-import { resolveServices } from '../../../src/interfaces/cli/services/definitions.js';
-import { REQUIRED_INPUTS } from '../../../src/interfaces/cli/shell/catalog.js';
-import { type EditorState, emptyState, type Key, reduce } from '../../../src/interfaces/cli/shell/editor.js';
-import { createSearch } from '../../../src/interfaces/cli/shell/search.js';
-import { formatArgv, tokenize } from '../../../src/interfaces/cli/shell/tokenize.js';
 
 const search = createSearch([
   { name: 'issue', description: 'Issue a credential' },

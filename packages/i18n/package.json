@@ -1,0 +1,14 @@
+{
+  "name": "@zk-credential/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "i18next": "^27.2.10",
+    "i18next-fs-backend": "^2.7.3",
+    "i18next-http-middleware": "^3.11.1"
+  }
+}

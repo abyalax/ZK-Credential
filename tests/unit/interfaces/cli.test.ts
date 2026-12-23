@@ -1,7 +1,7 @@
+import { parseArgs, parseGpa, runCli } from '@zk-credential/cli/src/index.js';
+import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.js';
+import type { Container } from '@zk-credential/server/src/composition/index.js';
 import { describe, expect, it } from 'vitest';
-import { defaultFeatureSet } from '../../../src/domain/feature/index.js';
-import { parseArgs, parseGpa, runCli } from '../../../src/interfaces/cli/index.js';
-import type { Container } from '../../../src/interfaces/composition/index.js';
 
 const capture = () => {
   const out: string[] = [];

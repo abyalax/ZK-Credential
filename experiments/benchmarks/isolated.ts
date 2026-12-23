@@ -9,7 +9,7 @@
 import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { REPOSITORY_ROOT } from '../../src/infrastructure/index.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
 import { mulberry32, percentile } from './stats.js';
 import { RESULT_PREFIX, type WorkerResult } from './worker.js';
 

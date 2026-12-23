@@ -1,18 +1,21 @@
 import { randomBytes } from 'node:crypto';
-import { buildEddsa, buildPoseidon } from 'circomlibjs';
-import * as snarkjs from 'snarkjs';
-import type { Credential, SignedCredential } from '../../src/domain/index.js';
-import { asChallengeValue } from '../../src/domain/index.js';
-import { credentialCommitmentInputs } from '../../src/infrastructure/cryptography/credential-encoding.js';
-import { parseIssuerPublicKey, parseIssuerSignature } from '../../src/infrastructure/cryptography/eddsa-credential-signer.js';
-import { circuitArtifactPaths } from '../../src/infrastructure/proof-system/artifact-paths.js';
-import type { PayloadContent } from '../../src/infrastructure/proof-system/proof-payload.js';
+import type { Credential, SignedCredential } from '@zk-credential/core/src/domain/index.js';
+import { asChallengeValue } from '@zk-credential/core/src/domain/index.js';
+import { credentialCommitmentInputs } from '@zk-credential/cryptography/src/credentials/credential-encoding.js';
+import {
+  parseIssuerPublicKey,
+  parseIssuerSignature,
+} from '@zk-credential/cryptography/src/credentials/eddsa-credential-signer.js';
 import {
   generateSdJwtKeyPair,
   issueSdJwt,
   presentSdJwt,
   verifySdJwtPresentation,
-} from '../../src/infrastructure/sd-jwt/index.js';
+} from '@zk-credential/cryptography/src/sd-jwt/index.js';
+import { circuitArtifactPaths } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import type { PayloadContent } from '@zk-credential/proof-system/src/engine/proof-payload.js';
+import { buildEddsa, buildPoseidon } from 'circomlibjs';
+import * as snarkjs from 'snarkjs';
 import { gpa, verifierA } from '../../tests/support/harness.js';
 import { createParties, createScenarioContext, makeSignCredential } from '../scenarios/context.js';
 import type { Configuration } from './index.js';

@@ -15,7 +15,9 @@
     "noEmit": true
   },
   "include": [
-    "src",
+    "apps/cli/src",
+    "apps/server/src",
+    "packages/*/src",
     "tests",
     "scripts",
     "circuits/tests",
@@ -24,5 +26,6 @@
     "vitest.zk.config.ts",
     "vitest.chain.config.ts",
     "vitest.e2e.config.ts"
-  ]
+  ],
+  "exclude": ["apps/web", "node_modules"]
 }

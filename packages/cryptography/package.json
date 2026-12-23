@@ -1,0 +1,19 @@
+{
+  "name": "@zk-credential/cryptography",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@zk-credential/core": "workspace:*",
+    "@zk-credential/shared": "workspace:*",
+    "@signpdf/placeholder-pdf-lib": "3.2.6",
+    "@signpdf/signer-p12": "3.2.4",
+    "@signpdf/signpdf": "3.2.5",
+    "circomlibjs": "0.1.7",
+    "node-forge": "1.4.4",
+    "pdf-lib": "1.17.1"
+  }
+}

@@ -1,5 +1,4 @@
-import { describe, expect, it } from 'vitest';
-import type { DisclosurePolicy, GpaKnowledge } from '../../../src/domain/index.js';
+import type { DisclosurePolicy, GpaKnowledge } from '@zk-credential/core/src/domain/index.js';
 import {
   anonymitySetSize,
   createDisclosurePolicy,
@@ -10,7 +9,8 @@ import {
   INITIAL_GPA_KNOWLEDGE,
   leakedBits,
   narrowKnowledge,
-} from '../../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import { describe, expect, it } from 'vitest';
 
 const policy = (thresholdStep: number, minAnonymitySet: number): DisclosurePolicy => {
   const result = createDisclosurePolicy({ thresholdStep, minAnonymitySet });

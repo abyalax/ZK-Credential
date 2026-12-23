@@ -1,6 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { makeIssueCredential, makeIssueDiploma, makeVerifyDiploma } from '../../../src/application/index.js';
-import { asIssuerId, type Issuer } from '../../../src/domain/index.js';
+import { makeIssueCredential, makeIssueDiploma, makeVerifyDiploma } from '@zk-credential/core/src/application/index.js';
+import { asIssuerId, type Issuer } from '@zk-credential/core/src/domain/index.js';
 import {
   createDiplomaPublisher,
   createEddsaCredentialSigner,
@@ -9,7 +8,8 @@ import {
   createStaticIssuerRegistry,
   createUniversityCertificate,
   generateIssuerPrivateKey,
-} from '../../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { describe, expect, it } from 'vitest';
 import { createFakeClock, createFakeRandomness } from '../../support/fakes.js';
 
 const setup = async () => {

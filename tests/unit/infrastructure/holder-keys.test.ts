@@ -1,6 +1,5 @@
 import { inspect } from 'node:util';
-import { describe, expect, it } from 'vitest';
-import { asHolderPrivateKey } from '../../../src/domain/index.js';
+import { asHolderPrivateKey } from '@zk-credential/core/src/domain/index.js';
 import {
   BN254_FIELD_ORDER,
   credentialCommitmentInputs,
@@ -8,7 +7,8 @@ import {
   generateHolderKeyPair,
   holderVariant,
   parseFieldElement,
-} from '../../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { describe, expect, it } from 'vitest';
 import { testHolderPublicKey } from '../../support/fakes.js';
 import { buildSignedFixture } from '../../support/signed-credential-fixture.js';
 

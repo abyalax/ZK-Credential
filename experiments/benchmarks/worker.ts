@@ -5,8 +5,8 @@
  * Usage: node --import tsx experiments/benchmarks/worker.ts <args-file-path>
  */
 import { pathToFileURL } from 'node:url';
-import { enabledFeatures, type FeatureSet, profileOf } from '../../src/domain/index.js';
-import { loadFeatures } from '../../src/interfaces/composition/features.js';
+import { enabledFeatures, type FeatureSet, profileOf } from '@zk-credential/core/src/domain/index.js';
+import { loadFeatures } from '@zk-credential/server/src/composition/features.js';
 import { findConfiguration } from '../configurations/index.js';
 import { createRunner } from '../configurations/runner.js';
 

@@ -1,5 +1,5 @@
-import { makeIssueChallenge } from '../../src/application/index.js';
-import { asChallengeValue, evaluateChallenge, type VerifierId } from '../../src/domain/index.js';
+import { makeIssueChallenge } from '@zk-credential/core/src/application/index.js';
+import { asChallengeValue, evaluateChallenge, type VerifierId } from '@zk-credential/core/src/domain/index.js';
 import {
   createInMemoryChallengeStore,
   generateSdJwtKeyPair,
@@ -8,7 +8,7 @@ import {
   presentSdJwt,
   type SdJwtKeyPair,
   verifySdJwtPresentation,
-} from '../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
 import { createFakeClock, createFakeRandomness } from '../../tests/support/fakes.js';
 import { verifierA, verifierB } from '../../tests/support/harness.js';
 import { ACCEPTED, type Outcome } from './types.js';

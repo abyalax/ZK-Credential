@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
 import {
   generateSdJwtKeyPair,
   issueSdJwt,
   peekKeyBinding,
   presentSdJwt,
   verifySdJwtPresentation,
-} from '../../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { describe, expect, it } from 'vitest';
 
 const issuerKeys = generateSdJwtKeyPair();
 const holderKeys = generateSdJwtKeyPair();

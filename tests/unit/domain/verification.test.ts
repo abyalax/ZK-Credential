@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
 import {
   asChallengeValue,
   asIssuerPublicKey,
   createChallenge,
   evaluatePreconditions,
   type VerificationClaims,
-} from '../../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import { describe, expect, it } from 'vitest';
 import { testIssuer } from '../../support/fakes.js';
 import { gpa, verifierA, verifierB } from '../../support/harness.js';
 

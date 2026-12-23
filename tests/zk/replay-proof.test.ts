@@ -1,5 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { asChallengeValue, type Issuer, type Proof } from '../../src/domain/index.js';
+import { asChallengeValue, type Issuer, type Proof } from '@zk-credential/core/src/domain/index.js';
 import {
   createEddsaCredentialSigner,
   createSnarkjsProofEngine,
@@ -11,7 +10,8 @@ import {
   type HolderKeyPair,
   holderVariant,
   type SnarkjsProofEngine,
-} from '../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FORGED_PAYLOAD } from '../support/fakes.js';
 import { createHarness, gpa, verifierA, verifierB } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';

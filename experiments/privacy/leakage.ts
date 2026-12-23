@@ -1,4 +1,4 @@
-import type { DisclosurePolicy, GpaKnowledge } from '../../src/domain/index.js';
+import type { DisclosurePolicy, GpaKnowledge } from '@zk-credential/core/src/domain/index.js';
 import {
   anonymitySetSize,
   evaluateDisclosure,
@@ -7,7 +7,7 @@ import {
   INITIAL_GPA_KNOWLEDGE,
   leakedBits,
   narrowKnowledge,
-} from '../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
 
 /** `undefined` policy = today's behaviour: every threshold is answered. */
 export type Rules = DisclosurePolicy | undefined;

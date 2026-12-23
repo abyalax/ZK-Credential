@@ -1,7 +1,7 @@
+import { asProofPayload, type Proof } from '@zk-credential/core/src/domain/index.js';
+import { BN254_FIELD_ORDER } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createScenarioContext, prepareAttempt, type ScenarioContext } from '../../experiments/scenarios/context.js';
-import { asProofPayload, type Proof } from '../../src/domain/index.js';
-import { BN254_FIELD_ORDER } from '../../src/infrastructure/index.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 
 /**

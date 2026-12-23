@@ -1,0 +1,12 @@
+{
+  "name": "@zk-credential/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@zk-credential/shared": "workspace:*"
+  }
+}

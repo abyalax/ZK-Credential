@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   type ConfigurationId,
   listScenarios,
@@ -7,7 +6,8 @@ import {
   type RunEvent,
   type RunSummary,
   resolveScenario,
-} from '../../../src/application/index.js';
+} from '@zk-credential/core/src/application/index.js';
+import { describe, expect, it } from 'vitest';
 import { createSimulationServices } from '../../support/simulation-services.js';
 
 const runOn = async (scenarioId: string, configuration: ConfigurationId = 'B4', verifyCredentialGas?: number) => {

@@ -1,5 +1,5 @@
+import { evaluatePassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@zk-credential/core/src/domain/index.js';
 import { describe, expect, it } from 'vitest';
-import { evaluatePassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../../src/domain/index.js';
 
 describe('evaluatePassword', () => {
   it('accepts a password at the minimum length', () => {

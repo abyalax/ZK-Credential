@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { circuitArtifactPaths, REPOSITORY_ROOT } from '../src/infrastructure/proof-system/artifact-paths.js';
+import { circuitArtifactPaths, REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
 import { runMain } from './utils/run-main.js';
 
 const VARIANT = 'full';

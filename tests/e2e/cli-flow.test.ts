@@ -1,16 +1,16 @@
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { makeListChallenges, makeListCredentials } from '../../src/application/index.js';
-import { defaultFeatureSet } from '../../src/domain/feature/index.js';
+import type { CliContext } from '@zk-credential/cli/src/index.js';
+import { runCli } from '@zk-credential/cli/src/index.js';
+import { makeListChallenges, makeListCredentials } from '@zk-credential/core/src/application/index.js';
+import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.js';
+import { createContainer, loadConfig } from '@zk-credential/server/src/composition/index.js';
 import {
   createFileChallengeStore,
   createFileCredentialRepository,
   deployCredentialVerifierStack,
   systemClock,
-} from '../../src/infrastructure/index.js';
-import type { CliContext } from '../../src/interfaces/cli/index.js';
-import { runCli } from '../../src/interfaces/cli/index.js';
-import { createContainer, loadConfig } from '../../src/interfaces/composition/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startLocalChain } from '../chain/support/local-chain.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 

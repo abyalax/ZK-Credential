@@ -1,0 +1,16 @@
+{
+  "name": "@zk-credential/proof-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@zk-credential/core": "workspace:*",
+    "@zk-credential/cryptography": "workspace:*",
+    "@zk-credential/shared": "workspace:*",
+    "snarkjs": "0.7.6",
+    "viem": "2.58.1"
+  }
+}

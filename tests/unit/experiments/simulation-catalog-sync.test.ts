@@ -1,8 +1,8 @@
+import { SCENARIO_CATALOG } from '@zk-credential/core/src/application/index.js';
+import { FIELD_ORDER } from '@zk-credential/core/src/application/simulation/proof-tampering.js';
+import { BN254_FIELD_ORDER } from '@zk-credential/server/src/infrastructure.js';
 import { describe, expect, it } from 'vitest';
 import { SCENARIOS } from '../../../experiments/scenarios/catalog.js';
-import { SCENARIO_CATALOG } from '../../../src/application/index.js';
-import { FIELD_ORDER } from '../../../src/application/simulation/proof-tampering.js';
-import { BN254_FIELD_ORDER } from '../../../src/infrastructure/index.js';
 
 /**
  * The server cannot import `experiments/` or `tests/` (docs/architecture/ui-simulation.md, design point 2), so it

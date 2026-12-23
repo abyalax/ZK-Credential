@@ -1,0 +1,16 @@
+{
+  "name": "@zk-credential/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@zk-credential/core": "workspace:*",
+    "@zk-credential/database": "workspace:*",
+    "@zk-credential/server": "workspace:*",
+    "@clack/prompts": "1.9.0",
+    "fuse.js": "7.5.0"
+  }
+}

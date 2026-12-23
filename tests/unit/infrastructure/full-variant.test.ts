@@ -1,6 +1,11 @@
+import type { PublicSignals } from '@zk-credential/core/src/domain/index.js';
+import {
+  encodeChallenge,
+  encodeCredentialText,
+  encodeVerifierId,
+  fullVariant,
+} from '@zk-credential/server/src/infrastructure.js';
 import { describe, expect, it } from 'vitest';
-import type { PublicSignals } from '../../../src/domain/index.js';
-import { encodeChallenge, encodeCredentialText, encodeVerifierId, fullVariant } from '../../../src/infrastructure/index.js';
 import { buildSignedFixture } from '../../support/signed-credential-fixture.js';
 
 const CHALLENGE = `${'00'.repeat(30)}c1`;

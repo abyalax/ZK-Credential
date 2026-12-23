@@ -1,11 +1,11 @@
+import { FEATURE_DEFINITIONS, FEATURES } from '@zk-credential/core/src/domain/feature/index.js';
+import { publicFeaturesView } from '@zk-credential/server/src/presenters/index.js';
 import { describe, expect, it } from 'vitest';
-import { FEATURE_DEFINITIONS, FEATURES } from '../../../src/domain/feature/index.js';
-import { publicFeaturesView } from '../../../src/interfaces/presenters/index.js';
 import {
   flagsFromViews,
   FEATURE_DEFINITIONS as WEB_DEFINITIONS,
   FEATURE_NAMES as WEB_NAMES,
-} from '../../../web/src/domain/features.js';
+} from 'zk-credential-web/src/domain/features.js';
 
 /**
  * `web/` must not import from `src/` (docs/architecture/feature-flag.md, section 8), so it keeps a copy of the catalog

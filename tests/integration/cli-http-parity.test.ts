@@ -2,11 +2,11 @@ import { writeFile } from 'node:fs/promises';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import { type CliContext, runCli } from '@zk-credential/cli/src/index.js';
+import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.js';
+import type { Container } from '@zk-credential/server/src/composition/index.js';
+import { createApp } from '@zk-credential/server/src/http/index.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { defaultFeatureSet } from '../../src/domain/feature/index.js';
-import { type CliContext, runCli } from '../../src/interfaces/cli/index.js';
-import type { Container } from '../../src/interfaces/composition/index.js';
-import { createApp } from '../../src/interfaces/http/index.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 import { createSimulationServices, simulationHolder } from '../support/simulation-services.js';
 

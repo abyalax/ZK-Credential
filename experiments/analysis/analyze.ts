@@ -9,7 +9,7 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { REPOSITORY_ROOT } from '../../src/infrastructure/index.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
 import type { Summary } from '../benchmarks/stats.js';
 import type { WorkerResult } from '../benchmarks/worker.js';
 import { findLatestTimestamp } from '../results-utils.js';

@@ -1,0 +1,21 @@
+{
+  "name": "@zk-credential/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@zk-credential/core": "workspace:*",
+    "@zk-credential/cryptography": "workspace:*",
+    "@zk-credential/dashboard": "workspace:*",
+    "@zk-credential/database": "workspace:*",
+    "@zk-credential/i18n": "workspace:*",
+    "@zk-credential/proof-system": "workspace:*",
+    "@zk-credential/shared": "workspace:*",
+    "@scalar/express-api-reference": "0.10.35",
+    "express": "5.3.0",
+    "viem": "2.58.1"
+  }
+}

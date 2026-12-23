@@ -1,7 +1,7 @@
 import { join } from 'node:path';
+import { asCredentialId, INITIAL_GPA_KNOWLEDGE } from '@zk-credential/core/src/domain/index.js';
+import { createFileDisclosureLedger, createInMemoryDisclosureLedger } from '@zk-credential/server/src/infrastructure.js';
 import { describe, expect, it } from 'vitest';
-import { asCredentialId, INITIAL_GPA_KNOWLEDGE } from '../../../src/domain/index.js';
-import { createFileDisclosureLedger, createInMemoryDisclosureLedger } from '../../../src/infrastructure/index.js';
 import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
 const tmp = useTemporaryDirectory('zk-disclosure-');

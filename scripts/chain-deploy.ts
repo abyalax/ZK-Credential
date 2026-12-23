@@ -8,15 +8,15 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Hex } from 'viem';
 import {
   createLocalPublicClient,
   createLocalWalletClient,
   DEFAULT_LOCAL_RPC_URL,
   deployCredentialVerifierStack,
   HARDHAT_DEV_PRIVATE_KEY,
-} from '../src/infrastructure/chain/index.js';
-import { REPOSITORY_ROOT } from '../src/infrastructure/proof-system/artifact-paths.js';
+} from '@zk-credential/proof-system/src/chain/index.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import type { Hex } from 'viem';
 import { updateEnvKey } from './utils/env.js';
 import { runMain } from './utils/run-main.js';
 

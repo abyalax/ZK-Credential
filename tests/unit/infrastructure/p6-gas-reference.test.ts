@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadP6GasReference } from '@zk-credential/server/src/infrastructure.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { loadP6GasReference } from '../../../src/infrastructure/index.js';
 import { TestLifecycle } from '../../support/lifecycle.js';
 
 let dir: string;

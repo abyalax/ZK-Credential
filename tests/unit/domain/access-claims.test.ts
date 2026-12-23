@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
 import {
   ACCESS_TOKEN_AUDIENCE,
   ACCESS_TOKEN_ISSUER,
   asUserId,
   buildAccessClaims,
   evaluateAccessClaims,
-} from '../../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
+import { describe, expect, it } from 'vitest';
 
 const userId = asUserId('user-1');
 

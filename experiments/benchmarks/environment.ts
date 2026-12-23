@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { arch, cpus, homedir, platform, release, totalmem } from 'node:os';
 import path, { join } from 'node:path';
-import { enabledFeatures, type FeatureSet, profileOf } from '../../src/domain/index.js';
-import { REPOSITORY_ROOT } from '../../src/infrastructure/index.js';
+import { enabledFeatures, type FeatureSet, profileOf } from '@zk-credential/core/src/domain/index.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
 
 const TOOLS = ['snarkjs', 'circomlibjs', 'circomlib', 'circom2', 'hardhat', 'viem', 'tsx'] as const;
 

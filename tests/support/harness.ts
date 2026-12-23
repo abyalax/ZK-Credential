@@ -6,7 +6,7 @@ import {
   makeIssueCredential,
   makeVerifyCredential,
   type ProofEngine,
-} from '../../src/application/index.js';
+} from '@zk-credential/core/src/application/index.js';
 import {
   asVerifierId,
   type Gpa,
@@ -16,12 +16,12 @@ import {
   type Proof,
   toGpa,
   type VerifierId,
-} from '../../src/domain/index.js';
+} from '@zk-credential/core/src/domain/index.js';
 import {
   createInMemoryChallengeStore,
   createInMemoryCredentialRepository,
   createStaticIssuerRegistry,
-} from '../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
 import {
   createFakeClock,
   createFakeProofEngine,

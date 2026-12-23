@@ -1,11 +1,11 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
 import {
   createFileHolderKeyring,
   createInMemoryHolderKeyring,
   deriveHolderPublicKey,
-} from '../../../src/infrastructure/index.js';
+} from '@zk-credential/server/src/infrastructure.js';
+import { describe, expect, it } from 'vitest';
 import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
 const tmp = useTemporaryDirectory('zk-keyring-');
