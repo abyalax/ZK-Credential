@@ -8,7 +8,7 @@ import type { Container } from './composition/index.js';
 export interface Operation {
   readonly id: string;
   /** Key of the `Container`: the use case both adapters call. */
-  readonly useCase: keyof Container;
+  readonly useCase: keyof Container | 'diplomas';
   /** CLI command name. */
   readonly cli: string;
   /** Routes that carry the operation, as `METHOD /path`; none for CLI-only operations. */
@@ -25,6 +25,13 @@ export const OPERATIONS: readonly Operation[] = [
   { id: 'credential.issue', useCase: 'issueCredential', cli: 'issue', http: ['POST /api/issuer/credentials'] },
   { id: 'credential.list-issued', useCase: 'listCredentials', cli: 'credentials', http: ['GET /api/issuer/credentials'] },
   { id: 'credential.list-held', useCase: 'listCredentials', cli: 'credentials --mine', http: ['GET /api/holder/credentials'] },
+  {
+    id: 'diploma.publish',
+    useCase: 'diplomas',
+    cli: 'diploma-issue',
+    http: ['GET /api/issuer/credentials/:id/diploma'],
+  },
+  { id: 'diploma.verify', useCase: 'diplomas', cli: 'diploma-verify', http: ['POST /api/verifier/diplomas'] },
   { id: 'proof.create', useCase: 'generateProof', cli: 'prove', http: ['POST /api/holder/proofs'] },
   { id: 'challenge.issue', useCase: 'issueChallenge', cli: 'challenge', http: ['POST /api/verifier/challenges'] },
   { id: 'challenge.list', useCase: 'listChallenges', cli: 'challenges', http: ['GET /api/verifier/challenges'] },

@@ -52,9 +52,9 @@ export const createReplayContainer = (recordings: readonly Recording[], featureO
       .map((recording) => recording.recordedAt)
       .sort((a, b) => a.localeCompare(b))
       .at(-1) ?? '',
-  issuer: { profile: replayOnly, issued: replayOnly, issue: replayOnly },
+  issuer: { profile: replayOnly, issued: replayOnly, issue: replayOnly, diploma: replayOnly },
   holder: { credentials: replayOnly, createProof: replayOnly },
-  verifier: { challenges: replayOnly, issueChallenge: replayOnly, verify: replayOnly },
+  verifier: { challenges: replayOnly, issueChallenge: replayOnly, verify: replayOnly, verifyDiploma: replayOnly },
   runs: createReplayRuns(recordings),
   features: createStaticFeatures(featureOverrides),
   auth: createStaticAuthGateway(),

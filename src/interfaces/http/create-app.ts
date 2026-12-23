@@ -6,6 +6,7 @@ import { type ErrorLogger, errorHandler, notFound } from './http-error.js';
 import { authRoutes } from './identity/auth-routes.js';
 import { authenticate, csrfGuard } from './identity/index.js';
 import { localhostOnly } from './local-only.js';
+import { diplomaRoutes } from './routes/diploma.js';
 import { featuresRoutes } from './routes/features.js';
 import { holderRoutes } from './routes/holder.js';
 import { issuerRoutes } from './routes/issuer.js';
@@ -35,6 +36,13 @@ export interface App {
 const consoleLogger: ErrorLogger = {
   error: (message, cause) => console.error(message, cause),
 };
+
+const manualRoutes = (services: HttpServices) => [
+  issuerRoutes(services),
+  holderRoutes(services),
+  verifierRoutes(services),
+  diplomaRoutes(services),
+];
 
 /**
  * Builds the Express app. It only maps requests to use cases and `Result` to responses (docs/ui/contract.md).
@@ -75,7 +83,7 @@ export const createApp = async ({ services, features, logger = consoleLogger, id
 
   // P13: Protected routes (only when `auth` is on)
   // When auth is off, routes are mounted without authentication
-  api.use(await gate(features, 'manual-flow', () => [issuerRoutes(services), holderRoutes(services), verifierRoutes(services)]));
+  api.use(await gate(features, 'manual-flow', () => manualRoutes(services)));
   api.use(await gate(features, 'simulation', () => runRoutes(services, runs)));
 
   const app = express();

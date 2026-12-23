@@ -160,6 +160,39 @@ export const paths: Record<string, Json> = {
       },
     ),
   },
+  '/api/issuer/credentials/{id}/diploma': {
+    get: operation(
+      'Issuer',
+      'Download diploma PDF',
+      'Signed PDF diploma as base64. Creates the university certificate on first use.',
+      {
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: json({ type: 'object' }, 'Result with `fileName` and `pdfBase64`'),
+          ...FEATURE_DISABLED('manual-flow'),
+          ...SERVER_ERROR,
+        },
+      },
+    ),
+  },
+  '/api/verifier/diplomas': {
+    post: operation('Verifier', 'Verify diploma PDF', 'Checks the university PDF signature and the embedded credential.', {
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: { type: 'object', required: ['pdfBase64'], properties: { pdfBase64: { type: 'string' } } },
+          },
+        },
+      },
+      responses: {
+        200: json({ type: 'object' }, 'Verdict'),
+        ...BAD_REQUEST,
+        ...FEATURE_DISABLED('manual-flow'),
+        ...SERVER_ERROR,
+      },
+    }),
+  },
   '/api/verifier/verifications': {
     post: operation(
       'Verifier',

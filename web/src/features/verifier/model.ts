@@ -53,3 +53,13 @@ export const verifyAtom = atom(null, async (get, set) => {
     set(resultAtom, failed(error));
   }
 });
+
+export const verifyDiplomaAtom = atom(null, async (get, _set, file: File) => {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
+  try {
+    return await containerOf(get).verifier.verifyDiploma(btoa(binary));
+  } catch (error) {
+    return { valid: false as const, reason: error instanceof Error ? error.message : String(error) };
+  }
+});

@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   type Clock,
   type HolderKeyring,
@@ -20,6 +22,7 @@ import {
   createInMemoryCredentialRepository,
   createStaticIssuerRegistry,
 } from '../../src/infrastructure/index.js';
+import { createDiplomaServices } from '../../src/interfaces/composition/diploma.js';
 import type { HttpServices } from '../../src/interfaces/http/index.js';
 import { InfrastructureError } from '../../src/shared/index.js';
 import { createFakeClock, createFakeRandomness, createFakeSigner, type FakeClock, testIssuer } from './fakes.js';
@@ -121,6 +124,12 @@ export const createSimulationServices = (
       issueChallenge,
       generateProof,
       verifyCredential,
+      diplomas: createDiplomaServices({
+        stateDir: join(tmpdir(), 'zk-diploma-unused'),
+        issuer: testIssuer,
+        issuers,
+        credentials,
+      }),
       getIssuerProfile: makeGetIssuerProfile({ issuer: testIssuer, issuers }),
       listCredentials: makeListCredentials({ credentials }),
       listChallenges: makeListChallenges({ challenges, clock }),

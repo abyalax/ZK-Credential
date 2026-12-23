@@ -802,5 +802,3 @@ sequenceDiagram
     end
 
 ```
-
-

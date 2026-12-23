@@ -28,6 +28,8 @@ const statusOf = (challenge: ChallengeView, now: number): ChallengeView['status'
 export const createMockIssuer = (state: MockState): IssuerGateway => ({
   profile: () => Promise.resolve(MOCK_ISSUER),
   issued: () => Promise.resolve([...state.credentials]),
+  // Signing needs the real server.
+  diploma: () => Promise.resolve(err('UNAVAILABLE_IN_MOCK')),
   issue: async (input) => {
     await sleep(250);
     if ([input.studentNumber, input.fullName, input.degree].some((value) => value.trim() === ''))
@@ -69,6 +71,7 @@ export const createMockHolder = (state: MockState): HolderGateway => ({
 });
 
 export const createMockVerifier = (state: MockState): VerifierGateway => ({
+  verifyDiploma: () => Promise.resolve({ valid: false, reason: 'UNAVAILABLE_IN_MOCK' }),
   challenges: () =>
     Promise.resolve(state.challenges.map((challenge) => ({ ...challenge, status: statusOf(challenge, Date.now()) }))),
   issueChallenge: ({ verifierId, ttlMs }) => {

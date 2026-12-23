@@ -1,9 +1,11 @@
-import { useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatGpa, shorten } from '@/shared';
 import { Badge } from '@/ui/components/badge';
+import { Button } from '@/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/card';
-import { issuedAtom, issuerProfileAtom } from './model';
+import { downloadDiplomaAtom, issuedAtom, issuerProfileAtom } from './model';
 
 export function IssuerProfileCard() {
   const { t } = useTranslation();
@@ -43,6 +45,8 @@ export function IssuerProfileCard() {
 export function IssuedList() {
   const { t } = useTranslation();
   const issued = useAtomValue(issuedAtom);
+  const download = useSetAtom(downloadDiplomaAtom);
+  const [error, setError] = useState<string>();
   return (
     <Card>
       <CardHeader>
@@ -59,11 +63,21 @@ export function IssuedList() {
                   <span className="font-medium">{credential.fullName}</span>
                   <span className="text-muted-foreground"> · {credential.studentNumber}</span>
                 </span>
-                <span className="font-serif text-base font-semibold">{formatGpa(credential.gpa)}</span>
+                <span className="flex items-center gap-3">
+                  <span className="font-serif text-base font-semibold">{formatGpa(credential.gpa)}</span>
+                  <Button variant="outline" size="sm" onClick={async () => setError(await download(credential.id))}>
+                    {t('issuer.issuedList.download')}
+                  </Button>
+                </span>
               </li>
             ))}
           </ul>
         )}
+        {error ? (
+          <p role="alert" className="mt-2 text-sm text-destructive">
+            {t('issuer.issuedList.downloadFailed', { reason: error })}
+          </p>
+        ) : null}
       </CardContent>
     </Card>
   );

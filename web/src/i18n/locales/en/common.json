@@ -87,7 +87,9 @@
     },
     "issuedList": {
       "title": "Issued credentials",
-      "empty": "None yet. Fill the form on the side to issue the first credential."
+      "empty": "None yet. Fill the form on the side to issue the first credential.",
+      "download": "Download PDF",
+      "downloadFailed": "Could not create the diploma: {{reason}}"
     }
   },
   "holder": {
@@ -152,6 +154,12 @@
       "accepted": "Accepted",
       "rejected": "Rejected: {{reason}}",
       "checkDuration": "Check took {{time}}."
+    },
+    "diplomaCard": {
+      "title": "Check a diploma PDF",
+      "description": "Upload the PDF to check the university signature.",
+      "valid": "Valid diploma",
+      "invalid": "Rejected: {{reason}}"
     }
   },
   "simulator": {

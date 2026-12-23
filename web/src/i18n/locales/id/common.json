@@ -87,7 +87,9 @@
     },
     "issuedList": {
       "title": "Kredensial yang diterbitkan",
-      "empty": "Belum ada. Isi form di samping untuk menerbitkan kredensial pertama."
+      "empty": "Belum ada. Isi form di samping untuk menerbitkan kredensial pertama.",
+      "download": "Unduh PDF",
+      "downloadFailed": "Gagal membuat ijazah: {{reason}}"
     }
   },
   "holder": {
@@ -152,6 +154,12 @@
       "accepted": "Diterima",
       "rejected": "Ditolak: {{reason}}",
       "checkDuration": "Pemeriksaan {{time}}."
+    },
+    "diplomaCard": {
+      "title": "Periksa PDF ijazah",
+      "description": "Unggah PDF untuk memeriksa signature universitas.",
+      "valid": "Ijazah valid",
+      "invalid": "Ditolak: {{reason}}"
     }
   },
   "simulator": {

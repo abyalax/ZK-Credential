@@ -11,6 +11,8 @@ Rule: every HTTP route has a CLI command (`docs/architecture/cli-first.md`).
 | `credential.issue`       | `issueCredential`  | `pnpm cli issue`              | `POST /api/issuer/credentials`                 | core         |
 | `credential.list-issued` | `listCredentials`  | `pnpm cli credentials`        | `GET /api/issuer/credentials`                  | core         |
 | `credential.list-held`   | `listCredentials`  | `pnpm cli credentials --mine` | `GET /api/holder/credentials`                  | core         |
+| `diploma.publish`        | `diplomas`         | `pnpm cli diploma-issue`      | `GET /api/issuer/credentials/:id/diploma`      | core         |
+| `diploma.verify`         | `diplomas`         | `pnpm cli diploma-verify`     | `POST /api/verifier/diplomas`                  | core         |
 | `proof.create`           | `generateProof`    | `pnpm cli prove`              | `POST /api/holder/proofs`                      | core         |
 | `challenge.issue`        | `issueChallenge`   | `pnpm cli challenge`          | `POST /api/verifier/challenges`                | core         |
 | `challenge.list`         | `listChallenges`   | `pnpm cli challenges`         | `GET /api/verifier/challenges`                 | core         |

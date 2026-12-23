@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { usePolling } from '../shared/hooks';
 import { PageHeader } from '../shared/PageHeader';
 import { ChallengeCard } from './ChallengeCard';
+import { DiplomaCard } from './DiplomaCard';
 import { refreshVerifierAtom } from './model';
 import { PolicyCard, PresentationCard } from './PresentationCard';
 
@@ -18,6 +19,7 @@ export function VerifierPage() {
         <div className="grid content-start gap-6">
           <PolicyCard />
           <ChallengeCard />
+          <DiplomaCard />
         </div>
         <PresentationCard />
       </div>

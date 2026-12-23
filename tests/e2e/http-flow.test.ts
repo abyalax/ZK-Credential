@@ -1,10 +1,12 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { RunSummary } from '../../src/application/index.js';
 import { defaultFeatureSet } from '../../src/domain/index.js';
-import { deployCredentialVerifierStack } from '../../src/infrastructure/index.js';
-import { type Container, createContainer, loadConfig } from '../../src/interfaces/composition/index.js';
+import { createInMemoryCredentialRepository, deployCredentialVerifierStack } from '../../src/infrastructure/index.js';
+import { type Container, createContainer, createDiplomaServices, loadConfig } from '../../src/interfaces/composition/index.js';
 import { createApp } from '../../src/interfaces/http/index.js';
 import { startLocalChain } from '../chain/support/local-chain.js';
 import { TestLifecycle } from '../support/lifecycle.js';
@@ -26,6 +28,7 @@ beforeAll(async () => {
   if (!owner) throw new Error('local chain has no accounts');
   const walletClient = chain.walletFor(owner);
   const deployed = await deployCredentialVerifierStack({ publicClient: chain.publicClient, walletClient });
+  const credentials = createInMemoryCredentialRepository();
   container = await createContainer(
     loadConfig({
       ISSUER_REGISTRY_ADDRESS: deployed.issuerRegistry,
@@ -33,12 +36,23 @@ beforeAll(async () => {
       ISSUER_PRIVATE_KEY: '33'.repeat(32),
     }),
     undefined,
-    { publicClient: chain.publicClient, walletClient },
+    { publicClient: chain.publicClient, walletClient, credentials },
   );
   lifecycle.track(container);
   await container.issuers.addIssuer(container.issuer.publicKey);
 
-  const { app } = await createApp({ services: container, features: defaultFeatureSet() });
+  const { app } = await createApp({
+    services: {
+      ...container,
+      diplomas: createDiplomaServices({
+        stateDir: join(tmpdir(), 'zk-e2e-diploma'),
+        issuer: container.issuer,
+        issuers: container.issuers,
+        credentials,
+      }),
+    },
+    features: defaultFeatureSet(),
+  });
   server = lifecycle.trackServer(
     await new Promise<Server>((resolve) => {
       const listening = app.listen(0, '127.0.0.1', () => resolve(listening));

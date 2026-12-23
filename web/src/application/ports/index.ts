@@ -1,6 +1,8 @@
 export type { AuthGateway, LoginResponse, SessionUser } from './auth-gateway';
 export type {
   Container,
+  DiplomaFile,
+  DiplomaVerdict,
   FeatureGateway,
   HolderGateway,
   IssueChallengeInput,

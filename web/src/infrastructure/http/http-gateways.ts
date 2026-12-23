@@ -1,5 +1,7 @@
 import type {
   AuthGateway,
+  DiplomaFile,
+  DiplomaVerdict,
   FeatureGateway,
   HolderGateway,
   IssuerGateway,
@@ -25,6 +27,7 @@ export const createHttpIssuer = (): IssuerGateway => ({
   profile: () => get<IssuerView>('/api/issuer'),
   issued: () => get<readonly CredentialView[]>('/api/issuer/credentials'),
   issue: (input) => post<Envelope<CredentialView, never>>('/api/issuer/credentials', input),
+  diploma: (id) => get<Envelope<DiplomaFile, string>>(`/api/issuer/credentials/${encodeURIComponent(id)}/diploma`),
 });
 
 export const createHttpHolder = (): HolderGateway => ({
@@ -33,6 +36,7 @@ export const createHttpHolder = (): HolderGateway => ({
 });
 
 export const createHttpVerifier = (): VerifierGateway => ({
+  verifyDiploma: (pdfBase64) => post<DiplomaVerdict>('/api/verifier/diplomas', { pdfBase64 }),
   challenges: () => get<readonly ChallengeView[]>('/api/verifier/challenges'),
   issueChallenge: (input) => post<ChallengeView>('/api/verifier/challenges', input),
   verify: (input) => post<Outcome & { durationMs: number }>('/api/verifier/verifications', input),

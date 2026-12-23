@@ -30,3 +30,19 @@ export const issueCredentialAtom = atom(null, async (get, set, input: IssueCrede
     set(issueStateAtom, failed(error));
   }
 });
+
+/** Fetches the signed PDF; returns the rejection code, or `undefined` once the file is saved. */
+export const downloadDiplomaAtom = atom(null, async (get, _set, credentialId: string): Promise<string | undefined> => {
+  try {
+    const result = await containerOf(get).issuer.diploma(credentialId);
+    if (!result.ok) return result.error;
+    const bytes = Uint8Array.from(atob(result.value.pdfBase64), (char) => char.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: result.value.fileName });
+    link.click();
+    URL.revokeObjectURL(url);
+    return;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+});

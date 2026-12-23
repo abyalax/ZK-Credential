@@ -8,7 +8,7 @@ import {
   loadP6GasReference,
   REPOSITORY_ROOT,
 } from '../../infrastructure/index.js';
-import { createContainer, loadConfig, loadFeatures, resolveStateDir } from '../composition/index.js';
+import { createContainer, createDiplomaServices, loadConfig, loadFeatures, resolveStateDir } from '../composition/index.js';
 import { loadHttpConfig } from './config.js';
 import { formatFeatureBanner } from './feature-banner.js';
 import { startHttpServer } from './server.js';
@@ -32,15 +32,20 @@ const { features, warnings } = loadFeatures(process.env);
 for (const warning of warnings) console.error(warning);
 
 const httpConfig = loadHttpConfig(process.env);
+const credentials = createFileCredentialRepository(join(stateDir, 'credentials.json'));
 const container = await createContainer(loadConfig(process.env), httpConfig.identity, {
   features,
   ...(gasReference ? { verifyCredentialGas: gasReference.verifyCredentialGas } : {}),
-  credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),
+  credentials,
   challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
   holderKeyring: createFileHolderKeyring(join(stateDir, 'holder.json')),
 });
 
-const server = await startHttpServer({ services: container, features, identityConfig: httpConfig.identity }, httpConfig);
+const diplomas = createDiplomaServices({ stateDir, issuer: container.issuer, issuers: container.issuers, credentials });
+const server = await startHttpServer(
+  { services: { ...container, diplomas }, features, identityConfig: httpConfig.identity },
+  httpConfig,
+);
 console.log(`ZK-Credential API on ${server.url}`);
 console.log(formatFeatureBanner(features));
 if (isEnabled(features, 'api-docs')) console.log(`API docs (Scalar): ${server.url}/api/docs`);

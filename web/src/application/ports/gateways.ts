@@ -18,11 +18,29 @@ import type {
 import type { Result } from '@/shared';
 import type { AuthGateway } from './auth-gateway.js';
 
+export interface DiplomaFile {
+  readonly fileName: string;
+  readonly pdfBase64: string;
+}
+
+export type DiplomaVerdict =
+  | {
+      readonly valid: true;
+      readonly issuer: string;
+      readonly fullName: string;
+      readonly studentNumber: string;
+      readonly degree: string;
+      readonly graduationDate: string;
+      readonly gpa: number;
+    }
+  | { readonly valid: false; readonly reason: string };
+
 /** Everything the UI needs from the server. Protocol rejections are normal results, not errors. */
 export interface IssuerGateway {
   profile(): Promise<IssuerView>;
   issued(): Promise<readonly CredentialView[]>;
   issue(input: IssueCredentialInput): Promise<Result<CredentialView, IssueCredentialError>>;
+  diploma(credentialId: string): Promise<Result<DiplomaFile, string>>;
 }
 
 export interface HolderGateway {
@@ -38,6 +56,7 @@ export interface IssueChallengeInput {
 export interface VerifierGateway {
   challenges(): Promise<readonly ChallengeView[]>;
   issueChallenge(input: IssueChallengeInput): Promise<ChallengeView>;
+  verifyDiploma(pdfBase64: string): Promise<DiplomaVerdict>;
   verify(input: VerifyInput): Promise<Outcome & { readonly durationMs: number }>;
 }
 
