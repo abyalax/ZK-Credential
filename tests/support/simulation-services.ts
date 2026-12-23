@@ -2,18 +2,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   type Clock,
+  type CredentialUseCaseDeps,
   type HolderKeyring,
   listScenarios,
-  makeGenerateProof,
   makeGetIssuerProfile,
-  makeIssueChallenge,
-  makeIssueCredential,
   makeListChallenges,
   makeListCredentials,
   makeResolveFeatures,
   makeRunScenario,
-  makeVerifyCredential,
   type ProofEngine,
+  wireCoreUseCases,
 } from '@zk-credential/core/src/application/index.js';
 import type { FeatureSet, HolderKeys, Issuer, Proof } from '@zk-credential/core/src/domain/index.js';
 import {
@@ -98,6 +96,10 @@ export interface SimulationServices {
   readonly features: FeatureSet;
 }
 
+/** Wires the credential use cases to the simulation ports, signing with the fake signer. */
+const wireSimulationUseCases = (ports: Omit<CredentialUseCaseDeps, 'signer'>) =>
+  wireCoreUseCases({ ...ports, signer: createFakeSigner() });
+
 /** The HTTP slice of the container, wired to in-memory adapters and the binding fake engine. */
 export const createSimulationServices = (
   overrides: Partial<HttpServices> = {},
@@ -112,10 +114,14 @@ export const createSimulationServices = (
   const proofEngine = createBindingFakeEngine();
   const holderKeyring: HolderKeyring = { current: async () => simulationHolder, generate: async () => attackerHolder };
 
-  const issueCredential = makeIssueCredential({ credentials, issuers, signer: createFakeSigner(), clock, randomness });
-  const issueChallenge = makeIssueChallenge({ challenges, clock, randomness });
-  const generateProof = makeGenerateProof({ credentials, proofEngine });
-  const verifyCredential = makeVerifyCredential({ challenges, issuers, proofEngine, clock });
+  const { issueCredential, issueChallenge, generateProof, verifyCredential } = wireSimulationUseCases({
+    credentials,
+    issuers,
+    challenges,
+    proofEngine,
+    clock,
+    randomness,
+  });
   const runClock: Clock = clock;
 
   return {

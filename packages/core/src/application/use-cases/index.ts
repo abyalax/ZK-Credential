@@ -30,3 +30,4 @@ export type { VerifyCredentialDeps, VerifyCredentialInput } from './verify-crede
 export { makeVerifyCredential } from './verify-credential.js';
 export type { VerifyDiplomaDeps, VerifyDiplomaError } from './verify-diploma.js';
 export { makeVerifyDiploma } from './verify-diploma.js';
+export { type CredentialUseCaseDeps, wireCoreUseCases } from './wire-use-cases.js';

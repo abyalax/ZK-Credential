@@ -1,11 +1,9 @@
 import {
   type CredentialSigner,
+  type CredentialUseCaseDeps,
   type DisclosureControl,
-  makeGenerateProof,
-  makeIssueChallenge,
-  makeIssueCredential,
-  makeVerifyCredential,
   type ProofEngine,
+  wireCoreUseCases,
 } from '@zk-credential/core/src/application/index.js';
 import {
   asVerifierId,
@@ -61,6 +59,10 @@ const withDefaultParties = (options: HarnessOptions) => ({
 
 const disclosureDeps = (options: HarnessOptions) => (options.disclosure ? { disclosure: options.disclosure } : {});
 
+/** Wires the credential use cases to the harness ports, with the disclosure control the options choose. */
+const wireHarnessUseCases = (ports: Omit<CredentialUseCaseDeps, 'disclosure'>, options: HarnessOptions) =>
+  wireCoreUseCases({ ...ports, ...disclosureDeps(options) });
+
 /** Wires the use cases to in-memory adapters and fakes, as a composition root would. */
 export const createHarness = (options: HarnessOptions = {}) => {
   const clock = createFakeClock();
@@ -71,10 +73,10 @@ export const createHarness = (options: HarnessOptions = {}) => {
   const issuers = createStaticIssuerRegistry([issuer]);
   const { proofEngine = createFakeProofEngine(), signer = createFakeSigner() } = options;
 
-  const issueCredential = makeIssueCredential({ credentials, issuers, signer, clock, randomness });
-  const issueChallenge = makeIssueChallenge({ challenges, clock, randomness });
-  const generateProof = makeGenerateProof({ credentials, proofEngine, ...disclosureDeps(options) });
-  const verifyCredential = makeVerifyCredential({ challenges, issuers, proofEngine, clock });
+  const { issueCredential, issueChallenge, generateProof, verifyCredential } = wireHarnessUseCases(
+    { credentials, issuers, signer, challenges, proofEngine, clock, randomness },
+    options,
+  );
 
   /** Issues a credential with the given GPA and returns its id. */
   const issueTestCredential = async (gpaScaled = 375) => {

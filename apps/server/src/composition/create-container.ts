@@ -11,15 +11,12 @@ import type {
 } from '@zk-credential/core/src/application/index.js';
 import {
   listScenarios,
-  makeGenerateProof,
   makeGetIssuerProfile,
-  makeIssueChallenge,
-  makeIssueCredential,
   makeListChallenges,
   makeListCredentials,
   makeResolveFeatures,
   makeRunScenario,
-  makeVerifyCredential,
+  wireCoreUseCases,
 } from '@zk-credential/core/src/application/index.js';
 import type { FeatureSet, Issuer } from '@zk-credential/core/src/domain/index.js';
 import { asIssuerId, defaultFeatureSet, isEnabled } from '@zk-credential/core/src/domain/index.js';
@@ -95,10 +92,16 @@ export const disclosureFor = (features: FeatureSet, control: DisclosureControl |
 const wireUseCases = (parts: UseCaseParts) => {
   const { issuer, issuers, signer, proofEngine, credentials, challenges, holderKeyring, clock, randomness } = parts;
   const { verifyCredentialGas, disclosure, features } = parts;
-  const issueCredential = makeIssueCredential({ credentials, issuers, signer, clock, randomness });
-  const issueChallenge = makeIssueChallenge({ challenges, clock, randomness });
-  const generateProof = makeGenerateProof({ credentials, proofEngine, ...(disclosure ? { disclosure } : {}) });
-  const verifyCredential = makeVerifyCredential({ challenges, issuers, proofEngine, clock });
+  const { issueCredential, issueChallenge, generateProof, verifyCredential } = wireCoreUseCases({
+    credentials,
+    issuers,
+    signer,
+    challenges,
+    proofEngine,
+    clock,
+    randomness,
+    ...(disclosure ? { disclosure } : {}),
+  });
   return {
     issuer,
     clock,
