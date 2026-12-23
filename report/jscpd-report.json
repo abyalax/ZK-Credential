@@ -2,383 +2,41 @@
   "duplicates": [
     {
       "firstFile": {
-        "end": 81,
+        "end": 100,
         "endLoc": {
-          "column": 89,
-          "line": 81,
-          "position": 3646
-        },
-        "name": "apps\\cli\\src\\command\\commands\\diploma.ts",
-        "start": 78,
-        "startLoc": {
-          "column": 16,
-          "line": 78,
-          "position": 3500
-        }
-      },
-      "format": "typescript",
-      "fragment": "        return 2;\n      }\n      const { issuer, signed } = result.value;\n      const { fullName, studentNumber, degree, graduationDate, gpa } = signed.credential;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 36,
-        "endLoc": {
-          "column": 87,
-          "line": 36,
-          "position": 1820
-        },
-        "name": "apps\\server\\src\\http\\routes\\diploma.ts",
-        "start": 33,
-        "startLoc": {
-          "column": 12,
-          "line": 33,
-          "position": 1680
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 41,
-        "endLoc": {
-          "column": 89,
-          "line": 41,
-          "position": 1359
+          "column": 29,
+          "line": 100,
+          "position": 3578
         },
         "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 37,
-        "startLoc": {
-          "column": 38,
-          "line": 37,
-          "position": 1159
-        }
-      },
-      "format": "typescript",
-      "fragment": "  description: 'Create a user account',\n  feature: 'auth',\n  run: async (args, context, io) => {\n    const username = requireFlag(args, 'username');\n    const role = requireFlag(args, 'role') as 'admin' | 'issuer' | 'holder' | 'verifier';",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 75,
-        "endLoc": {
-          "column": 89,
-          "line": 75,
-          "position": 2385
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 71,
+        "start": 94,
         "startLoc": {
           "column": 35,
-          "line": 71,
-          "position": 2185
-        }
-      },
-      "tokens": 45
-    },
-    {
-      "firstFile": {
-        "end": 50,
-        "endLoc": {
-          "column": 16,
-          "line": 50,
-          "position": 1672
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 45,
-        "startLoc": {
-          "column": 67,
-          "line": 45,
-          "position": 1550
+          "line": 94,
+          "position": 3408
         }
       },
       "format": "typescript",
-      "fragment": "      const result = await identity.createUser({ username, password, role });\n      if (!result.ok) {\n        io.stderr(`Error: ${result.error}`);\n        return 1;\n      }\n      io.stdout(`User created: ${result.value.username} (${result.value.role})`);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 83,
-        "endLoc": {
-          "column": 16,
-          "line": 83,
-          "position": 2637
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 78,
-        "startLoc": {
-          "column": 58,
-          "line": 78,
-          "position": 2515
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 50,
-        "endLoc": {
-          "column": 16,
-          "line": 50,
-          "position": 1672
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 45,
-        "startLoc": {
-          "column": 74,
-          "line": 45,
-          "position": 1557
-        }
-      },
-      "format": "typescript",
-      "fragment": "      const result = await identity.createUser({ username, password, role });\n      if (!result.ok) {\n        io.stderr(`Error: ${result.error}`);\n        return 1;\n      }\n      io.stdout(`User created: ${result.value.username} (${result.value.role})`);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 102,
-        "endLoc": {
-          "column": 16,
-          "line": 102,
-          "position": 3214
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 97,
-        "startLoc": {
-          "column": 81,
-          "line": 97,
-          "position": 3099
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 50,
-        "endLoc": {
-          "column": 16,
-          "line": 50,
-          "position": 1672
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 45,
-        "startLoc": {
-          "column": 74,
-          "line": 45,
-          "position": 1557
-        }
-      },
-      "format": "typescript",
-      "fragment": "      const result = await identity.createUser({ username, password, role });\n      if (!result.ok) {\n        io.stderr(`Error: ${result.error}`);\n        return 1;\n      }\n      io.stdout(`User created: ${result.value.username} (${result.value.role})`);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 121,
-        "endLoc": {
-          "column": 16,
-          "line": 121,
-          "position": 3758
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 116,
-        "startLoc": {
-          "column": 79,
-          "line": 116,
-          "position": 3643
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 50,
-        "endLoc": {
-          "column": 16,
-          "line": 50,
-          "position": 1672
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 45,
-        "startLoc": {
-          "column": 74,
-          "line": 45,
-          "position": 1557
-        }
-      },
-      "format": "typescript",
-      "fragment": "      const result = await identity.createUser({ username, password, role });\n      if (!result.ok) {\n        io.stderr(`Error: ${result.error}`);\n        return 1;\n      }\n      io.stdout(`User created: ${result.value.username} (${result.value.role})`);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 141,
-        "endLoc": {
-          "column": 16,
-          "line": 141,
-          "position": 4366
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 136,
-        "startLoc": {
-          "column": 74,
-          "line": 136,
-          "position": 4251
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 50,
-        "endLoc": {
-          "column": 16,
-          "line": 50,
-          "position": 1672
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 45,
-        "startLoc": {
-          "column": 74,
-          "line": 45,
-          "position": 1557
-        }
-      },
-      "format": "typescript",
-      "fragment": "      const result = await identity.createUser({ username, password, role });\n      if (!result.ok) {\n        io.stderr(`Error: ${result.error}`);\n        return 1;\n      }\n      io.stdout(`User created: ${result.value.username} (${result.value.role})`);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 160,
-        "endLoc": {
-          "column": 16,
-          "line": 160,
-          "position": 4905
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 155,
-        "startLoc": {
-          "column": 62,
-          "line": 155,
-          "position": 4790
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 97,
-        "endLoc": {
-          "column": 69,
-          "line": 97,
-          "position": 3087
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 91,
-        "startLoc": {
-          "column": 39,
-          "line": 91,
-          "position": 2836
-        }
-      },
-      "format": "typescript",
-      "fragment": "  description: 'Disable a user account',\n  feature: 'auth',\n  run: async (args, context, io) => {\n    const username = requireFlag(args, 'username');\n\n    return await withIdentityContainer(context, async (identity) => {\n      const result = await identity.setUserStatus({ username, status: 'disabled' });",
+      "fragment": "  identityCommand(name, description, async (args, context, io) => {\n    const username = requireFlag(args, 'username');\n\n    return runIdentityAction(\n      context,\n      io,\n      (identity) => identity.setUserStatus({ username, status }),",
       "isNew": false,
       "kind": "exact",
       "lines": 7,
       "secondFile": {
-        "end": 116,
+        "end": 126,
         "endLoc": {
-          "column": 69,
-          "line": 116,
-          "position": 3633
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 110,
-        "startLoc": {
-          "column": 38,
-          "line": 110,
-          "position": 3382
-        }
-      },
-      "tokens": 52
-    },
-    {
-      "firstFile": {
-        "end": 97,
-        "endLoc": {
-          "column": 36,
-          "line": 97,
-          "position": 3054
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 91,
-        "startLoc": {
-          "column": 39,
-          "line": 91,
-          "position": 2836
-        }
-      },
-      "format": "typescript",
-      "fragment": "  description: 'Disable a user account',\n  feature: 'auth',\n  run: async (args, context, io) => {\n    const username = requireFlag(args, 'username');\n\n    return await withIdentityContainer(context, async (identity) => {\n      const result = await identity.setUserStatus({ username, status: 'disabled' });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 155,
-        "endLoc": {
-          "column": 36,
-          "line": 155,
-          "position": 4764
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 149,
-        "startLoc": {
-          "column": 47,
-          "line": 149,
-          "position": 4546
-        }
-      },
-      "tokens": 45
-    },
-    {
-      "firstFile": {
-        "end": 77,
-        "endLoc": {
-          "column": 22,
-          "line": 77,
-          "position": 3317
-        },
-        "name": "apps\\cli\\src\\context.ts",
-        "start": 68,
-        "startLoc": {
-          "column": 12,
-          "line": 68,
-          "position": 2941
-        }
-      },
-      "format": "typescript",
-      "fragment": "    runBench,\n    openReadSlice: () => ({\n      listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),\n      listChallenges: makeListChallenges({\n        challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),\n        clock: systemClock,\n      }),\n    }),\n    openContainer: () =>\n      createContainer(loadConfig(env), undefined, {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 10,
-      "secondFile": {
-        "end": 64,
-        "endLoc": {
-          "column": 22,
-          "line": 64,
-          "position": 2546
-        },
-        "name": "tests\\e2e\\cli-flow.test.ts",
-        "start": 55,
-        "startLoc": {
           "column": 27,
-          "line": 55,
-          "position": 2170
+          "line": 126,
+          "position": 4546
+        },
+        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
+        "start": 120,
+        "startLoc": {
+          "column": 88,
+          "line": 120,
+          "position": 4386
         }
       },
-      "tokens": 61
+      "tokens": 34
     },
     {
       "firstFile": {
@@ -493,120 +151,6 @@
         }
       },
       "tokens": 33
-    },
-    {
-      "firstFile": {
-        "end": 11,
-        "endLoc": {
-          "column": 2,
-          "line": 11,
-          "position": 608
-        },
-        "name": "apps\\server\\src\\http\\routes\\diploma.ts",
-        "start": 5,
-        "startLoc": {
-          "column": 56,
-          "line": 5,
-          "position": 332
-        }
-      },
-      "format": "typescript",
-      "fragment": "import { requirePermission } from '../identity/index.js';\nimport type { HttpServices } from '../services.js';\n\nconst withPermission = (services: HttpServices, permission: Permission) => (req: Request, res: Response, next: NextFunction) => {\n  if (services.identity) return requirePermission(permission)(req, res, next);\n  next();\n};",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 19,
-        "endLoc": {
-          "column": 2,
-          "line": 19,
-          "position": 830
-        },
-        "name": "apps\\server\\src\\http\\routes\\verifier.ts",
-        "start": 13,
-        "startLoc": {
-          "column": 64,
-          "line": 13,
-          "position": 554
-        }
-      },
-      "tokens": 62
-    },
-    {
-      "firstFile": {
-        "end": 21,
-        "endLoc": {
-          "column": 5,
-          "line": 21,
-          "position": 855
-        },
-        "name": "apps\\server\\src\\http\\routes\\runs.ts",
-        "start": 16,
-        "startLoc": {
-          "column": 16,
-          "line": 16,
-          "position": 712
-        }
-      },
-      "format": "typescript",
-      "fragment": "    '/scenarios',\n    (req, res, next) => {\n      if (services.identity) return requirePermission('simulation:run')(req, res, next);\n      next();\n    },\n    (_req, res) => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 33,
-        "endLoc": {
-          "column": 5,
-          "line": 33,
-          "position": 1145
-        },
-        "name": "apps\\server\\src\\http\\routes\\runs.ts",
-        "start": 28,
-        "startLoc": {
-          "column": 11,
-          "line": 28,
-          "position": 1002
-        }
-      },
-      "tokens": 36
-    },
-    {
-      "firstFile": {
-        "end": 26,
-        "endLoc": {
-          "column": 4,
-          "line": 26,
-          "position": 1003
-        },
-        "name": "apps\\server\\src\\http\\server.ts",
-        "start": 22,
-        "startLoc": {
-          "column": 13,
-          "line": 22,
-          "position": 815
-        }
-      },
-      "format": "typescript",
-      "fragment": "  new Promise((resolve, reject) => {\n    server.close((error) => (error ? reject(error) : resolve()));\n    // Open SSE streams would keep `close` waiting forever.\n    server.closeAllConnections();\n  });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 30,
-        "endLoc": {
-          "column": 10,
-          "line": 30,
-          "position": 970
-        },
-        "name": "tests\\support\\lifecycle.ts",
-        "start": 27,
-        "startLoc": {
-          "column": 25,
-          "line": 27,
-          "position": 824
-        }
-      },
-      "tokens": 38
     },
     {
       "firstFile": {
@@ -838,94 +382,18 @@
     },
     {
       "firstFile": {
-        "end": 14,
-        "endLoc": {
-          "column": 31,
-          "line": 14,
-          "position": 687
-        },
-        "name": "apps\\web\\src\\domain\\features.ts",
-        "start": 7,
-        "startLoc": {
-          "column": 47,
-          "line": 7,
-          "position": 490
-        }
-      },
-      "format": "typescript",
-      "fragment": "export type FeatureName = (typeof FEATURE_NAMES)[number];\n\nexport type FeatureScope = 'server' | 'client' | 'both';\n\nexport interface FeatureDefinition {\n  readonly name: FeatureName;\n  readonly default: boolean;\n  readonly scope: FeatureScope;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 8,
-      "secondFile": {
-        "end": 10,
-        "endLoc": {
-          "column": 31,
-          "line": 10,
-          "position": 447
-        },
-        "name": "packages\\core\\src\\domain\\feature\\feature-name.ts",
-        "start": 3,
-        "startLoc": {
-          "column": 42,
-          "line": 3,
-          "position": 250
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 56,
-        "endLoc": {
-          "column": 5,
-          "line": 56,
-          "position": 2342
-        },
-        "name": "apps\\web\\src\\domain\\features.ts",
-        "start": 53,
-        "startLoc": {
-          "column": 0,
-          "line": 53,
-          "position": 2191
-        }
-      },
-      "format": "typescript",
-      "fragment": "const TRUE_VALUES: ReadonlySet<string> = new Set(['on', 'true', '1']);\nconst FALSE_VALUES: ReadonlySet<string> = new Set(['off', 'false', '0']);\n\nconst parseValue = (text: string): boolean | undefined => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 14,
-        "endLoc": {
-          "column": 6,
-          "line": 14,
-          "position": 589
-        },
-        "name": "packages\\core\\src\\domain\\feature\\overrides.ts",
-        "start": 11,
-        "startLoc": {
-          "column": 0,
-          "line": 11,
-          "position": 437
-        }
-      },
-      "tokens": 40
-    },
-    {
-      "firstFile": {
-        "end": 81,
+        "end": 71,
         "endLoc": {
           "column": 15,
-          "line": 81,
-          "position": 3438
+          "line": 71,
+          "position": 2916
         },
         "name": "apps\\web\\src\\domain\\features.ts",
-        "start": 74,
+        "start": 64,
         "startLoc": {
           "column": 36,
-          "line": 74,
-          "position": 3152
+          "line": 64,
+          "position": 2630
         }
       },
       "format": "typescript",
@@ -952,18 +420,18 @@
     },
     {
       "firstFile": {
-        "end": 96,
+        "end": 86,
         "endLoc": {
           "column": 41,
-          "line": 96,
-          "position": 4118
+          "line": 86,
+          "position": 3596
         },
         "name": "apps\\web\\src\\domain\\features.ts",
-        "start": 92,
+        "start": 82,
         "startLoc": {
           "column": 50,
-          "line": 92,
-          "position": 3979
+          "line": 82,
+          "position": 3457
         }
       },
       "format": "typescript",
@@ -1104,56 +572,18 @@
     },
     {
       "firstFile": {
-        "end": 31,
-        "endLoc": {
-          "column": 16,
-          "line": 31,
-          "position": 1020
-        },
-        "name": "apps\\web\\src\\domain\\run-event.ts",
-        "start": 19,
-        "startLoc": {
-          "column": 52,
-          "line": 19,
-          "position": 649
-        }
-      },
-      "format": "typescript",
-      "fragment": "export type KnownStep = (typeof KNOWN_STEPS)[number];\n\nexport type StepStatus = 'started' | 'completed' | 'rejected';\n\n/** Public values only; see the allowlist below. */\nexport type EventData = Readonly<Record<string, string | number>>;\n\nexport interface RunEvent {\n  readonly runId: string;\n  /** Order of emission, used by the client to restore order. */\n  readonly seq: number;\n  readonly node: NodeId;\n  readonly step: KnownStep | (string & {});",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 13,
-      "secondFile": {
-        "end": 14,
-        "endLoc": {
-          "column": 16,
-          "line": 14,
-          "position": 563
-        },
-        "name": "packages\\core\\src\\application\\simulation\\run-event.ts",
-        "start": 5,
-        "startLoc": {
-          "column": 66,
-          "line": 5,
-          "position": 223
-        }
-      },
-      "tokens": 49
-    },
-    {
-      "firstFile": {
-        "end": 42,
+        "end": 39,
         "endLoc": {
           "column": 6,
-          "line": 42,
-          "position": 1427
+          "line": 39,
+          "position": 1385
         },
         "name": "apps\\web\\src\\domain\\run-event.ts",
-        "start": 31,
+        "start": 28,
         "startLoc": {
           "column": 42,
-          "line": 31,
-          "position": 1046
+          "line": 28,
+          "position": 1004
         }
       },
       "format": "typescript",
@@ -1253,82 +683,6 @@
         }
       },
       "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 48,
-        "endLoc": {
-          "column": 7,
-          "line": 48,
-          "position": 1421
-        },
-        "name": "apps\\web\\src\\infrastructure\\http\\client.ts",
-        "start": 44,
-        "startLoc": {
-          "column": 17,
-          "line": 44,
-          "position": 1274
-        }
-      },
-      "format": "typescript",
-      "fragment": "  const response = await fetch(path, {\n    ...init,\n    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...init?.headers },\n  });\n  const body = await parseBody(response);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 59,
-        "endLoc": {
-          "column": 11,
-          "line": 59,
-          "position": 1848
-        },
-        "name": "apps\\web\\src\\infrastructure\\http\\client.ts",
-        "start": 55,
-        "startLoc": {
-          "column": 26,
-          "line": 55,
-          "position": 1685
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 69,
-        "endLoc": {
-          "column": 5,
-          "line": 69,
-          "position": 2339
-        },
-        "name": "apps\\web\\src\\infrastructure\\http\\client.ts",
-        "start": 65,
-        "startLoc": {
-          "column": 12,
-          "line": 65,
-          "position": 2139
-        }
-      },
-      "format": "typescript",
-      "fragment": "    } catch {\n      // Refresh failed, throw original error\n      const code = (body as { error?: string } | undefined)?.error ?? `HTTP_${response.status}`;\n      throw new HttpError(response.status, code);\n    }",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 75,
-        "endLoc": {
-          "column": 3,
-          "line": 75,
-          "position": 2513
-        },
-        "name": "apps\\web\\src\\infrastructure\\http\\client.ts",
-        "start": 72,
-        "startLoc": {
-          "column": 20,
-          "line": 72,
-          "position": 2365
-        }
-      },
-      "tokens": 37
     },
     {
       "firstFile": {
@@ -1446,18 +800,18 @@
     },
     {
       "firstFile": {
-        "end": 20,
+        "end": 22,
         "endLoc": {
           "column": 41,
-          "line": 20,
-          "position": 861
+          "line": 22,
+          "position": 1006
         },
         "name": "apps\\web\\tests\\boundaries.test.ts",
-        "start": 18,
+        "start": 20,
         "startLoc": {
           "column": 2,
-          "line": 18,
-          "position": 747
+          "line": 20,
+          "position": 892
         }
       },
       "format": "typescript",
@@ -1484,18 +838,18 @@
     },
     {
       "firstFile": {
-        "end": 40,
+        "end": 42,
         "endLoc": {
           "column": 3,
-          "line": 40,
-          "position": 1642
+          "line": 42,
+          "position": 1787
         },
         "name": "apps\\web\\tests\\boundaries.test.ts",
-        "start": 35,
+        "start": 37,
         "startLoc": {
           "column": 68,
-          "line": 35,
-          "position": 1534
+          "line": 37,
+          "position": 1679
         }
       },
       "format": "typescript",
@@ -1504,97 +858,21 @@
       "kind": "exact",
       "lines": 6,
       "secondFile": {
-        "end": 50,
+        "end": 48,
         "endLoc": {
           "column": 1,
-          "line": 50,
-          "position": 2074
+          "line": 48,
+          "position": 2058
         },
         "name": "tests\\unit\\architecture\\boundaries.test.ts",
-        "start": 45,
+        "start": 43,
         "startLoc": {
           "column": 64,
-          "line": 45,
-          "position": 1976
+          "line": 43,
+          "position": 1960
         }
       },
       "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 40,
-        "endLoc": {
-          "column": 3,
-          "line": 40,
-          "position": 1642
-        },
-        "name": "apps\\web\\tests\\boundaries.test.ts",
-        "start": 35,
-        "startLoc": {
-          "column": 68,
-          "line": 35,
-          "position": 1534
-        }
-      },
-      "format": "typescript",
-      "fragment": "          .filter((spec) => banned.includes(targetLayer(spec) ?? ''))\n          .map((spec) => `${file} -> ${spec}`),\n      );\n      expect(violations).toEqual([]);\n    });\n  }",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 31,
-        "endLoc": {
-          "column": 3,
-          "line": 31,
-          "position": 1482
-        },
-        "name": "tests\\unit\\architecture\\measurement-isolation.test.ts",
-        "start": 26,
-        "startLoc": {
-          "column": 10,
-          "line": 26,
-          "position": 1374
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 40,
-        "endLoc": {
-          "column": 3,
-          "line": 40,
-          "position": 1642
-        },
-        "name": "apps\\web\\tests\\boundaries.test.ts",
-        "start": 35,
-        "startLoc": {
-          "column": 67,
-          "line": 35,
-          "position": 1533
-        }
-      },
-      "format": "typescript",
-      "fragment": "          .filter((spec) => banned.includes(targetLayer(spec) ?? ''))\n          .map((spec) => `${file} -> ${spec}`),\n      );\n      expect(violations).toEqual([]);\n    });\n  }",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 29,
-        "endLoc": {
-          "column": 3,
-          "line": 29,
-          "position": 1082
-        },
-        "name": "tests\\unit\\architecture\\no-flags-in-core.test.ts",
-        "start": 24,
-        "startLoc": {
-          "column": 51,
-          "line": 24,
-          "position": 973
-        }
-      },
-      "tokens": 33
     },
     {
       "firstFile": {
@@ -1674,18 +952,18 @@
     },
     {
       "firstFile": {
-        "end": 28,
+        "end": 32,
         "endLoc": {
           "column": 5,
-          "line": 28,
-          "position": 1025
+          "line": 32,
+          "position": 1236
         },
         "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 24,
+        "start": 28,
         "startLoc": {
           "column": 25,
-          "line": 24,
-          "position": 930
+          "line": 28,
+          "position": 1141
         }
       },
       "format": "typescript",
@@ -1694,135 +972,59 @@
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 77,
+        "end": 81,
         "endLoc": {
           "column": 5,
-          "line": 77,
-          "position": 3346
+          "line": 81,
+          "position": 3511
         },
         "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 73,
+        "start": 77,
         "startLoc": {
           "column": 51,
-          "line": 73,
-          "position": 3251
+          "line": 77,
+          "position": 3416
         }
       },
       "tokens": 31
     },
     {
       "firstFile": {
-        "end": 42,
-        "endLoc": {
-          "column": 73,
-          "line": 42,
-          "position": 1950
-        },
-        "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 40,
-        "startLoc": {
-          "column": 91,
-          "line": 40,
-          "position": 1814
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('replays the recorded events in order under a fresh run id, then the recorded summary', async () => {\n    const runs = createReplayRuns(recordings);\n    const { runId } = await runs.start({ configuration: 'B4', scenarioId: 'replay-same-proof' });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 61,
-        "endLoc": {
-          "column": 73,
-          "line": 61,
-          "position": 2836
-        },
-        "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 59,
-        "startLoc": {
-          "column": 84,
-          "line": 59,
-          "position": 2700
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 42,
-        "endLoc": {
-          "column": 73,
-          "line": 42,
-          "position": 1950
-        },
-        "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 40,
-        "startLoc": {
-          "column": 91,
-          "line": 40,
-          "position": 1814
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('replays the recorded events in order under a fresh run id, then the recorded summary', async () => {\n    const runs = createReplayRuns(recordings);\n    const { runId } = await runs.start({ configuration: 'B4', scenarioId: 'replay-same-proof' });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 95,
-        "endLoc": {
-          "column": 73,
-          "line": 95,
-          "position": 4530
-        },
-        "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 93,
-        "startLoc": {
-          "column": 80,
-          "line": 93,
-          "position": 4394
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 62,
+        "end": 66,
         "endLoc": {
           "column": 27,
-          "line": 62,
-          "position": 2885
+          "line": 66,
+          "position": 3050
         },
         "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 59,
+        "start": 63,
         "startLoc": {
-          "column": 92,
-          "line": 59,
-          "position": 2708
+          "column": 84,
+          "line": 63,
+          "position": 2911
         }
       },
       "format": "typescript",
-      "fragment": "  it('paces the replay with the recorded gaps instead of dumping everything at once', async () => {\n    const runs = createReplayRuns(recordings);\n    const { runId } = await runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' });\n    const seen = collect();",
+      "fragment": "  it('paces the replay with the recorded gaps instead of dumping everything at once', async () => {\n    const runs = createReplayRuns(recordings);\n    const { runId } = await startValidRun(runs);\n    const seen = collect();",
       "isNew": false,
       "kind": "exact",
       "lines": 4,
       "secondFile": {
-        "end": 96,
+        "end": 100,
         "endLoc": {
           "column": 27,
-          "line": 96,
-          "position": 4579
+          "line": 100,
+          "position": 4560
         },
         "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 93,
+        "start": 97,
         "startLoc": {
-          "column": 88,
-          "line": 93,
-          "position": 4402
+          "column": 80,
+          "line": 97,
+          "position": 4421
         }
       },
-      "tokens": 40
+      "tokens": 32
     },
     {
       "firstFile": {
@@ -2606,18 +1808,18 @@
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 26,
+        "end": 28,
         "endLoc": {
           "column": 40,
-          "line": 26,
-          "position": 1266
+          "line": 28,
+          "position": 1330
         },
         "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
-        "start": 22,
+        "start": 24,
         "startLoc": {
           "column": 67,
-          "line": 22,
-          "position": 1123
+          "line": 24,
+          "position": 1187
         }
       },
       "tokens": 38
@@ -2700,231 +1902,269 @@
     },
     {
       "firstFile": {
-        "end": 20,
+        "end": 22,
         "endLoc": {
-          "column": 48,
-          "line": 20,
-          "position": 1054
+          "column": 33,
+          "line": 22,
+          "position": 1118
         },
         "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
-        "start": 18,
+        "start": 19,
         "startLoc": {
           "column": 99,
-          "line": 18,
-          "position": 898
+          "line": 19,
+          "position": 940
         }
       },
       "format": "typescript",
-      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));\n    if (!existing) return err('USER_NOT_FOUND');",
+      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');\n    if (!found.ok) return err(found.error);\n    const existing = found.value;",
       "isNew": false,
       "kind": "exact",
-      "lines": 3,
+      "lines": 4,
       "secondFile": {
-        "end": 19,
+        "end": 20,
         "endLoc": {
-          "column": 48,
-          "line": 19,
-          "position": 871
+          "column": 33,
+          "line": 20,
+          "position": 895
         },
         "name": "packages\\core\\src\\application\\identity\\revoke-sessions.ts",
         "start": 17,
         "startLoc": {
           "column": 79,
           "line": 17,
-          "position": 715
+          "position": 717
         }
       },
-      "tokens": 33
+      "tokens": 43
     },
     {
       "firstFile": {
-        "end": 22,
+        "end": 24,
         "endLoc": {
           "column": 9,
-          "line": 22,
-          "position": 1065
+          "line": 24,
+          "position": 1129
         },
         "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
-        "start": 18,
+        "start": 19,
         "startLoc": {
           "column": 99,
-          "line": 18,
-          "position": 898
+          "line": 19,
+          "position": 940
         }
       },
       "format": "typescript",
-      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));\n    if (!existing) return err('USER_NOT_FOUND');\n\n    const evaluated = evaluatePassword(input.newPassword, existing.user.username);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 21,
-        "endLoc": {
-          "column": 9,
-          "line": 21,
-          "position": 959
-        },
-        "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
-        "start": 17,
-        "startLoc": {
-          "column": 88,
-          "line": 17,
-          "position": 792
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 22,
-        "endLoc": {
-          "column": 9,
-          "line": 22,
-          "position": 1065
-        },
-        "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
-        "start": 18,
-        "startLoc": {
-          "column": 99,
-          "line": 18,
-          "position": 898
-        }
-      },
-      "format": "typescript",
-      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));\n    if (!existing) return err('USER_NOT_FOUND');\n\n    const evaluated = evaluatePassword(input.newPassword, existing.user.username);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 21,
-        "endLoc": {
-          "column": 9,
-          "line": 21,
-          "position": 941
-        },
-        "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
-        "start": 17,
-        "startLoc": {
-          "column": 98,
-          "line": 17,
-          "position": 774
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 22,
-        "endLoc": {
-          "column": 21,
-          "line": 22,
-          "position": 1005
-        },
-        "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
-        "start": 17,
-        "startLoc": {
-          "column": 88,
-          "line": 17,
-          "position": 792
-        }
-      },
-      "format": "typescript",
-      "fragment": "  async (input: { username: string; role: Role }): Promise<Result<User, SetUserRoleError>> => {\n    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));\n    if (!existing) return err('USER_NOT_FOUND');\n\n    const now = deps.clock.now();\n    await deps.users.updateRole(existing.user.id, input.role, now);",
+      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');\n    if (!found.ok) return err(found.error);\n    const existing = found.value;\n\n    const evaluated = evaluatePassword(input.newPassword, existing.user.username);",
       "isNew": false,
       "kind": "exact",
       "lines": 6,
       "secondFile": {
-        "end": 22,
+        "end": 23,
         "endLoc": {
-          "column": 21,
-          "line": 22,
-          "position": 987
+          "column": 9,
+          "line": 23,
+          "position": 1018
         },
-        "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
-        "start": 17,
+        "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
+        "start": 18,
         "startLoc": {
-          "column": 98,
-          "line": 17,
-          "position": 774
+          "column": 88,
+          "line": 18,
+          "position": 829
         }
       },
-      "tokens": 49
+      "tokens": 44
     },
     {
       "firstFile": {
-        "end": 26,
+        "end": 24,
         "endLoc": {
-          "column": 8,
-          "line": 26,
-          "position": 1164
+          "column": 9,
+          "line": 24,
+          "position": 1129
         },
-        "name": "packages\\core\\src\\application\\use-cases\\issue-diploma.ts",
-        "start": 23,
+        "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
+        "start": 19,
         "startLoc": {
-          "column": 51,
-          "line": 23,
-          "position": 987
+          "column": 99,
+          "line": 19,
+          "position": 940
         }
       },
       "format": "typescript",
-      "fragment": "    if (!signed) return err('CREDENTIAL_NOT_FOUND');\n    const issuer = (await deps.issuers.list()).find((candidate) => candidate.id === signed.credential.issuerId);\n    if (!issuer) return err('ISSUER_NOT_REGISTERED');\n    if (deps.documents.certificateIssuerKey !== issuer.publicKey) return err('CERTIFICATE_ISSUER_MISMATCH');",
+      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');\n    if (!found.ok) return err(found.error);\n    const existing = found.value;\n\n    const evaluated = evaluatePassword(input.newPassword, existing.user.username);",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 23,
+        "endLoc": {
+          "column": 9,
+          "line": 23,
+          "position": 1000
+        },
+        "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
+        "start": 18,
+        "startLoc": {
+          "column": 98,
+          "line": 18,
+          "position": 811
+        }
+      },
+      "tokens": 44
+    },
+    {
+      "firstFile": {
+        "end": 7,
+        "endLoc": {
+          "column": 11,
+          "line": 7,
+          "position": 322
+        },
+        "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
+        "start": 2,
+        "startLoc": {
+          "column": 25,
+          "line": 2,
+          "position": 100
+        }
+      },
+      "format": "typescript",
+      "fragment": "import type { Role, User } from '../../domain/index.js';\nimport type { Clock } from '../ports/index.js';\nimport { findAccountByUsername } from './account-lookup.js';\nimport type { RefreshTokenStore, UserRepository } from './ports.js';\n\nexport type SetUserRoleError = 'USER_NOT_FOUND';",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 7,
+        "endLoc": {
+          "column": 11,
+          "line": 7,
+          "position": 328
+        },
+        "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
+        "start": 2,
+        "startLoc": {
+          "column": 31,
+          "line": 2,
+          "position": 106
+        }
+      },
+      "tokens": 31
+    },
+    {
+      "firstFile": {
+        "end": 24,
+        "endLoc": {
+          "column": 21,
+          "line": 24,
+          "position": 1064
+        },
+        "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
+        "start": 18,
+        "startLoc": {
+          "column": 88,
+          "line": 18,
+          "position": 829
+        }
+      },
+      "format": "typescript",
+      "fragment": "  async (input: { username: string; role: Role }): Promise<Result<User, SetUserRoleError>> => {\n    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');\n    if (!found.ok) return err(found.error);\n    const existing = found.value;\n\n    const now = deps.clock.now();\n    await deps.users.updateRole(existing.user.id, input.role, now);",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 7,
+      "secondFile": {
+        "end": 24,
+        "endLoc": {
+          "column": 21,
+          "line": 24,
+          "position": 1046
+        },
+        "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
+        "start": 18,
+        "startLoc": {
+          "column": 98,
+          "line": 18,
+          "position": 811
+        }
+      },
+      "tokens": 59
+    },
+    {
+      "firstFile": {
+        "end": 28,
+        "endLoc": {
+          "column": 8,
+          "line": 28,
+          "position": 1210
+        },
+        "name": "packages\\core\\src\\application\\use-cases\\issue-diploma.ts",
+        "start": 24,
+        "startLoc": {
+          "column": 51,
+          "line": 24,
+          "position": 1056
+        }
+      },
+      "format": "typescript",
+      "fragment": "    if (!signed) return err('CREDENTIAL_NOT_FOUND');\n    const checked = await checkIssuerSignature(deps, signed);\n    if (!checked.ok) return err(checked.error);\n    const issuer = checked.value;\n    if (deps.documents.certificateIssuerKey !== issuer.publicKey) return err('CERTIFICATE_ISSUER_MISMATCH');",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 5,
+      "secondFile": {
+        "end": 28,
+        "endLoc": {
+          "column": 8,
+          "line": 28,
+          "position": 1208
+        },
+        "name": "packages\\core\\src\\application\\use-cases\\verify-diploma.ts",
+        "start": 24,
+        "startLoc": {
+          "column": 60,
+          "line": 24,
+          "position": 1054
+        }
+      },
+      "tokens": 36
+    },
+    {
+      "firstFile": {
+        "end": 4,
+        "endLoc": {
+          "column": 42,
+          "line": 4,
+          "position": 241
+        },
+        "name": "packages\\core\\src\\application\\use-cases\\verify-diploma.ts",
+        "start": 1,
+        "startLoc": {
+          "column": 0,
+          "line": 1,
+          "position": 0
+        }
+      },
+      "format": "typescript",
+      "fragment": "import type { Result } from '@zk-credential/shared/src/index.js';\nimport { err, ok } from '@zk-credential/shared/src/index.js';\nimport type { Issuer, SignedCredential } from '../../domain/index.js';\nimport type { CredentialSignatureVerifier, DiplomaDocument, DiplomaDocumentError, IssuerRegistry } from '../ports/index.js';",
       "isNew": false,
       "kind": "exact",
       "lines": 4,
       "secondFile": {
-        "end": 26,
+        "end": 4,
         "endLoc": {
-          "column": 8,
-          "line": 26,
-          "position": 1162
+          "column": 42,
+          "line": 4,
+          "position": 241
         },
-        "name": "packages\\core\\src\\application\\use-cases\\verify-diploma.ts",
-        "start": 23,
+        "name": "packages\\core\\src\\application\\use-cases\\verify-issuer-signature.ts",
+        "start": 1,
         "startLoc": {
-          "column": 60,
-          "line": 23,
-          "position": 985
+          "column": 0,
+          "line": 1,
+          "position": 0
         }
       },
-      "tokens": 45
-    },
-    {
-      "firstFile": {
-        "end": 28,
-        "endLoc": {
-          "column": 15,
-          "line": 28,
-          "position": 1391
-        },
-        "name": "packages\\core\\src\\application\\use-cases\\issue-diploma.ts",
-        "start": 26,
-        "startLoc": {
-          "column": 23,
-          "line": 26,
-          "position": 1179
-        }
-      },
-      "format": "typescript",
-      "fragment": "    if (deps.documents.certificateIssuerKey !== issuer.publicKey) return err('CERTIFICATE_ISSUER_MISMATCH');\n    if (!(await deps.signatures.verify(signed, issuer.publicKey))) return err('CREDENTIAL_SIGNATURE_INVALID');\n    return ok({ signed, pdf: await deps.documents.render(signed, issuer) });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 28,
-        "endLoc": {
-          "column": 15,
-          "line": 28,
-          "position": 1374
-        },
-        "name": "packages\\core\\src\\application\\use-cases\\verify-diploma.ts",
-        "start": 26,
-        "startLoc": {
-          "column": 8,
-          "line": 26,
-          "position": 1162
-        }
-      },
-      "tokens": 41
+      "tokens": 32
     },
     {
       "firstFile": {
@@ -3346,18 +2586,18 @@
     },
     {
       "firstFile": {
-        "end": 15,
+        "end": 14,
         "endLoc": {
           "column": 56,
-          "line": 15,
-          "position": 806
+          "line": 14,
+          "position": 760
         },
         "name": "tests\\e2e\\cli-flow.test.ts",
-        "start": 12,
+        "start": 11,
         "startLoc": {
           "column": 0,
-          "line": 12,
-          "position": 561
+          "line": 11,
+          "position": 515
         }
       },
       "format": "typescript",
@@ -3384,18 +2624,18 @@
     },
     {
       "firstFile": {
-        "end": 43,
+        "end": 42,
         "endLoc": {
           "column": 16,
-          "line": 43,
-          "position": 1807
+          "line": 42,
+          "position": 1761
         },
         "name": "tests\\e2e\\cli-flow.test.ts",
-        "start": 34,
+        "start": 33,
         "startLoc": {
           "column": 1,
-          "line": 34,
-          "position": 1467
+          "line": 33,
+          "position": 1421
         }
       },
       "format": "typescript",
@@ -3422,18 +2662,18 @@
     },
     {
       "firstFile": {
-        "end": 103,
+        "end": 96,
         "endLoc": {
           "column": 34,
-          "line": 103,
-          "position": 3856
+          "line": 96,
+          "position": 3539
         },
         "name": "tests\\e2e\\cli-flow.test.ts",
-        "start": 97,
+        "start": 90,
         "startLoc": {
           "column": 84,
-          "line": 97,
-          "position": 3595
+          "line": 90,
+          "position": 3278
         }
       },
       "format": "typescript",
@@ -3442,18 +2682,18 @@
       "kind": "exact",
       "lines": 7,
       "secondFile": {
-        "end": 129,
+        "end": 122,
         "endLoc": {
           "column": 34,
-          "line": 129,
-          "position": 4970
+          "line": 122,
+          "position": 4653
         },
         "name": "tests\\e2e\\cli-flow.test.ts",
-        "start": 123,
+        "start": 116,
         "startLoc": {
           "column": 49,
-          "line": 123,
-          "position": 4709
+          "line": 116,
+          "position": 4392
         }
       },
       "tokens": 45
@@ -4904,44 +4144,6 @@
     },
     {
       "firstFile": {
-        "end": 32,
-        "endLoc": {
-          "column": 3,
-          "line": 32,
-          "position": 1486
-        },
-        "name": "tests\\unit\\architecture\\measurement-isolation.test.ts",
-        "start": 26,
-        "startLoc": {
-          "column": 10,
-          "line": 26,
-          "position": 1374
-        }
-      },
-      "format": "typescript",
-      "fragment": "          )\n          .map((spec) => `${file} -> ${spec}`),\n      );\n      expect(violations).toEqual([]);\n    });\n  }\n});",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 30,
-        "endLoc": {
-          "column": 3,
-          "line": 30,
-          "position": 1086
-        },
-        "name": "tests\\unit\\architecture\\no-flags-in-core.test.ts",
-        "start": 24,
-        "startLoc": {
-          "column": 52,
-          "line": 24,
-          "position": 974
-        }
-      },
-      "tokens": 35
-    },
-    {
-      "firstFile": {
         "end": 20,
         "endLoc": {
           "column": 7,
@@ -6272,32 +5474,32 @@
     }
   ],
   "statistics": {
-    "detectionDate": "2026-12-23T08:57:16.049Z",
+    "detectionDate": "2026-12-23T13:11:54.828Z",
     "formats": {
       "typescript": {
-        "clones": 165,
-        "duplicatedLines": 1002,
-        "duplicatedTokens": 6469,
-        "lines": 24751,
+        "clones": 144,
+        "duplicatedLines": 880,
+        "duplicatedTokens": 5674,
+        "lines": 24732,
         "newClones": 0,
         "newDuplicatedLines": 0,
-        "percentage": 4.0483212799482855,
-        "percentageTokens": 3.683059860397855,
-        "sources": 379,
-        "tokens": 175642
+        "percentage": 3.5581432961345625,
+        "percentageTokens": 3.233748617934368,
+        "sources": 383,
+        "tokens": 175462
       }
     },
     "total": {
-      "clones": 165,
-      "duplicatedLines": 1002,
-      "duplicatedTokens": 6469,
-      "lines": 24751,
+      "clones": 144,
+      "duplicatedLines": 880,
+      "duplicatedTokens": 5674,
+      "lines": 24732,
       "newClones": 0,
       "newDuplicatedLines": 0,
-      "percentage": 4.0483212799482855,
-      "percentageTokens": 3.683059860397855,
-      "sources": 379,
-      "tokens": 175642
+      "percentage": 3.5581432961345625,
+      "percentageTokens": 3.233748617934368,
+      "sources": 383,
+      "tokens": 175462
     }
   }
 }
