@@ -24,8 +24,9 @@ export interface RunEvent {
 /** What a step reports before the emitter adds `runId`, `seq` and `at`. */
 export type EventDraft = Omit<RunEvent, 'runId' | 'seq' | 'at'>;
 
-export const CONFIGURATION_IDS = ['A', 'SD', 'B1', 'B2', 'B3', 'B4'] as const;
-export type ConfigurationId = (typeof CONFIGURATION_IDS)[number];
+import type { ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
+
+export { CONFIGURATION_IDS, type ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
 
 export interface RunOutcome {
   readonly accepted: boolean;

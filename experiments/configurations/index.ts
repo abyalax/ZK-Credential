@@ -1,8 +1,8 @@
+/** Configurations of the P6 evaluation: baseline A, the B ablation ladder, and the SD-JWT baseline (D8, D9). */
+import { CONFIGURATION_IDS, type ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
 import type { VariantName } from '../scenarios/types.js';
 
-/** Configurations of the P6 evaluation: baseline A, the B ablation ladder, and the SD-JWT baseline (D8, D9). */
-export const CONFIGURATION_IDS = ['A', 'B1', 'B2', 'B3', 'B4', 'SD'];
-export type ConfigurationId = (typeof CONFIGURATION_IDS)[number];
+export { CONFIGURATION_IDS, type ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
 
 export interface Configuration {
   readonly id: ConfigurationId;

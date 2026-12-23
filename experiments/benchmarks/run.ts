@@ -54,7 +54,7 @@ const parseArguments = (args: string[]): BenchmarkOptions => ({
 });
 
 const resolveConfigurations = (requested: string[]): string[] =>
-  requested.length > 0 ? requested.map((id) => findConfiguration(id).id) : CONFIGURATION_IDS;
+  requested.length > 0 ? requested.map((id) => findConfiguration(id).id) : [...CONFIGURATION_IDS];
 
 const resolveGasReport = async (args: string[]): Promise<{ gas: GasReport; mode: 'with-gas' | 'no-gas' }> => {
   const noGas = args.includes('--no-gas');

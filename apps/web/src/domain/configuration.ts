@@ -1,6 +1,7 @@
 /** Mirrors `experiments/configurations` (P6): baseline A, ablation ladder B1-B4, SD-JWT baseline. */
-export const CONFIGURATION_IDS = ['A', 'SD', 'B1', 'B2', 'B3', 'B4'] as const;
-export type ConfigurationId = (typeof CONFIGURATION_IDS)[number];
+import type { ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
+
+export { CONFIGURATION_IDS, type ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
 
 /** Circuit variants of the ablation ladder (`circuits/src/variants/`). */
 export type VariantName = 'threshold' | 'issuer' | 'holder' | 'full';
