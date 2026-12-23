@@ -89,18 +89,32 @@ const userSetRole = identityCommand('user-set-role', 'Change a user role', async
   );
 });
 
-/** Shared shape of `user-disable` and `user-enable`. */
-const setUserStatusCommand = (name: string, description: string, status: 'active' | 'disabled', verb: string) =>
+/** Shared shape of commands that act on one user identified by `--username`. */
+const usernameCommand = <T>(
+  name: string,
+  description: string,
+  act: (identity: IdentityContainerLike, username: string) => Promise<IdentityResult<T>>,
+  onSuccess: (value: T, username: string) => string,
+): Command =>
   identityCommand(name, description, async (args, context, io) => {
     const username = requireFlag(args, 'username');
 
     return runIdentityAction(
       context,
       io,
-      (identity) => identity.setUserStatus({ username, status }),
-      (user) => `${verb}: ${user.username}`,
+      (identity) => act(identity, username),
+      (value) => onSuccess(value, username),
     );
   });
+
+/** Shared shape of `user-disable` and `user-enable`. */
+const setUserStatusCommand = (name: string, description: string, status: 'active' | 'disabled', verb: string) =>
+  usernameCommand(
+    name,
+    description,
+    (identity, username) => identity.setUserStatus({ username, status }),
+    (user) => `${verb}: ${user.username}`,
+  );
 
 const userDisable = setUserStatusCommand('user-disable', 'Disable a user account', 'disabled', 'User disabled');
 const userEnable = setUserStatusCommand('user-enable', 'Enable a user account', 'active', 'User enabled');
@@ -117,16 +131,12 @@ const userResetPassword = identityCommand('user-reset-password', 'Reset a user p
   );
 });
 
-const sessionRevoke = identityCommand('session-revoke', 'Revoke all sessions for a user', async (args, context, io) => {
-  const username = requireFlag(args, 'username');
-
-  return runIdentityAction(
-    context,
-    io,
-    (identity) => identity.revokeSessions({ username }),
-    () => `All sessions revoked for user: ${username}`,
-  );
-});
+const sessionRevoke = usernameCommand(
+  'session-revoke',
+  'Revoke all sessions for a user',
+  (identity, username) => identity.revokeSessions({ username }),
+  (_value, username) => `All sessions revoked for user: ${username}`,
+);
 
 export const identityCommands: readonly Command[] = [
   authSecret,
