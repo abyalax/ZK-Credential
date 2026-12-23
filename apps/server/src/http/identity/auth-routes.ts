@@ -59,6 +59,12 @@ const handleLogin = (services: AuthServices, cookieConfig: CookieConfig) => asyn
   respondWithSession(res, cookieConfig, result.value);
 };
 
+/** Removes both the access and the refresh cookie from the response. */
+const clearSessionCookies = (res: Response, cookieConfig: CookieConfig): void => {
+  clearAccessCookie(res, cookieConfig);
+  clearRefreshCookie(res, cookieConfig);
+};
+
 const handleRefresh = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {
   const refreshToken = readRefreshCookie(req);
   if (!refreshToken) {
@@ -67,8 +73,7 @@ const handleRefresh = (services: AuthServices, cookieConfig: CookieConfig) => as
 
   const result = await services.identity.refreshSession({ refreshToken });
   if (!result.ok) {
-    clearAccessCookie(res, cookieConfig);
-    clearRefreshCookie(res, cookieConfig);
+    clearSessionCookies(res, cookieConfig);
     throw new HttpError(401, 'REFRESH_INVALID');
   }
 
@@ -80,8 +85,7 @@ const handleLogout = (services: AuthServices, cookieConfig: CookieConfig) => asy
   if (refreshToken) {
     await services.identity.logout({ refreshToken });
   }
-  clearAccessCookie(res, cookieConfig);
-  clearRefreshCookie(res, cookieConfig);
+  clearSessionCookies(res, cookieConfig);
   res.status(204).send();
 };
 
