@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { listTsFiles, REPO_ROOT, specsOf } from '../../support/layers.js';
+import { importViolations, listTsFiles, REPO_ROOT } from '../../support/layers.js';
 
 /** Directories that must never import from the feature module (G1: no flags in core path). */
 const CORE_DIRECTORIES = [
@@ -19,11 +19,7 @@ describe('G1: no flags in core path', () => {
   for (const dir of CORE_DIRECTORIES) {
     it(`${dir} does not import from feature module`, () => {
       const files = listTsFiles(join(REPO_ROOT, dir));
-      const violations = files.flatMap((file) =>
-        specsOf(file)
-          .filter((spec) => spec.includes('feature'))
-          .map((spec) => `${file} -> ${spec}`),
-      );
+      const violations = importViolations(files, (_file, spec) => spec.includes('feature'));
       expect(violations).toEqual([]);
     });
   }

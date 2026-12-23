@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { type Layer, layerOfSpec, listTsFiles, REPO_ROOT, specsOf } from '../../support/layers.js';
+import { importViolations, type Layer, layerOfSpec, listTsFiles, REPO_ROOT, specsOf } from '../../support/layers.js';
 
 /** Layers a given layer must never import from (the dependency rule). */
 const forbidden: Record<Layer, readonly Layer[]> = {
@@ -23,10 +23,8 @@ const LAYER_DIRS: Partial<Record<Layer, readonly string[]>> = {
 
 const violationsIn = (layer: Layer, dirs: readonly string[], banned: readonly Layer[]): string[] =>
   dirs.flatMap((dir) =>
-    listTsFiles(join(REPO_ROOT, dir)).flatMap((file) =>
-      specsOf(file)
-        .filter((spec) => banned.includes(layerOfSpec(file, spec)))
-        .map((spec) => `${layer}: ${file} -> ${spec}`),
+    importViolations(listTsFiles(join(REPO_ROOT, dir)), (file, spec) => banned.includes(layerOfSpec(file, spec))).map(
+      (violation) => `${layer}: ${violation}`,
     ),
   );
 

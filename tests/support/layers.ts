@@ -73,3 +73,11 @@ export const listTsFiles = (dir: string): string[] => {
 /** Every import/export specifier in a file. */
 export const specsOf = (file: string): string[] =>
   [...readFileSync(file, 'utf8').matchAll(/(?:from|import\(|import)\s*['"]([^'"]+)['"]/g)].map((m) => m[1] ?? '');
+
+/** Lists `file -> spec` for every import in `files` that `isViolation` flags. */
+export const importViolations = (files: readonly string[], isViolation: (file: string, spec: string) => boolean): string[] =>
+  files.flatMap((file) =>
+    specsOf(file)
+      .filter((spec) => isViolation(file, spec))
+      .map((spec) => `${file} -> ${spec}`),
+  );

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { listTsFiles, specsOf } from '../../support/layers.js';
+import { importViolations, listTsFiles } from '../../support/layers.js';
 
 const ROOT = join(import.meta.dirname, '../../../');
 const _EXPERIMENTS = join(ROOT, 'experiments');
@@ -17,14 +17,10 @@ const ALLOWED_EXCEPTIONS = ['core/src/domain/feature', 'database/src/features', 
 describe('G2: measurement isolation - benchmarks do not import adapters', () => {
   for (const dir of BENCHMARK_DIRECTORIES) {
     it(`${dir} does not import from forbidden modules`, () => {
-      const violations = listTsFiles(join(ROOT, dir)).flatMap((file) =>
-        specsOf(file)
-          .filter((spec) =>
-            FORBIDDEN_IMPORTS.some(
-              (forbidden) => spec.includes(forbidden) && !ALLOWED_EXCEPTIONS.some((allowed) => spec.includes(allowed)),
-            ),
-          )
-          .map((spec) => `${file} -> ${spec}`),
+      const violations = importViolations(listTsFiles(join(ROOT, dir)), (_file, spec) =>
+        FORBIDDEN_IMPORTS.some(
+          (forbidden) => spec.includes(forbidden) && !ALLOWED_EXCEPTIONS.some((allowed) => spec.includes(allowed)),
+        ),
       );
       expect(violations).toEqual([]);
     });

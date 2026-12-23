@@ -374,6 +374,9 @@ importers:
       '@xyflow/react':
         specifier: 13.0.3
         version: 13.0.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@zk-credential/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
