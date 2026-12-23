@@ -1,26 +1,24 @@
 /**
- * Client copy of the feature catalog (`src/domain/feature/feature-name.ts` on the server). `web/` must not import
- * from `src/`, so `tests/unit/web/feature-catalog-sync.test.ts` fails when the two drift apart.
+ * Client view of the feature catalog. The catalog itself lives in `packages/core` (`domain/feature`), and the client
+ * imports it directly; only the client-specific helpers (page mapping, `VITE_FEATURES` parsing) are defined here.
  * Client flags are UX only: the server decides what is allowed (docs/architecture/feature-flag.md, section 8).
  */
-export const FEATURE_NAMES = ['auth', 'simulation', 'manual-flow', 'disclosure-control', 'api-docs'] as const;
-export type FeatureName = (typeof FEATURE_NAMES)[number];
+import {
+  FEATURE_DEFINITIONS as CORE_FEATURE_DEFINITIONS,
+  type FeatureDefinition as CoreFeatureDefinition,
+  FEATURES as FEATURE_NAMES,
+  type FeatureName,
+  type FeatureScope,
+  isFeatureName,
+  parseFeatureValue,
+} from '@zk-credential/core/src/domain/feature/index.js';
 
-export type FeatureScope = 'server' | 'client' | 'both';
+export type { FeatureName, FeatureScope };
+export { FEATURE_NAMES, isFeatureName };
 
-export interface FeatureDefinition {
-  readonly name: FeatureName;
-  readonly default: boolean;
-  readonly scope: FeatureScope;
-}
+export type FeatureDefinition = CoreFeatureDefinition;
 
-export const FEATURE_DEFINITIONS: readonly FeatureDefinition[] = [
-  { name: 'auth', default: false, scope: 'both' },
-  { name: 'simulation', default: true, scope: 'both' },
-  { name: 'manual-flow', default: true, scope: 'both' },
-  { name: 'disclosure-control', default: false, scope: 'server' },
-  { name: 'api-docs', default: true, scope: 'server' },
-];
+export const FEATURE_DEFINITIONS: readonly FeatureDefinition[] = CORE_FEATURE_DEFINITIONS;
 
 /** One entry of `GET /api/features`. */
 export interface FeatureView {
@@ -29,10 +27,6 @@ export interface FeatureView {
 }
 
 export type FeatureFlags = Readonly<Record<FeatureName, boolean>>;
-
-const KNOWN: ReadonlySet<string> = new Set(FEATURE_NAMES);
-
-export const isFeatureName = (value: string): value is FeatureName => KNOWN.has(value);
 
 /** Catalog defaults, which `mock` and `replay` use when `VITE_FEATURES` says nothing. */
 export const defaultFeatureFlags = (): FeatureFlags =>
@@ -50,13 +44,9 @@ export const flagsFromViews = (views: readonly FeatureView[]): FeatureFlags => {
 
 export type FeatureOverrideError = 'UNKNOWN_FEATURE' | 'INVALID_VALUE';
 
-const TRUE_VALUES: ReadonlySet<string> = new Set(['on', 'true', '1']);
-const FALSE_VALUES: ReadonlySet<string> = new Set(['off', 'false', '0']);
-
 const parseValue = (text: string): boolean | undefined => {
-  const value = text.trim().toLowerCase();
-  if (TRUE_VALUES.has(value)) return true;
-  if (FALSE_VALUES.has(value)) return false;
+  const parsed = parseFeatureValue(text);
+  return parsed.ok ? parsed.value : undefined;
 };
 
 const PROFILES: Readonly<Record<string, boolean>> = { 'profile:core': false, 'profile:all': true };

@@ -8,8 +8,8 @@ import {
 } from 'zk-credential-web/src/domain/features.js';
 
 /**
- * `web/` must not import from `src/` (docs/architecture/feature-flag.md, section 8), so it keeps a copy of the catalog
- * in `web/src/domain/features.ts`. This test fails when the two drift apart, like `simulation-catalog-sync.test.ts`.
+ * The web client re-exports the catalog from `packages/core` (`web/src/domain/features.ts`). This test pins the client's
+ * view of the catalog (names, defaults, scopes) and the flag mapping for `GET /api/features`.
  */
 describe('feature catalog: server and web client', () => {
   it('lists the same flag names in the same order', () => {
@@ -18,7 +18,8 @@ describe('feature catalog: server and web client', () => {
 
   it('matches name, default and scope field by field', () => {
     const server = FEATURE_DEFINITIONS.map(({ name, default: enabled, scope }) => ({ name, default: enabled, scope }));
-    expect([...WEB_DEFINITIONS]).toEqual(server);
+    const web = WEB_DEFINITIONS.map(({ name, default: enabled, scope }) => ({ name, default: enabled, scope }));
+    expect(web).toEqual(server);
   });
 
   it('reads every flag that GET /api/features reports', () => {

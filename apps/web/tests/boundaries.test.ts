@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const SRC = join(import.meta.dirname, '../src');
+/** The shared core package; the client domain re-exports its catalog instead of keeping a copy. */
+const CORE_PACKAGE = '@zk-credential/core/';
 
 /** Layers a given layer must never import from (see docs/ui/architecture.md). */
 const forbidden: Record<string, readonly string[]> = {
@@ -39,11 +41,11 @@ describe('web layer dependency rule', () => {
     });
   }
 
-  it('domain and shared import no packages', () => {
+  it('domain and shared import no packages, except the core catalog and model in domain', () => {
     const violations = ['domain', 'shared'].flatMap((layer) =>
       listFiles(join(SRC, layer)).flatMap((file) =>
         importsOf(file)
-          .filter((spec) => !(spec.startsWith('.') || spec.startsWith('@/')))
+          .filter((spec) => !(spec.startsWith('.') || spec.startsWith('@/') || spec.startsWith(CORE_PACKAGE)))
           .map((spec) => `${file} -> ${spec}`),
       ),
     );

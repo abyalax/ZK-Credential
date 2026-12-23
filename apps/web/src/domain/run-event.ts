@@ -1,8 +1,10 @@
+import type { EventData, NodeId, StepStatus } from '@zk-credential/core/src/application/simulation/run-event.js';
 import type { ConfigurationId } from './configuration';
 import type { Outcome } from './verification';
 
-export const NODE_IDS = ['issuer', 'holder', 'verifier', 'contract'] as const;
-export type NodeId = (typeof NODE_IDS)[number];
+export type { EventData, NodeId, StepStatus };
+
+export const NODE_IDS = ['issuer', 'holder', 'verifier', 'contract'] as const satisfies readonly NodeId[];
 
 /** `preconditions.checked` and `issuer.checked` are proposed additions to ui-simulation.md (see docs/ui/contract.md). */
 export const KNOWN_STEPS = [
@@ -17,11 +19,6 @@ export const KNOWN_STEPS = [
   'challenge.consumed',
 ] as const;
 export type KnownStep = (typeof KNOWN_STEPS)[number];
-
-export type StepStatus = 'started' | 'completed' | 'rejected';
-
-/** Public values only; see the allowlist below. */
-export type EventData = Readonly<Record<string, string | number>>;
 
 export interface RunEvent {
   readonly runId: string;
