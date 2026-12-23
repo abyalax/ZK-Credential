@@ -1,17 +1,12 @@
 import { defineConfig } from 'hardhat/config';
+import { networks, solidity } from './contracts/hardhat.shared.js';
 
 export default defineConfig({
-  solidity: {
-    version: '0.8.24',
-    settings: { optimizer: { enabled: true, runs: 200 } },
-  },
+  solidity,
   paths: {
     sources: './contracts/src',
     artifacts: './contracts/artifacts',
     cache: './contracts/cache',
   },
-  networks: {
-    hardhat: { type: 'edr-simulated', chainType: 'l1' },
-    localhost: { type: 'http', chainType: 'l1', url: 'http://127.0.0.1:8545' },
-  },
+  networks,
 });

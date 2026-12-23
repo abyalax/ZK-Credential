@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { findImportViolations } from '../../support/architecture-scan.js';
 
 const ROOT = join(import.meta.dirname, '../../../');
 const _EXPERIMENTS = join(ROOT, 'experiments');
@@ -14,27 +14,13 @@ const FORBIDDEN_IMPORTS = ['interfaces/', 'identity', 'express', 'jose', 'node:s
 /** Allowed exceptions (domain/feature, infrastructure/features, and interfaces/composition/features are used for G3). */
 const ALLOWED_EXCEPTIONS = ['domain/feature', 'infrastructure/features', 'interfaces/composition/features'] as const;
 
-const listFiles = (dir: string): string[] =>
-  readdirSync(dir).flatMap((entry) => {
-    const path = join(dir, entry);
-    return statSync(path).isDirectory() ? listFiles(path) : path.endsWith('.ts') ? [path] : [];
-  });
-
-const importsOf = (file: string): string[] =>
-  [...readFileSync(file, 'utf8').matchAll(/from\s+'([^']+)'/g)].map((match) => match[1] ?? '');
-
 describe('G2: measurement isolation - benchmarks do not import adapters', () => {
   for (const dir of BENCHMARK_DIRECTORIES) {
     it(`${dir} does not import from forbidden modules`, () => {
-      const fullPath = join(ROOT, dir);
-      const violations = listFiles(fullPath).flatMap((file) =>
-        importsOf(file)
-          .filter((spec) =>
-            FORBIDDEN_IMPORTS.some(
-              (forbidden) => spec.includes(forbidden) && !ALLOWED_EXCEPTIONS.some((allowed) => spec.includes(allowed)),
-            ),
-          )
-          .map((spec) => `${file} -> ${spec}`),
+      const violations = findImportViolations(join(ROOT, dir), (spec) =>
+        FORBIDDEN_IMPORTS.some(
+          (forbidden) => spec.includes(forbidden) && !ALLOWED_EXCEPTIONS.some((allowed) => spec.includes(allowed)),
+        ),
       );
       expect(violations).toEqual([]);
     });

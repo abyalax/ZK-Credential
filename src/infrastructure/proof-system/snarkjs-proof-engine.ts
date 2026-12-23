@@ -7,7 +7,7 @@ import { InfrastructureError } from '../../shared/index.js';
 import type { CircuitArtifactPaths } from './artifact-paths.js';
 import { circuitArtifactPaths } from './artifact-paths.js';
 import type { CircuitVariant } from './circuit-variants.js';
-import { type PayloadContent, parsePayload, sameSignals } from './proof-payload.js';
+import { checkProofContent, type PayloadContent } from './proof-payload.js';
 import { loadSnarkjs, terminateSnarkjs } from './snarkjs-runtime.js';
 
 export interface SnarkjsProofEngineOptions {
@@ -73,17 +73,8 @@ const verifyProof = async (
   verificationKey: object,
   proof: Proof,
 ): Promise<boolean> => {
-  if (proof.protocol !== 'groth16') return false;
-  const content = parsePayload(proof.payload);
+  const content = await checkProofContent(variant, proof);
   if (!content) return false;
-  // Claims come from an untrusted holder: one that cannot be encoded is simply an invalid proof.
-  let expected: readonly string[];
-  try {
-    expected = await variant.expectedPublicSignals(proof.publicSignals);
-  } catch {
-    return false;
-  }
-  if (!sameSignals(expected, content.publicSignals)) return false;
   try {
     return await snarkjs.groth16.verify(verificationKey, content.publicSignals, content.proof);
   } catch {

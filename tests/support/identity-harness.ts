@@ -1,3 +1,4 @@
+import { makeCreateUser, makeLogin } from '../../src/application/index.js';
 import {
   createInMemoryLoginAttemptStore,
   createInMemoryRefreshTokenStore,
@@ -17,3 +18,12 @@ export const createIdentityHarness = () => ({
   accessTtlSeconds: 900,
   refreshTtlMs: 7 * 24 * 60 * 60 * 1000,
 });
+
+/** Creates the holder "alice" with a known password, logs her in, and returns the harness with her refresh token. */
+export const createLoggedInAlice = async () => {
+  const harness = createIdentityHarness();
+  await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+  const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
+  if (!login.ok) throw new Error('setup login failed');
+  return { harness, refreshToken: login.value.refreshToken };
+};

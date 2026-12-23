@@ -1,17 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeCreateUser, makeLogin, makeRefreshSession } from '../../../src/application/index.js';
-import { createIdentityHarness } from '../../support/identity-harness.js';
+import { makeRefreshSession } from '../../../src/application/index.js';
+import { type createIdentityHarness, createLoggedInAlice } from '../../support/identity-harness.js';
 
 describe('makeRefreshSession', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
   let refreshToken: string;
 
   beforeEach(async () => {
-    harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
-    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
-    if (!login.ok) throw new Error('setup login failed');
-    refreshToken = login.value.refreshToken;
+    ({ harness, refreshToken } = await createLoggedInAlice());
   });
 
   it('rejects a malformed token', async () => {
@@ -60,19 +56,6 @@ describe('makeRefreshSession', () => {
   it('rejects an expired token', async () => {
     harness.clock.advance(harness.refreshTtlMs + 1);
     expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({ ok: false, error: 'REFRESH_INVALID' });
-  });
-});
-
-describe('makeRefreshSession', () => {
-  let harness: ReturnType<typeof createIdentityHarness>;
-  let refreshToken: string;
-
-  beforeEach(async () => {
-    harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
-    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
-    if (!login.ok) throw new Error('setup login failed');
-    refreshToken = login.value.refreshToken;
   });
 
   it('rotates a valid refresh token into a new session', async () => {

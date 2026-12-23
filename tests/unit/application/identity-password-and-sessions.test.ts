@@ -7,7 +7,7 @@ import {
   makeResetPassword,
   makeRevokeSessions,
 } from '../../../src/application/index.js';
-import { createIdentityHarness } from '../../support/identity-harness.js';
+import { createIdentityHarness, createLoggedInAlice } from '../../support/identity-harness.js';
 
 describe('makeChangePassword', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
@@ -59,14 +59,11 @@ describe('makeChangePassword', () => {
 
 describe('makeResetPassword', () => {
   it('resets without needing the current password, and revokes sessions', async () => {
-    const harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
-    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
-    if (!login.ok) throw new Error('setup login failed');
+    const { harness, refreshToken } = await createLoggedInAlice();
 
     const result = await makeResetPassword(harness)({ username: 'alice', newPassword: 'brand-new-password' });
     expect(result.ok).toBe(true);
-    expect(await makeRefreshSession(harness)({ refreshToken: login.value.refreshToken })).toEqual({
+    expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({
       ok: false,
       error: 'REFRESH_INVALID',
     });

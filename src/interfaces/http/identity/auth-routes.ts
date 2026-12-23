@@ -18,6 +18,26 @@ export interface AuthServices extends HttpServices {
   readonly identity: IdentityContainer;
 }
 
+type SessionPayload = {
+  accessToken: string;
+  refreshToken: string;
+  user: { id: string; username: string; role: string };
+};
+
+// Sets the access and refresh cookies, then returns the public user profile.
+const respondWithSession = (res: Response, cookieConfig: CookieConfig, session: SessionPayload) => {
+  const { accessToken, refreshToken, user } = session;
+  setAccessCookie(res, accessToken, cookieConfig);
+  setRefreshCookie(res, refreshToken, cookieConfig);
+  res.json({
+    user: {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+    },
+  });
+};
+
 const handleLogin = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {
   const { username, password } = req.body;
   if (!(username && password)) {
@@ -36,17 +56,7 @@ const handleLogin = (services: AuthServices, cookieConfig: CookieConfig) => asyn
     throw new HttpError(401, 'INVALID_CREDENTIALS');
   }
 
-  const { accessToken, refreshToken, user } = result.value;
-  setAccessCookie(res, accessToken, cookieConfig);
-  setRefreshCookie(res, refreshToken, cookieConfig);
-
-  res.json({
-    user: {
-      id: user.id,
-      username: user.username,
-      role: user.role,
-    },
-  });
+  respondWithSession(res, cookieConfig, result.value);
 };
 
 const handleRefresh = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {
@@ -62,17 +72,7 @@ const handleRefresh = (services: AuthServices, cookieConfig: CookieConfig) => as
     throw new HttpError(401, 'REFRESH_INVALID');
   }
 
-  const { accessToken, refreshToken: newRefreshToken, user } = result.value;
-  setAccessCookie(res, accessToken, cookieConfig);
-  setRefreshCookie(res, newRefreshToken, cookieConfig);
-
-  res.json({
-    user: {
-      id: user.id,
-      username: user.username,
-      role: user.role,
-    },
-  });
+  respondWithSession(res, cookieConfig, result.value);
 };
 
 const handleLogout = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {

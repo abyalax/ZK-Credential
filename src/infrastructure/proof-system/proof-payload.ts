@@ -1,4 +1,6 @@
 import type { Groth16Proof } from 'snarkjs';
+import type { Proof } from '../../domain/index.js';
+import type { CircuitVariant } from './circuit-variants.js';
 
 /** What `Proof.payload` holds: the snarkjs proof and the circuit's public signals. */
 export interface PayloadContent {
@@ -37,3 +39,25 @@ export const parsePayload = (payload: string): PayloadContent | undefined => {
 
 export const sameSignals = (expected: readonly string[], actual: readonly string[]): boolean =>
   expected.length === actual.length && expected.every((value, index) => value === actual[index]);
+
+/**
+ * Shared front half of proof verification. Rejects non-groth16 proofs, malformed payloads,
+ * and payloads whose public signals differ from what the variant expects. Claims come from
+ * an untrusted holder, so every failure is an invalid proof, never an exception.
+ */
+export const checkProofContent = async (
+  variant: Pick<CircuitVariant, 'expectedPublicSignals'>,
+  proof: Pick<Proof, 'protocol' | 'payload' | 'publicSignals'>,
+): Promise<PayloadContent | undefined> => {
+  if (proof.protocol !== 'groth16') return;
+  const content = parsePayload(proof.payload);
+  if (!content) return;
+  let expected: readonly string[];
+  try {
+    expected = await variant.expectedPublicSignals(proof.publicSignals);
+  } catch {
+    return;
+  }
+  if (!sameSignals(expected, content.publicSignals)) return;
+  return content;
+};

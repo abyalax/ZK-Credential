@@ -1,22 +1,10 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { loadDiagrams } from './utils/load-diagrams.js';
 
 const diagramsDir = 'docs/diagrams';
 const outputFile = 'docs/visualization/index.html';
 
-const mmdFiles = readdirSync(diagramsDir)
-  .filter((file) => file.endsWith('.mmd'))
-  .sort((a, b) => a.localeCompare(b));
-
-const diagrams = mmdFiles.map((file) => {
-  const content = readFileSync(join(diagramsDir, file), 'utf-8');
-  const name = file.replace('.mmd', '').replaceAll('-', ' ');
-  return {
-    name,
-    id: file.replace('.mmd', ''),
-    content,
-  };
-});
+const diagrams = loadDiagrams(diagramsDir);
 
 const html = `<!DOCTYPE html>
 <html lang="en">

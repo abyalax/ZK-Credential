@@ -1,12 +1,11 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import { listDiagramFiles } from './utils/load-diagrams.js';
 
 const diagramsDir = 'docs/diagrams';
 
-const mmdFiles = readdirSync(diagramsDir)
-  .filter((file) => file.endsWith('.mmd'))
-  .sort((a, b) => a.localeCompare(b));
+const mmdFiles = listDiagramFiles(diagramsDir);
 
 console.log(`Found ${mmdFiles.length} diagram(s) in ${diagramsDir}`);
 
