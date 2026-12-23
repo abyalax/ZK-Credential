@@ -81,3 +81,9 @@ export const verificationView = (verdict: Result<unknown, string>, durationMs: n
   verdict.ok
     ? { accepted: true, stage: 'verify', reason: 'ACCEPTED', durationMs }
     : { accepted: false, stage: 'verify', reason: verdict.error, durationMs };
+
+/** Diploma fields shared by the verifier API and the CLI `verify-diploma` command. */
+export const diplomaFields = ({ credential }: SignedCredential) => {
+  const { fullName, studentNumber, degree, graduationDate, gpa } = credential;
+  return { fullName, studentNumber, degree, graduationDate, gpa };
+};

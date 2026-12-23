@@ -1,4 +1,4 @@
-import type { Permission, Proof } from '@zk-credential/core/src/domain/index.js';
+import type { Proof } from '@zk-credential/core/src/domain/index.js';
 import {
   asChallengeValue,
   asIssuerPublicKey,
@@ -6,17 +6,12 @@ import {
   asVerifierId,
   challengeStatus,
 } from '@zk-credential/core/src/domain/index.js';
-import type { NextFunction, Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { Router } from 'express';
 import { challengeListingView, challengeView, verificationView } from '../../presenters/index.js';
-import { requirePermission } from '../identity/index.js';
 import { parseIssueChallenge, parseVerify } from '../parsing.js';
 import type { HttpServices } from '../services.js';
-
-const withPermission = (services: HttpServices, permission: Permission) => (req: Request, res: Response, next: NextFunction) => {
-  if (services.identity) return requirePermission(permission)(req, res, next);
-  next();
-};
+import { withPermission } from './with-permission.js';
 
 const handleListChallenges = (services: HttpServices) => async (_req: Request, res: Response) => {
   res.json((await services.listChallenges()).map(challengeListingView));

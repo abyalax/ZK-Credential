@@ -40,11 +40,17 @@ const refreshToken = async (): Promise<void> => {
   return refreshPromise;
 };
 
-export const requestJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
-  const response = await fetch(path, {
+const sendJson = (path: string, init?: RequestInit): Promise<Response> =>
+  fetch(path, {
     ...init,
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...init?.headers },
   });
+
+const failure = (response: Response, body: unknown): HttpError =>
+  new HttpError(response.status, (body as { error?: string } | undefined)?.error ?? `HTTP_${response.status}`);
+
+export const requestJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
+  const response = await sendJson(path, init);
   const body = await parseBody(response);
 
   // P13: Handle 401 with single-flight refresh
@@ -52,27 +58,17 @@ export const requestJson = async <T>(path: string, init?: RequestInit): Promise<
     try {
       await refreshToken();
       // Retry the original request after refresh
-      const retryResponse = await fetch(path, {
-        ...init,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...init?.headers },
-      });
+      const retryResponse = await sendJson(path, init);
       const retryBody = await parseBody(retryResponse);
-      if (!retryResponse.ok) {
-        const code = (retryBody as { error?: string } | undefined)?.error ?? `HTTP_${retryResponse.status}`;
-        throw new HttpError(retryResponse.status, code);
-      }
+      if (!retryResponse.ok) throw failure(retryResponse, retryBody);
       return retryBody as T;
     } catch {
       // Refresh failed, throw original error
-      const code = (body as { error?: string } | undefined)?.error ?? `HTTP_${response.status}`;
-      throw new HttpError(response.status, code);
+      throw failure(response, body);
     }
   }
 
-  if (!response.ok) {
-    const code = (body as { error?: string } | undefined)?.error ?? `HTTP_${response.status}`;
-    throw new HttpError(response.status, code);
-  }
+  if (!response.ok) throw failure(response, body);
   return body as T;
 };
 

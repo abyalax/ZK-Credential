@@ -1,6 +1,7 @@
 import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
-import { evaluatePassword, normalizeUsername, type PasswordRejection } from '../../domain/index.js';
+import { evaluatePassword, type PasswordRejection } from '../../domain/index.js';
 import type { Clock } from '../ports/index.js';
+import { findAccountByUsername } from './account-lookup.js';
 import type { PasswordHasher, RefreshTokenStore, UserRepository } from './ports.js';
 
 export type ResetPasswordError = 'USER_NOT_FOUND' | PasswordRejection;
@@ -16,8 +17,9 @@ export interface ResetPasswordDeps {
 export const makeResetPassword =
   (deps: ResetPasswordDeps) =>
   async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {
-    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));
-    if (!existing) return err('USER_NOT_FOUND');
+    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');
+    if (!found.ok) return err(found.error);
+    const existing = found.value;
 
     const evaluated = evaluatePassword(input.newPassword, existing.user.username);
     if (!evaluated.ok) return err(evaluated.error);

@@ -1,6 +1,7 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Express } from 'express';
+import { closeHttpServer } from './close-server.js';
 import type { HttpConfig } from './config.js';
 import { type AppOptions, createApp } from './create-app.js';
 
@@ -18,13 +19,6 @@ const listening = (app: Express, config: HttpConfig): Promise<Server> =>
     server.once('error', reject);
   });
 
-const closeServer = (server: Server): Promise<void> =>
-  new Promise((resolve, reject) => {
-    server.close((error) => (error ? reject(error) : resolve()));
-    // Open SSE streams would keep `close` waiting forever.
-    server.closeAllConnections();
-  });
-
 export const startHttpServer = async (options: AppOptions, config: HttpConfig): Promise<RunningServer> => {
   const { app, runs } = await createApp({ ...options, identityConfig: config.identity });
   const server = await listening(app, config);
@@ -35,7 +29,7 @@ export const startHttpServer = async (options: AppOptions, config: HttpConfig): 
     url: `http://${config.host}:${port}`,
     close: async () => {
       await runs.idle();
-      await closeServer(server);
+      await closeHttpServer(server);
     },
   };
 };

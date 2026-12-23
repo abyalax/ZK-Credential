@@ -1,14 +1,13 @@
 import { join } from 'node:path';
+import { createFileReadSlice } from '@zk-credential/cli/src/context.js';
 import type { CliContext } from '@zk-credential/cli/src/index.js';
 import { runCli } from '@zk-credential/cli/src/index.js';
-import { makeListChallenges, makeListCredentials } from '@zk-credential/core/src/application/index.js';
 import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.js';
 import { createContainer, loadConfig } from '@zk-credential/server/src/composition/index.js';
 import {
   createFileChallengeStore,
   createFileCredentialRepository,
   deployCredentialVerifierStack,
-  systemClock,
 } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startLocalChain } from '../chain/support/local-chain.js';
@@ -53,13 +52,7 @@ beforeAll(async () => {
     stateDir,
     features: defaultFeatureSet(),
     runBench: async () => 0,
-    openReadSlice: () => ({
-      listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),
-      listChallenges: makeListChallenges({
-        challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
-        clock: systemClock,
-      }),
-    }),
+    openReadSlice: () => createFileReadSlice(stateDir),
     openContainer: () =>
       createContainer(config, undefined, {
         credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')),

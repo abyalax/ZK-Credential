@@ -1,6 +1,6 @@
 import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
-import { normalizeUsername } from '../../domain/index.js';
 import type { Clock } from '../ports/index.js';
+import { findAccountByUsername } from './account-lookup.js';
 import type { RefreshTokenStore, UserRepository } from './ports.js';
 
 export type RevokeSessionsError = 'USER_NOT_FOUND';
@@ -15,8 +15,9 @@ export interface RevokeSessionsDeps {
 export const makeRevokeSessions =
   (deps: RevokeSessionsDeps) =>
   async (input: { username: string }): Promise<Result<void, RevokeSessionsError>> => {
-    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));
-    if (!existing) return err('USER_NOT_FOUND');
+    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');
+    if (!found.ok) return err(found.error);
+    const existing = found.value;
 
     await deps.refreshTokens.revokeAllForUser(existing.user.id, deps.clock.now());
     return ok(undefined);

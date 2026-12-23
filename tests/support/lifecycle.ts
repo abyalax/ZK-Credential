@@ -3,6 +3,7 @@ import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach } from 'vitest';
+import { closeHttpServer } from '../../apps/server/src/http/close-server.js';
 
 type AsyncCleanup = () => void | Promise<void>;
 
@@ -22,13 +23,7 @@ export class TestLifecycle {
   }
 
   trackServer<T extends Server>(server: T): T {
-    this.defer(
-      () =>
-        new Promise<void>((resolve, reject) => {
-          server.close((error) => (error ? reject(error) : resolve()));
-          server.closeAllConnections();
-        }),
-    );
+    this.defer(() => closeHttpServer(server));
     return server;
   }
 

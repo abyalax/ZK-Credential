@@ -51,6 +51,15 @@ export interface CliContext {
   readonly runBench: (args: readonly string[]) => Promise<number>;
 }
 
+/** Read-only slice backed by the state files; shared by the CLI and its end-to-end tests. */
+export const createFileReadSlice = (stateDir: string): ReadSlice => ({
+  listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),
+  listChallenges: makeListChallenges({
+    challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
+    clock: systemClock,
+  }),
+});
+
 export const statePath = (context: CliContext, name: string): string => join(context.stateDir, name);
 
 export const createDefaultContext = (
@@ -66,13 +75,7 @@ export const createDefaultContext = (
     stateDir,
     features,
     runBench,
-    openReadSlice: () => ({
-      listCredentials: makeListCredentials({ credentials: createFileCredentialRepository(join(stateDir, 'credentials.json')) }),
-      listChallenges: makeListChallenges({
-        challenges: createFileChallengeStore(join(stateDir, 'challenges.json')),
-        clock: systemClock,
-      }),
-    }),
+    openReadSlice: () => createFileReadSlice(stateDir),
     openContainer: () =>
       createContainer(loadConfig(env), undefined, {
         features,

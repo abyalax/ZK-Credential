@@ -21,6 +21,10 @@ const collect = () => {
   return { events, completed, errors, handlers };
 };
 
+/** Starts the recorded `valid-accepted` replay on configuration B4. */
+const startValidRun = (runs: ReturnType<typeof createReplayRuns>) =>
+  runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' });
+
 describe('replay gateway', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
@@ -58,7 +62,7 @@ describe('replay gateway', () => {
 
   it('paces the replay with the recorded gaps instead of dumping everything at once', async () => {
     const runs = createReplayRuns(recordings);
-    const { runId } = await runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' });
+    const { runId } = await startValidRun(runs);
     const seen = collect();
     runs.subscribe(runId, seen.handlers);
 
@@ -76,12 +80,12 @@ describe('replay gateway run slot and cancellation', () => {
 
   it('allows one run at a time, like the server, and a new run after the last one completed', async () => {
     const runs = createReplayRuns(recordings);
-    const first = await runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' });
-    await expect(runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' })).rejects.toThrow('RUN_IN_PROGRESS');
+    const first = await startValidRun(runs);
+    await expect(startValidRun(runs)).rejects.toThrow('RUN_IN_PROGRESS');
 
     runs.subscribe(first.runId, collect().handlers);
     await vi.runAllTimersAsync();
-    await expect(runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' })).resolves.toEqual({ runId: 'replay-2' });
+    await expect(startValidRun(runs)).resolves.toEqual({ runId: 'replay-2' });
   });
 
   it('refuses a scenario or configuration that was not recorded', async () => {
@@ -92,7 +96,7 @@ describe('replay gateway run slot and cancellation', () => {
 
   it('stops delivering when the subscriber unsubscribes, and frees the run slot', async () => {
     const runs = createReplayRuns(recordings);
-    const { runId } = await runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' });
+    const { runId } = await startValidRun(runs);
     const seen = collect();
     const stop = runs.subscribe(runId, seen.handlers);
     await vi.advanceTimersByTimeAsync(300);
@@ -101,7 +105,7 @@ describe('replay gateway run slot and cancellation', () => {
     await vi.runAllTimersAsync();
     expect(seen.events).toHaveLength(delivered);
     expect(seen.completed).toEqual([]);
-    await expect(runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' })).resolves.toBeDefined();
+    await expect(startValidRun(runs)).resolves.toBeDefined();
   });
 
   it('reports an unknown run id through onError', () => {

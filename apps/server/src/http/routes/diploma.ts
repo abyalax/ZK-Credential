@@ -1,14 +1,10 @@
-import { asCredentialId, type Permission } from '@zk-credential/core/src/domain/index.js';
+import { asCredentialId } from '@zk-credential/core/src/domain/index.js';
 import { ok } from '@zk-credential/shared/src/index.js';
-import { type NextFunction, type Request, type Response, Router } from 'express';
+import { Router } from 'express';
+import { diplomaFields } from '../../presenters/index.js';
 import { HttpError } from '../http-error.js';
-import { requirePermission } from '../identity/index.js';
 import type { HttpServices } from '../services.js';
-
-const withPermission = (services: HttpServices, permission: Permission) => (req: Request, res: Response, next: NextFunction) => {
-  if (services.identity) return requirePermission(permission)(req, res, next);
-  next();
-};
+import { withPermission } from './with-permission.js';
 
 /** `GET /api/issuer/credentials/:id/diploma`, `POST /api/verifier/diplomas`. PDFs travel as base64 JSON. */
 export const diplomaRoutes = (services: HttpServices): Router => {
@@ -33,8 +29,7 @@ export const diplomaRoutes = (services: HttpServices): Router => {
       return;
     }
     const { issuer, signed } = result.value;
-    const { fullName, studentNumber, degree, graduationDate, gpa } = signed.credential;
-    res.json({ valid: true, issuer: issuer.name, fullName, studentNumber, degree, graduationDate, gpa });
+    res.json({ valid: true, issuer: issuer.name, ...diplomaFields(signed) });
   });
 
   return router;

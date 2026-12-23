@@ -1,6 +1,7 @@
 import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
-import { normalizeUsername, type Role, type User } from '../../domain/index.js';
+import type { Role, User } from '../../domain/index.js';
 import type { Clock } from '../ports/index.js';
+import { findAccountByUsername } from './account-lookup.js';
 import type { RefreshTokenStore, UserRepository } from './ports.js';
 
 export type SetUserRoleError = 'USER_NOT_FOUND';
@@ -15,8 +16,9 @@ export interface SetUserRoleDeps {
 export const makeSetUserRole =
   (deps: SetUserRoleDeps) =>
   async (input: { username: string; role: Role }): Promise<Result<User, SetUserRoleError>> => {
-    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));
-    if (!existing) return err('USER_NOT_FOUND');
+    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');
+    if (!found.ok) return err(found.error);
+    const existing = found.value;
 
     const now = deps.clock.now();
     await deps.users.updateRole(existing.user.id, input.role, now);

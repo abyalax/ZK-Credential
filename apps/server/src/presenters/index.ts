@@ -3,6 +3,7 @@ export {
   challengeListingView,
   challengeView,
   credentialView,
+  diplomaFields,
   featureSetView,
   issuerView,
   proofView,

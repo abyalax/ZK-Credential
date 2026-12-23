@@ -9,6 +9,7 @@ import {
   createEddsaCredentialVerifier,
   createFileCredentialRepository,
 } from '@zk-credential/server/src/infrastructure.js';
+import { diplomaFields } from '@zk-credential/server/src/presenters/index.js';
 import { CliError, requireFlag } from '../../args.js';
 import { type CliContext, printJson, statePath, withContainer } from '../../context.js';
 import type { Command } from './types.js';
@@ -78,8 +79,8 @@ export const diplomaVerify: Command = {
         return 2;
       }
       const { issuer, signed } = result.value;
-      const { fullName, studentNumber, degree, graduationDate, gpa } = signed.credential;
-      printJson(io, { valid: true, issuer: issuer.name, fullName, studentNumber, degree, graduationDate, gpa: gpa / 100 });
+      const fields = diplomaFields(signed);
+      printJson(io, { valid: true, issuer: issuer.name, ...fields, gpa: fields.gpa / 100 });
       return 0;
     }),
 };

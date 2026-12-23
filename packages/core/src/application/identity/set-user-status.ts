@@ -1,6 +1,7 @@
 import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
-import { normalizeUsername, type User, type UserStatus } from '../../domain/index.js';
+import type { User, UserStatus } from '../../domain/index.js';
 import type { Clock } from '../ports/index.js';
+import { findAccountByUsername } from './account-lookup.js';
 import type { RefreshTokenStore, UserRepository } from './ports.js';
 
 export type SetUserStatusError = 'USER_NOT_FOUND';
@@ -15,8 +16,9 @@ export interface SetUserStatusDeps {
 export const makeSetUserStatus =
   (deps: SetUserStatusDeps) =>
   async (input: { username: string; status: UserStatus }): Promise<Result<User, SetUserStatusError>> => {
-    const existing = await deps.users.findCredentialsByUsername(normalizeUsername(input.username));
-    if (!existing) return err('USER_NOT_FOUND');
+    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');
+    if (!found.ok) return err(found.error);
+    const existing = found.value;
 
     const now = deps.clock.now();
     await deps.users.updateStatus(existing.user.id, input.status, now);

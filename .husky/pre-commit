@@ -12,7 +12,6 @@ pnpm test:e2e
 
 echo "Running complete CLI flow (node, circuits, contracts, and CLI commands)..."
 pnpm test:cli-full-flow:auto
-
 echo "Running lint-staged checks..."
 pnpm lint-staged
 
