@@ -2,6 +2,18 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { RefreshTokenStore } from '../../application/index.js';
 import { asUserId } from '../../domain/index.js';
 
+/** One row of the refresh_tokens table, as SQLite returns it. */
+export interface RefreshTokenRow {
+  id: string;
+  family_id: string;
+  user_id: string;
+  token_hash: string;
+  issued_at: number;
+  expires_at: number;
+  used_at: number | null;
+  revoked_at: number | null;
+}
+
 export const createSqliteRefreshTokenStore = (db: DatabaseSync): RefreshTokenStore => {
   const createStmt = db.prepare(
     'INSERT INTO refresh_tokens (id, family_id, user_id, token_hash, issued_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)',
@@ -19,18 +31,7 @@ export const createSqliteRefreshTokenStore = (db: DatabaseSync): RefreshTokenSto
     },
 
     findById: async (id) => {
-      const row = findByIdStmt.get(id) as
-        | {
-            id: string;
-            family_id: string;
-            user_id: string;
-            token_hash: string;
-            issued_at: number;
-            expires_at: number;
-            used_at: number | null;
-            revoked_at: number | null;
-          }
-        | undefined;
+      const row = findByIdStmt.get(id) as RefreshTokenRow | undefined;
       if (!row) return;
 
       return {

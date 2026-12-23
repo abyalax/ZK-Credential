@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeCreateUser, makeLogin } from '../../../src/application/index.js';
+import { makeLogin } from '../../../src/application/index.js';
 import { MAX_LOGIN_FAILURES } from '../../../src/domain/index.js';
-import { createIdentityHarness } from '../../support/identity-harness.js';
+import { createHarnessWithAlice, type createIdentityHarness } from '../../support/identity-harness.js';
 
 describe('makeLogin', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
 
   beforeEach(async () => {
-    harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+    harness = await createHarnessWithAlice();
   });
 
   it('issues a session for correct credentials', async () => {

@@ -21,6 +21,7 @@ import {
   REPOSITORY_ROOT,
 } from '../src/infrastructure/proof-system/artifact-paths.js';
 import { terminateSnarkjs } from '../src/infrastructure/proof-system/snarkjs-runtime.js';
+import { runMain } from './utils/run-main.js';
 
 const CIRCUITS_SRC = join(REPOSITORY_ROOT, 'circuits', 'src');
 const VARIANTS_DIR = join(CIRCUITS_SRC, 'variants');
@@ -289,10 +290,7 @@ const main = async (): Promise<void> => {
 };
 
 try {
-  await main();
-} catch (error) {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-  process.exitCode = 1;
+  await runMain(main);
 } finally {
   await terminateSnarkjs();
 }

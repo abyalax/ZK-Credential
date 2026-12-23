@@ -6,6 +6,7 @@ import { readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { kill } from 'node:process';
 import { REPOSITORY_ROOT } from '../src/infrastructure/proof-system/artifact-paths.js';
+import { runMain } from './utils/run-main.js';
 
 const PID_FILE = join(REPOSITORY_ROOT, '.chain-node.pid');
 
@@ -57,9 +58,4 @@ const main = async (): Promise<void> => {
   }
 };
 
-try {
-  await main();
-} catch (error) {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-  process.exitCode = 1;
-}
+await runMain(main);

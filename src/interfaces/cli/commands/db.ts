@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import type { RefreshTokenRow } from '../../../infrastructure/identity/sqlite-refresh-token-store.js';
 import { CliError, requireFlag } from '../args.js';
 import { printJson } from '../context.js';
 import type { Command } from './types.js';
@@ -15,17 +16,6 @@ interface UserRow {
   status: string;
   created_at: number;
   updated_at: number;
-}
-
-interface RefreshTokenRow {
-  id: string;
-  family_id: string;
-  user_id: string;
-  token_hash: string;
-  issued_at: number;
-  expires_at: number;
-  used_at: number | null;
-  revoked_at: number | null;
 }
 
 interface LoginAttemptRow {

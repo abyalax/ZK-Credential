@@ -1,20 +1,14 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   createFileHolderKeyring,
   createInMemoryHolderKeyring,
   deriveHolderPublicKey,
 } from '../../../src/infrastructure/index.js';
-import { TestLifecycle } from '../../support/lifecycle.js';
+import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
-let dir: string;
-let lifecycle: TestLifecycle;
-beforeEach(async () => {
-  lifecycle = new TestLifecycle();
-  dir = await lifecycle.temporaryDirectory('zk-keyring-');
-});
-afterEach(async () => lifecycle.close());
+const tmp = useTemporaryDirectory('zk-keyring-');
 
 describe('holder keyring', () => {
   it('keeps one current key and derives its public half from the private half', async () => {
@@ -33,7 +27,7 @@ describe('holder keyring', () => {
   });
 
   it('persists in the CLI holder.json shape, readable by a second instance', async () => {
-    const path = join(dir, 'holder.json');
+    const path = join(tmp.dir, 'holder.json');
     const created = await createFileHolderKeyring(path).current();
     expect(await createFileHolderKeyring(path).current()).toEqual(created);
     expect(JSON.parse(await readFile(path, 'utf8'))).toEqual({ publicKey: created.publicKey, privateKey: created.privateKey });
@@ -41,7 +35,7 @@ describe('holder keyring', () => {
   });
 
   it('creates the key once when two requests arrive together', async () => {
-    const keyring = createFileHolderKeyring(join(dir, 'holder.json'));
+    const keyring = createFileHolderKeyring(join(tmp.dir, 'holder.json'));
     const [a, b] = await Promise.all([keyring.current(), keyring.current()]);
     expect(a).toEqual(b);
   });

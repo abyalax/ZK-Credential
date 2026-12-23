@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { makeCreateUser, makeListUsers } from '../../../src/application/index.js';
-import { createIdentityHarness } from '../../support/identity-harness.js';
+import { createHarnessWithAlice, createIdentityHarness } from '../../support/identity-harness.js';
 
 describe('makeListUsers', () => {
   it('lists accounts oldest first, without password hashes', async () => {
-    const harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+    const harness = await createHarnessWithAlice();
     harness.clock.advance(1_000);
     await makeCreateUser(harness)({ username: 'bob', password: 'another-strong-pw', role: 'issuer' });
 

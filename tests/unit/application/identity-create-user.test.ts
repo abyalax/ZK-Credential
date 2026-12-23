@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeCreateUser } from '../../../src/application/index.js';
-import { createIdentityHarness } from '../../support/identity-harness.js';
+import { createHarnessWithAlice, createIdentityHarness } from '../../support/identity-harness.js';
 
 describe('makeCreateUser', () => {
   it('creates an active user with the hashed password stored, not the plaintext', async () => {
@@ -15,8 +15,7 @@ describe('makeCreateUser', () => {
   });
 
   it('rejects a duplicate username regardless of case', async () => {
-    const harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+    const harness = await createHarnessWithAlice();
     const result = await makeCreateUser(harness)({ username: 'Alice', password: 'another-password-1', role: 'issuer' });
     expect(result).toEqual({ ok: false, error: 'USERNAME_TAKEN' });
   });

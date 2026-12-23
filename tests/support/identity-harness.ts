@@ -19,10 +19,16 @@ export const createIdentityHarness = () => ({
   refreshTtlMs: 7 * 24 * 60 * 60 * 1000,
 });
 
-/** Creates the holder "alice" with a known password, logs her in, and returns the harness with her refresh token. */
-export const createLoggedInAlice = async () => {
+/** Creates a harness that already contains the holder "alice" with a known password. */
+export const createHarnessWithAlice = async () => {
   const harness = createIdentityHarness();
   await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+  return harness;
+};
+
+/** Creates the holder "alice", logs her in, and returns the harness with her refresh token. */
+export const createLoggedInAlice = async () => {
+  const harness = await createHarnessWithAlice();
   const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
   if (!login.ok) throw new Error('setup login failed');
   return { harness, refreshToken: login.value.refreshToken };

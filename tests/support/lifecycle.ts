@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { afterEach, beforeEach } from 'vitest';
 
 type AsyncCleanup = () => void | Promise<void>;
 
@@ -52,3 +53,26 @@ export class TestLifecycle {
     if (errors.length > 1) throw new AggregateError(errors, 'test resource cleanup failed');
   }
 }
+
+/**
+ * Gives every test in the file a fresh lifecycle and temporary directory, cleaned up afterwards.
+ * Read the current values through the returned `dir` and `lifecycle` getters.
+ */
+export const useTemporaryDirectory = (prefix: string) => {
+  let lifecycle: TestLifecycle | undefined;
+  let directory = '';
+  beforeEach(async () => {
+    lifecycle = new TestLifecycle();
+    directory = await lifecycle.temporaryDirectory(prefix);
+  });
+  afterEach(async () => lifecycle?.close());
+  return {
+    get dir() {
+      return directory;
+    },
+    get lifecycle() {
+      if (!lifecycle) throw new Error('temporary directory used outside a test');
+      return lifecycle;
+    },
+  };
+};

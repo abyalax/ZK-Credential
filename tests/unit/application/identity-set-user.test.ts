@@ -1,19 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  makeCreateUser,
-  makeLogin,
-  makeRefreshSession,
-  makeSetUserRole,
-  makeSetUserStatus,
-} from '../../../src/application/index.js';
-import { createIdentityHarness } from '../../support/identity-harness.js';
+import { makeLogin, makeRefreshSession, makeSetUserRole, makeSetUserStatus } from '../../../src/application/index.js';
+import { createHarnessWithAlice, type createIdentityHarness } from '../../support/identity-harness.js';
 
 describe('makeSetUserRole', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
 
   beforeEach(async () => {
-    harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+    harness = await createHarnessWithAlice();
   });
 
   it('changes the role', async () => {
@@ -43,8 +36,7 @@ describe('makeSetUserStatus', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
 
   beforeEach(async () => {
-    harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+    harness = await createHarnessWithAlice();
   });
 
   it('disables the account and revokes its sessions', async () => {

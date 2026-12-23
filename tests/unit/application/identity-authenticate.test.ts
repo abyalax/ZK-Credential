@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeAuthenticate, makeCreateUser, makeLogin, makeLogout, makeRefreshSession } from '../../../src/application/index.js';
-import { createIdentityHarness } from '../../support/identity-harness.js';
+import { createHarnessWithAlice, createIdentityHarness } from '../../support/identity-harness.js';
 
 describe('makeAuthenticate', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
@@ -35,8 +35,7 @@ describe('makeLogout', () => {
   let refreshToken: string;
 
   beforeEach(async () => {
-    harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+    harness = await createHarnessWithAlice();
     const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
     if (!login.ok) throw new Error('setup login failed');
     refreshToken = login.value.refreshToken;

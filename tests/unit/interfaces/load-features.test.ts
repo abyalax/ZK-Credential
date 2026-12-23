@@ -1,21 +1,15 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { makeResolveFeatures } from '../../../src/application/index.js';
 import { allOn, coreProfile, defaultFeatureSet, enabledFeatures, FEATURES } from '../../../src/domain/index.js';
 import { DEFAULT_FEATURES_FILE, disclosureFor, loadFeatures } from '../../../src/interfaces/composition/index.js';
-import { TestLifecycle } from '../../support/lifecycle.js';
+import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
-let dir: string;
-let lifecycle: TestLifecycle;
-beforeEach(async () => {
-  lifecycle = new TestLifecycle();
-  dir = await lifecycle.temporaryDirectory('zk-load-features-');
-});
-afterEach(async () => lifecycle.close());
+const tmp = useTemporaryDirectory('zk-load-features-');
 
 const fileWith = async (features: unknown): Promise<string> => {
-  const path = join(dir, 'features.config.json');
+  const path = join(tmp.dir, 'features.config.json');
   await writeFile(path, JSON.stringify({ version: 1, features }), 'utf8');
   return path;
 };
@@ -60,7 +54,7 @@ describe('loadFeatures', () => {
   });
 
   it('fails fast on a corrupted file, an unknown name and an invalid value', async () => {
-    const path = join(dir, 'broken.json');
+    const path = join(tmp.dir, 'broken.json');
     await writeFile(path, '{ nope', 'utf8');
     expect(() => loadFeatures({ ZK_FEATURES_FILE: path })).toThrow(/not valid JSON/);
     expect(() => loadFeatures({ ...NO_FILE, ZK_FEATURES: 'nope=on' })).toThrow('Invalid ZK_FEATURES: UNKNOWN_FEATURE');

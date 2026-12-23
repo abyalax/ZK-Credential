@@ -98,6 +98,17 @@ const absoluteTable = (rows: readonly Row[]): string =>
   );
 
 /** Cost of each ablation step (B1 -> B2 -> B3 -> B4) and of B4 against the baseline A. */
+/** Cell values of one overhead row, in the column order used by both the table and the CSV. */
+const overheadCells = (row: ReturnType<typeof overheadRows>[number]) => [
+  row.step,
+  row.constraints,
+  row.proveDeltaMs,
+  row.provePercent,
+  row.verifyDeltaMs,
+  row.verifyPercent,
+  row.payloadDeltaBytes,
+];
+
 const overheadRows = (rows: readonly Row[]) => {
   const byId = new Map(rows.map((row) => [row.configuration, row]));
   const pairs: readonly [string, string][] = [
@@ -215,15 +226,7 @@ const buildMarkdownReport = (report: Report): string => {
     '',
     markdownTable(
       ['Step', 'Δ constraints', 'Δ prove ms', 'Δ prove', 'Δ verify ms', 'Δ verify', 'Δ payload B'],
-      overhead.map((row) => [
-        row.step,
-        row.constraints,
-        row.proveDeltaMs,
-        row.provePercent,
-        row.verifyDeltaMs,
-        row.verifyPercent,
-        row.payloadDeltaBytes,
-      ]),
+      overhead.map(overheadCells),
     ),
     '',
     `Gas: ${report.gas.note}.`,
@@ -242,17 +245,7 @@ const buildOverheadCsv = (report: Report): string => {
 
   return `${[
     'step,delta_constraints,delta_prove_ms,delta_prove_pct,delta_verify_ms,delta_verify_pct,delta_payload_bytes',
-    ...overhead.map((row) =>
-      [
-        row.step,
-        row.constraints,
-        row.proveDeltaMs,
-        row.provePercent,
-        row.verifyDeltaMs,
-        row.verifyPercent,
-        row.payloadDeltaBytes,
-      ].join(','),
-    ),
+    ...overhead.map((row) => overheadCells(row).join(',')),
   ].join('\n')}\n`;
 };
 

@@ -1,22 +1,16 @@
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { asCredentialId, INITIAL_GPA_KNOWLEDGE } from '../../../src/domain/index.js';
 import { createFileDisclosureLedger, createInMemoryDisclosureLedger } from '../../../src/infrastructure/index.js';
-import { TestLifecycle } from '../../support/lifecycle.js';
+import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
-let dir: string;
-let lifecycle: TestLifecycle;
-beforeEach(async () => {
-  lifecycle = new TestLifecycle();
-  dir = await lifecycle.temporaryDirectory('zk-disclosure-');
-});
-afterEach(async () => lifecycle.close());
+const tmp = useTemporaryDirectory('zk-disclosure-');
 
 const id = asCredentialId('cred-1');
 
 describe.each([
   ['in-memory', () => createInMemoryDisclosureLedger()],
-  ['file', () => createFileDisclosureLedger(join(dir, 'disclosure.json'))],
+  ['file', () => createFileDisclosureLedger(join(tmp.dir, 'disclosure.json'))],
 ])('%s disclosure ledger', (_name, create) => {
   it('starts from the initial knowledge and stores what decide returns', async () => {
     const ledger = create();
@@ -38,7 +32,7 @@ describe.each([
 
 describe('file disclosure ledger', () => {
   it('persists across instances, as separate CLI processes would', async () => {
-    const path = join(dir, 'disclosure.json');
+    const path = join(tmp.dir, 'disclosure.json');
     await createFileDisclosureLedger(path).update(id, () => ({ next: { lo: 200, hi: 400 }, result: undefined }));
     expect(await createFileDisclosureLedger(path).update(id, (current) => ({ result: current }))).toEqual({ lo: 200, hi: 400 });
   });

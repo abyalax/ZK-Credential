@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { asChallengeValue, asVerifierId, createChallenge } from '../../../src/domain/index.js';
 import {
   createFileChallengeStore,
@@ -8,15 +8,9 @@ import {
   createInMemoryCredentialRepository,
 } from '../../../src/infrastructure/index.js';
 import { createFakeClock, createFakeRandomness, createFakeSigner, testIssuer } from '../../support/fakes.js';
-import { TestLifecycle } from '../../support/lifecycle.js';
+import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
-let dir: string;
-let lifecycle: TestLifecycle;
-beforeEach(async () => {
-  lifecycle = new TestLifecycle();
-  dir = await lifecycle.temporaryDirectory('zk-file-stores-');
-});
-afterEach(async () => lifecycle.close());
+const tmp = useTemporaryDirectory('zk-file-stores-');
 
 const challenge = createChallenge({
   value: asChallengeValue('ab'.repeat(31)),
@@ -27,28 +21,28 @@ const challenge = createChallenge({
 
 describe('file challenge store', () => {
   it('persists across instances, as separate CLI processes would', async () => {
-    const path = join(dir, 'challenges.json');
+    const path = join(tmp.dir, 'challenges.json');
     await createFileChallengeStore(path).save(challenge);
     const reopened = createFileChallengeStore(path);
     expect((await reopened.find(challenge.value))?.challenge).toEqual(challenge);
   });
 
   it('consumes a challenge once, even for parallel attempts', async () => {
-    const store = createFileChallengeStore(join(dir, 'challenges.json'));
+    const store = createFileChallengeStore(join(tmp.dir, 'challenges.json'));
     await store.save(challenge);
     const results = await Promise.all([store.markConsumed(challenge.value, 2_000), store.markConsumed(challenge.value, 2_001)]);
     expect(results.filter(Boolean)).toHaveLength(1);
   });
 
   it('does not consume an unknown challenge', async () => {
-    const store = createFileChallengeStore(join(dir, 'challenges.json'));
+    const store = createFileChallengeStore(join(tmp.dir, 'challenges.json'));
     expect(await store.markConsumed(challenge.value, 1)).toBe(false);
   });
 });
 
 describe('file credential repository', () => {
   it('returns undefined for an unknown id on a fresh state dir', async () => {
-    const repository = createFileCredentialRepository(join(dir, 'credentials.json'));
+    const repository = createFileCredentialRepository(join(tmp.dir, 'credentials.json'));
     expect(await repository.findById('missing' as never)).toBeUndefined();
   });
 });
@@ -62,7 +56,7 @@ describe('list()', () => {
   });
 
   it.each([
-    ['file', () => createFileChallengeStore(join(dir, 'challenges.json'))],
+    ['file', () => createFileChallengeStore(join(tmp.dir, 'challenges.json'))],
     ['in-memory', createInMemoryChallengeStore],
   ])('%s challenge store lists every challenge with its consumption state', async (_name, create) => {
     const store = create();
@@ -76,7 +70,7 @@ describe('list()', () => {
   });
 
   it.each([
-    ['file', () => createFileCredentialRepository(join(dir, 'credentials.json'))],
+    ['file', () => createFileCredentialRepository(join(tmp.dir, 'credentials.json'))],
     ['in-memory', createInMemoryCredentialRepository],
   ])('%s credential repository lists saved credentials, oldest first', async (_name, create) => {
     const repository = create();

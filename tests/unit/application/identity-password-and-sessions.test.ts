@@ -1,20 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   makeChangePassword,
-  makeCreateUser,
   makeLogin,
   makeRefreshSession,
   makeResetPassword,
   makeRevokeSessions,
 } from '../../../src/application/index.js';
-import { createIdentityHarness, createLoggedInAlice } from '../../support/identity-harness.js';
+import { createHarnessWithAlice, createIdentityHarness, createLoggedInAlice } from '../../support/identity-harness.js';
 
 describe('makeChangePassword', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
 
   beforeEach(async () => {
-    harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+    harness = await createHarnessWithAlice();
   });
 
   it('changes the password and allows login with the new one', async () => {
@@ -81,8 +79,7 @@ describe('makeResetPassword', () => {
 
 describe('makeRevokeSessions', () => {
   it('revokes every session without disabling the account', async () => {
-    const harness = createIdentityHarness();
-    await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'holder' });
+    const harness = await createHarnessWithAlice();
     const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
     if (!login.ok) throw new Error('setup login failed');
 

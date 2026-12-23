@@ -1,18 +1,8 @@
 import { inspect } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import type { ProofGenerationInput } from '../../../src/application/index.js';
-import {
-  asChallengeValue,
-  asHolderPrivateKey,
-  asIssuerId,
-  asVerifierId,
-  createCredential,
-  type Issuer,
-  toGpa,
-} from '../../../src/domain/index.js';
+import { asHolderPrivateKey } from '../../../src/domain/index.js';
 import {
   BN254_FIELD_ORDER,
-  createEddsaCredentialSigner,
   credentialCommitmentInputs,
   deriveHolderPublicKey,
   generateHolderKeyPair,
@@ -20,42 +10,10 @@ import {
   parseFieldElement,
 } from '../../../src/infrastructure/index.js';
 import { testHolderPublicKey } from '../../support/fakes.js';
+import { buildSignedFixture } from '../../support/signed-credential-fixture.js';
 
 /** A credential signed by a real EdDSA key, bound to `testHolderPublicKey`. */
-const buildFixture = async () => {
-  const signer = await createEddsaCredentialSigner('11'.repeat(32));
-  const created = createCredential({
-    id: 'cred-h',
-    issuerId: 'issuer-h',
-    holderPublicKey: testHolderPublicKey,
-    studentNumber: '2210001',
-    fullName: 'Test Student',
-    degree: 'S.Kom.',
-    graduationDate: '2026-08-20',
-    gpa: 375,
-    issuedAt: 1_700_000_000_000,
-  });
-  const threshold = toGpa(300);
-  if (!(created.ok && threshold.ok)) throw new Error('invalid fixture');
-  const issuer: Issuer = {
-    id: asIssuerId('issuer-h'),
-    name: 'Holder test issuer',
-    publicKey: signer.publicKey,
-  };
-  const input: ProofGenerationInput = {
-    signedCredential: {
-      credential: created.value,
-      signature: await signer.sign(created.value),
-    },
-    holderPrivateKey: asHolderPrivateKey('777'),
-    request: {
-      verifierId: asVerifierId('verifier-h'),
-      challenge: asChallengeValue('challenge-h'),
-      gpaThreshold: threshold.value,
-    },
-  };
-  return { input, issuer };
-};
+const buildFixture = () => buildSignedFixture({ tag: 'h', issuerName: 'Holder test issuer', challenge: 'challenge-h' });
 
 const fixedRandom = (byte: number) => (size: number) => new Uint8Array(size).fill(byte);
 

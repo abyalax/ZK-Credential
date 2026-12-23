@@ -1,26 +1,20 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { readFeatureConfig } from '../../../src/infrastructure/index.js';
-import { TestLifecycle } from '../../support/lifecycle.js';
+import { useTemporaryDirectory } from '../../support/lifecycle.js';
 
-let dir: string;
-let lifecycle: TestLifecycle;
-beforeEach(async () => {
-  lifecycle = new TestLifecycle();
-  dir = await lifecycle.temporaryDirectory('zk-feature-config-');
-});
-afterEach(async () => lifecycle.close());
+const tmp = useTemporaryDirectory('zk-feature-config-');
 
 const write = async (content: unknown): Promise<string> => {
-  const path = join(dir, 'features.config.json');
+  const path = join(tmp.dir, 'features.config.json');
   await writeFile(path, typeof content === 'string' ? content : JSON.stringify(content), 'utf8');
   return path;
 };
 
 describe('readFeatureConfig', () => {
   it('treats a missing file as catalog defaults', () => {
-    expect(readFeatureConfig(join(dir, 'absent.json'))).toBeUndefined();
+    expect(readFeatureConfig(join(tmp.dir, 'absent.json'))).toBeUndefined();
   });
 
   it('reads flags and disclosure-control params', async () => {

@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { circuitArtifactPaths, REPOSITORY_ROOT } from '../src/infrastructure/proof-system/artifact-paths.js';
+import { runMain } from './utils/run-main.js';
 
 const VARIANT = 'full';
 const target = join(REPOSITORY_ROOT, 'contracts', 'src', 'generated', 'Groth16Verifier.sol');
@@ -19,9 +20,4 @@ const main = async (): Promise<void> => {
   process.stdout.write(`Synced ${VARIANT} verifier -> ${target}\n`);
 };
 
-try {
-  await main();
-} catch (error) {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-  process.exitCode = 1;
-}
+await runMain(main);

@@ -1,57 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { ProofGenerationInput } from '../../../src/application/index.js';
-import {
-  asChallengeValue,
-  asHolderPrivateKey,
-  asIssuerId,
-  asVerifierId,
-  createCredential,
-  type Issuer,
-  type PublicSignals,
-  toGpa,
-} from '../../../src/domain/index.js';
-import {
-  createEddsaCredentialSigner,
-  encodeChallenge,
-  encodeCredentialText,
-  encodeVerifierId,
-  fullVariant,
-} from '../../../src/infrastructure/index.js';
-import { testHolderPublicKey } from '../../support/fakes.js';
+import type { PublicSignals } from '../../../src/domain/index.js';
+import { encodeChallenge, encodeCredentialText, encodeVerifierId, fullVariant } from '../../../src/infrastructure/index.js';
+import { buildSignedFixture } from '../../support/signed-credential-fixture.js';
 
 const CHALLENGE = `${'00'.repeat(30)}c1`;
 
-const buildFixture = async (challenge = CHALLENGE) => {
-  const signer = await createEddsaCredentialSigner('11'.repeat(32));
-  const created = createCredential({
-    id: 'cred-f',
-    issuerId: 'issuer-f',
-    holderPublicKey: testHolderPublicKey,
-    studentNumber: '2210001',
-    fullName: 'Test Student',
-    degree: 'S.Kom.',
-    graduationDate: '2026-08-20',
-    gpa: 375,
-    issuedAt: 1_700_000_000_000,
-  });
-  const threshold = toGpa(300);
-  if (!(created.ok && threshold.ok)) throw new Error('invalid fixture');
-  const issuer: Issuer = {
-    id: asIssuerId('issuer-f'),
-    name: 'Full test issuer',
-    publicKey: signer.publicKey,
-  };
-  const input: ProofGenerationInput = {
-    signedCredential: { credential: created.value, signature: await signer.sign(created.value) },
-    holderPrivateKey: asHolderPrivateKey('777'),
-    request: {
-      verifierId: asVerifierId('verifier-f'),
-      challenge: asChallengeValue(challenge),
-      gpaThreshold: threshold.value,
-    },
-  };
-  return { input, issuer };
-};
+const buildFixture = (challenge = CHALLENGE) => buildSignedFixture({ tag: 'f', issuerName: 'Full test issuer', challenge });
 
 describe('challenge and verifier id encoding', () => {
   it('reads the 31 challenge bytes big-endian', () => {
