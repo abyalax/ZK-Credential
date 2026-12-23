@@ -7,6 +7,7 @@ import {
   replayDelays,
   type Scenario,
 } from '@/domain';
+import { scheduleTimeline } from '../run-timeline';
 
 /** Scenarios that have a recording, each applicable only to the configurations it was recorded on. */
 const recordedScenarios = (recordings: readonly Recording[]): Scenario[] => {
@@ -52,16 +53,17 @@ export const createReplayRuns = (recordings: readonly Recording[], timing: Repla
       }
       const timers: ReturnType<typeof setTimeout>[] = [];
       const delays = replayDelays(recording.events, timing);
-      const total = recording.events.reduce((clock, event, index) => {
-        const at = clock + (delays[index] ?? 0);
-        timers.push(setTimeout(() => handlers.onEvent({ ...event, runId }), at));
-        return at;
-      }, 0);
-      timers.push(
-        setTimeout(() => {
+      const steps = recording.events.map((event, index) => ({
+        delayMs: delays[index] ?? 0,
+        emit: () => handlers.onEvent({ ...event, runId }),
+      }));
+      scheduleTimeline(
+        steps,
+        () => {
           active = false;
           handlers.onCompleted({ ...recording.summary, runId });
-        }, total + 200),
+        },
+        timers,
       );
       return () => {
         timers.forEach(clearTimeout);

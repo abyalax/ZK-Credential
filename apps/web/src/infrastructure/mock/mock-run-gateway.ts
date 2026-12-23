@@ -1,5 +1,6 @@
 import type { RunGateway } from '@/application';
 import { isApplicable } from '@/domain';
+import { scheduleTimeline } from '../run-timeline';
 import { MOCK_SCENARIOS } from './catalog';
 import { buildRunScript } from './run-script';
 
@@ -32,22 +33,23 @@ export const createMockRunGateway = (): RunGateway => {
       }
       const script = buildRunScript(request.configuration, scenario);
       const timers: ReturnType<typeof setTimeout>[] = [];
-      const total = script.events.reduce((clock, scripted, seq) => {
-        const at = clock + scripted.delayMs;
-        timers.push(setTimeout(() => handlers.onEvent({ ...scripted.event, runId, seq, at: Date.now() }), at));
-        return at;
-      }, 0);
-      timers.push(
-        setTimeout(() => {
+      const steps = script.events.map((scripted, seq) => ({
+        delayMs: scripted.delayMs,
+        emit: () => handlers.onEvent({ ...scripted.event, runId, seq, at: Date.now() }),
+      }));
+      scheduleTimeline(
+        steps,
+        (totalMs) => {
           active = false;
           handlers.onCompleted({
             runId,
             configuration: request.configuration,
             scenarioId: scenario.id,
             outcome: script.outcome,
-            totalMs: total,
+            totalMs,
           });
-        }, total + 200),
+        },
+        timers,
       );
       return () => {
         timers.forEach(clearTimeout);
