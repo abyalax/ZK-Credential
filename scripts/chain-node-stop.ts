@@ -3,12 +3,9 @@
  * Usage: pnpm chain:node:stop
  */
 import { readFile, unlink } from 'node:fs/promises';
-import { join } from 'node:path';
 import { kill } from 'node:process';
-import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { PID_FILE } from './utils/chain-node.js';
 import { runMain } from './utils/run-main.js';
-
-const PID_FILE = join(REPOSITORY_ROOT, '.chain-node.pid');
 
 const main = async (): Promise<void> => {
   try {

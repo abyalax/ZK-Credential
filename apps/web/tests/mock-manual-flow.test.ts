@@ -10,6 +10,13 @@ describe('mock role-page flow', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
+  /** The proof of a successful proving run; the test fails otherwise. */
+  const provenFor = async (ctx: Parameters<typeof proveFor>[0]) => {
+    const proof = await proveFor(ctx);
+    if (!proof.ok) throw new Error('proof failed');
+    return proof.value;
+  };
+
   const setup = async () => {
     const { issuer, holder, verifier } = createContainer('mock');
     const issued = await settle(
@@ -31,9 +38,8 @@ describe('mock role-page flow', () => {
 
   it('accepts a valid proof once and rejects the same proof as replay', async () => {
     const { holder, verifier, credentialId, challenge } = await setup();
-    const proof = await proveFor({ holder, credentialId, challenge });
-    if (!proof.ok) throw new Error('proof failed');
-    const input = { proof: proof.value, verifierId: 'verifier-a', requiredThreshold: 350 };
+    const proof = await provenFor({ holder, credentialId, challenge });
+    const input = { proof: proof, verifierId: 'verifier-a', requiredThreshold: 350 };
 
     expect((await settle(verifier.verify(input), 100)).accepted).toBe(true);
     expect((await settle(verifier.verify(input), 100)).reason).toBe('CHALLENGE_ALREADY_USED');
@@ -52,9 +58,8 @@ describe('mock role-page flow', () => {
 
   it('rejects a proof for a verifier that did not issue the challenge', async () => {
     const { holder, verifier, credentialId, challenge } = await setup();
-    const proof = await proveFor({ holder, credentialId, challenge });
-    if (!proof.ok) throw new Error('proof failed');
-    const outcome = await settle(verifier.verify({ proof: proof.value, verifierId: 'verifier-b', requiredThreshold: 350 }), 100);
+    const proof = await provenFor({ holder, credentialId, challenge });
+    const outcome = await settle(verifier.verify({ proof: proof, verifierId: 'verifier-b', requiredThreshold: 350 }), 100);
     expect(outcome.reason).toBe('CHALLENGE_VERIFIER_MISMATCH');
   });
 });

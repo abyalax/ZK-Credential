@@ -14,10 +14,12 @@ const event = (seq: number): RunEvent => ({
 const playbackOf = (events: readonly RunEvent[], mode: Parameters<typeof emptyPlayback>[0] = 'auto') =>
   events.reduce(receive, emptyPlayback(mode));
 
+const appliedSeqs = (state: ReturnType<typeof playbackOf>): number[] => state.applied.map((e) => e.seq);
+
 describe('playback', () => {
   it('shows events at once in auto mode, ordered by seq', () => {
     const state = playbackOf([event(1), event(0)], 'auto');
-    expect(state.applied.map((e) => e.seq)).toEqual([0, 1]);
+    expect(appliedSeqs(state)).toEqual([0, 1]);
     expect(state.pending).toEqual([]);
   });
 
@@ -25,13 +27,13 @@ describe('playback', () => {
     let state = playbackOf([event(0), event(1)], 'step');
     expect(state.applied).toEqual([]);
     state = advance(state);
-    expect(state.applied.map((e) => e.seq)).toEqual([0]);
+    expect(appliedSeqs(state)).toEqual([0]);
     expect(state.pending.map((e) => e.seq)).toEqual([1]);
   });
 
   it('drops an event whose seq was already received', () => {
     const state = playbackOf([event(0), event(0), event(1)], 'auto');
-    expect(state.applied.map((e) => e.seq)).toEqual([0, 1]);
+    expect(appliedSeqs(state)).toEqual([0, 1]);
   });
 
   it('advance on an empty queue changes nothing', () => {

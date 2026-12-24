@@ -20,13 +20,12 @@ import {
 import { InfrastructureError } from '@zk-credential/shared/src/index.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { deterministic } from '../support/zk-fixtures.js';
 
 /**
  * Real Groth16 proofs for the "holder" circuit variant (P2). Needs `pnpm setup:zk` (run by
  * `pnpm test:zk`). Keys are deterministic so a failure is reproducible.
  */
-
-const deterministic = (byte: number) => (size: number) => new Uint8Array(size).fill(byte);
 
 let issuer: Issuer;
 let signer: Awaited<ReturnType<typeof createEddsaCredentialSigner>>;

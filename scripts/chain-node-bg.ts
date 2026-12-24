@@ -1,17 +1,6 @@
-/**
- * Starts Hardhat node and keeps it running, forwarding all logs to the current terminal.
- * Usage: pnpm chain:node:bg
- *
- * This script starts the Hardhat node as a subprocess and keeps it alive while forwarding
- * all stdout/stderr to the parent process. The process continues running until manually stopped.
- */
-import { spawn } from 'node:child_process';
-import { unlink, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { unlink } from 'node:fs/promises';
+import { PID_FILE, startChainNode } from './utils/chain-node.js';
 import { runMain } from './utils/run-main.js';
-
-const PID_FILE = join(REPOSITORY_ROOT, '.chain-node.pid');
 
 const main = async (): Promise<void> => {
   // Check if already running
@@ -26,13 +15,7 @@ const main = async (): Promise<void> => {
   console.log('Logs will appear in this terminal. Press Ctrl+C to stop.\n');
 
   // Start hardhat with inherited stdio to show logs in this terminal
-  const child = spawn('pnpm', ['chain:node'], {
-    stdio: 'inherit',
-    shell: process.platform === 'win32', // NOSONAR(S4036): required for Windows pnpm execution
-  });
-
-  // Save PID for later cleanup
-  await writeFile(PID_FILE, String(child.pid), 'utf-8');
+  const child = await startChainNode();
 
   console.log(`Hardhat node started with PID ${child.pid}`);
   console.log(`PID file: ${PID_FILE}`);

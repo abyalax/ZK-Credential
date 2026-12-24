@@ -16,12 +16,10 @@
 /** biome-ignore-all lint/complexity/noExcessiveLinesPerFunction: <> */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readFile, unlink, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile, unlink } from 'node:fs/promises';
 import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { PID_FILE, startChainNode } from './utils/chain-node.js';
 import { runMain } from './utils/run-main.js';
-
-const PID_FILE = join(REPOSITORY_ROOT, '.chain-node.pid');
 
 /**
  * Run a command and wait for it to complete
@@ -92,13 +90,7 @@ const main = async (): Promise<void> => {
     await stopNode();
     // Step 1: Start Hardhat node in background (non-detached to show logs)
     console.log('Step 1: Starting Hardhat node...');
-    nodeChild = spawn('pnpm', ['chain:node'], {
-      stdio: 'inherit',
-      shell: process.platform === 'win32', // NOSONAR(S4036): required for Windows pnpm execution
-    });
-
-    // Save PID
-    await writeFile(PID_FILE, String(nodeChild.pid), 'utf-8');
+    nodeChild = await startChainNode();
     console.log(`Hardhat node started with PID ${nodeChild.pid}`);
 
     // Wait for node to be ready

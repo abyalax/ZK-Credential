@@ -15,14 +15,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FORGED_PAYLOAD } from '../support/fakes.js';
 import { createHarness, gpa, verifierA, verifierB } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { deterministic, zkPolicy as policy } from '../support/zk-fixtures.js';
 
 /**
  * Real Groth16 proofs for the "full" circuit variant (P3). Needs `pnpm setup:zk` (run by
  * `pnpm test:zk`). The use cases are the same ones the fake-engine replay tests drive.
  */
-
-const policy = { verifierId: verifierA, requiredGpaThreshold: gpa(300) };
-const deterministic = (byte: number) => (size: number) => new Uint8Array(size).fill(byte);
 
 let issuer: Issuer;
 let signer: Awaited<ReturnType<typeof createEddsaCredentialSigner>>;

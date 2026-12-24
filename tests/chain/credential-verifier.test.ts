@@ -17,8 +17,9 @@ import {
 } from '@zk-credential/server/src/infrastructure.js';
 import type { Address } from 'viem';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createHarness, gpa, verifierA } from '../support/harness.js';
+import { createHarness } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { deterministic, zkPolicy as policy } from '../support/zk-fixtures.js';
 import { deployVerifierWithRegistry } from './support/deploy-verifier.js';
 import { type LocalChain, startLocalChain } from './support/local-chain.js';
 
@@ -26,9 +27,6 @@ import { type LocalChain, startLocalChain } from './support/local-chain.js';
  * P4.3: contract tests on the in-process Hardhat network with real Groth16 proofs of the `full`
  * circuit. Needs `pnpm setup:zk full`, `pnpm chain:sync` and `pnpm chain:build` (`pnpm test:chain`).
  */
-
-const policy = { verifierId: verifierA, requiredGpaThreshold: gpa(300) };
-const deterministic = (byte: number) => (size: number) => new Uint8Array(size).fill(byte);
 
 let issuer: Issuer;
 let signer: Awaited<ReturnType<typeof createEddsaCredentialSigner>>;
