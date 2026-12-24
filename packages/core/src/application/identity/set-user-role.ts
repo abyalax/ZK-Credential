@@ -1,16 +1,10 @@
 import { ok, type Result } from '@zk-credential/shared/src/index.js';
 import type { Role, User } from '../../domain/index.js';
-import type { Clock } from '../ports/index.js';
-import { withAccountByUsername } from './account-lookup.js';
-import type { RefreshTokenStore, UserRepository } from './ports.js';
+import { type AccountAdminDeps, withAccountByUsername } from './account-lookup.js';
 
 export type SetUserRoleError = 'USER_NOT_FOUND';
 
-export interface SetUserRoleDeps {
-  readonly users: UserRepository;
-  readonly refreshTokens: RefreshTokenStore;
-  readonly clock: Clock;
-}
+export type SetUserRoleDeps = AccountAdminDeps;
 
 /** Changing a role revokes every existing session for the account: a stale access token would otherwise keep granting the old role's permissions for up to its remaining TTL. */
 export const makeSetUserRole =

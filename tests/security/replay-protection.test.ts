@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FORGED_PAYLOAD } from '../support/fakes.js';
-import { createHarness, gpa, verifierA, verifierB } from '../support/harness.js';
+import { createHarness, gpa, verifierA } from '../support/harness.js';
+import { describeReplayRejections } from '../support/replay-contract.js';
 
 const policy = { verifierId: verifierA, requiredGpaThreshold: gpa(300) };
 
@@ -10,40 +11,9 @@ const presentFresh = async () => {
   return { h, proof: await h.presentProof(await h.issueTestCredential()) };
 };
 
+describeReplayRejections('replay protection (adversarial)', () => createHarness(), policy);
+
 describe('replay protection (adversarial)', () => {
-  it('rejects the same proof presented twice', async () => {
-    const { h, proof } = await presentFresh();
-
-    expect((await h.verifyCredential({ proof, policy })).ok).toBe(true);
-    expect(await h.verifyCredential({ proof, policy })).toEqual({
-      ok: false,
-      error: 'CHALLENGE_ALREADY_USED',
-    });
-  });
-
-  it('rejects a proof replayed at a different verifier', async () => {
-    const h = createHarness();
-    const proof = await h.presentProof(await h.issueTestCredential(), verifierA);
-
-    const result = await h.verifyCredential({
-      proof,
-      policy: { verifierId: verifierB, requiredGpaThreshold: gpa(300) },
-    });
-
-    expect(result).toEqual({ ok: false, error: 'CHALLENGE_VERIFIER_MISMATCH' });
-  });
-
-  it('rejects an expired challenge', async () => {
-    const { h, proof } = await presentFresh();
-
-    h.clock.advance(5 * 60 * 1000);
-
-    expect(await h.verifyCredential({ proof, policy })).toEqual({
-      ok: false,
-      error: 'CHALLENGE_EXPIRED',
-    });
-  });
-
   it('rejects a proof with a challenge the verifier never issued', async () => {
     const { h, proof } = await presentFresh();
     const forged = {

@@ -1,12 +1,11 @@
-import {
-  makeAuthenticate,
-  makeCreateUser,
-  makeLogin,
-  makeLogout,
-  makeRefreshSession,
-} from '@zk-credential/core/src/application/index.js';
+import { makeAuthenticate, makeCreateUser, makeLogout } from '@zk-credential/core/src/application/index.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createHarnessWithAlice, createIdentityHarness } from '../../support/identity-harness.js';
+import {
+  createHarnessWithAlice,
+  createIdentityHarness,
+  expectRefreshRejected,
+  loginOrThrow,
+} from '../../support/identity-harness.js';
 
 describe('makeAuthenticate', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
@@ -15,9 +14,8 @@ describe('makeAuthenticate', () => {
   beforeEach(async () => {
     harness = createIdentityHarness();
     await makeCreateUser(harness)({ username: 'alice', password: 'correct-horse-battery', role: 'verifier' });
-    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
-    if (!login.ok) throw new Error('setup login failed');
-    accessToken = login.value.accessToken;
+    const login = await loginOrThrow(harness);
+    accessToken = login.accessToken;
   });
 
   it('resolves a valid access token to a principal', async () => {
@@ -42,14 +40,13 @@ describe('makeLogout', () => {
 
   beforeEach(async () => {
     harness = await createHarnessWithAlice();
-    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
-    if (!login.ok) throw new Error('setup login failed');
-    refreshToken = login.value.refreshToken;
+    const login = await loginOrThrow(harness);
+    refreshToken = login.refreshToken;
   });
 
   it('revokes the session so the refresh token can no longer be used', async () => {
     await makeLogout(harness)({ refreshToken });
-    expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({ ok: false, error: 'REFRESH_INVALID' });
+    await expectRefreshRejected(harness, refreshToken);
   });
 
   it('is idempotent for a missing token', async () => {

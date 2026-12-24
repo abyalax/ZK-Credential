@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FORGED_PAYLOAD } from '../support/fakes.js';
 import { createHarness, gpa, verifierA, verifierB } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { describeReplayRejections } from '../support/replay-contract.js';
 import { deterministic, zkPolicy as policy } from '../support/zk-fixtures.js';
 
 /**
@@ -192,42 +193,7 @@ describe('holder circuit variant: known gap', () => {
   });
 });
 
-describe('full circuit variant: replay protection with real proofs', () => {
-  it('rejects the same proof presented twice', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential());
-
-    expect((await h.verifyCredential({ proof, policy })).ok).toBe(true);
-    expect(await h.verifyCredential({ proof, policy })).toEqual({
-      ok: false,
-      error: 'CHALLENGE_ALREADY_USED',
-    });
-  });
-
-  it('rejects a proof replayed at a different verifier', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(), verifierA);
-
-    expect(
-      await h.verifyCredential({
-        proof,
-        policy: { verifierId: verifierB, requiredGpaThreshold: gpa(300) },
-      }),
-    ).toEqual({ ok: false, error: 'CHALLENGE_VERIFIER_MISMATCH' });
-  });
-
-  it('rejects an expired challenge', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential());
-
-    h.clock.advance(5 * 60 * 1000);
-
-    expect(await h.verifyCredential({ proof, policy })).toEqual({
-      ok: false,
-      error: 'CHALLENGE_EXPIRED',
-    });
-  });
-});
+describeReplayRejections('full circuit variant: replay protection with real proofs', () => harness(), policy);
 
 describe('full circuit variant: challenge lifecycle with real proofs', () => {
   it('rejects a proof with a challenge the verifier never issued', async () => {

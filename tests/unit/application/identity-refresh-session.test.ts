@@ -1,6 +1,11 @@
 import { makeRefreshSession } from '@zk-credential/core/src/application/index.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { type createIdentityHarness, createLoggedInAlice } from '../../support/identity-harness.js';
+import {
+  type createIdentityHarness,
+  createLoggedInAlice,
+  expectRefreshRejected,
+  userIdOf,
+} from '../../support/identity-harness.js';
 
 describe('makeRefreshSession', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
@@ -47,15 +52,14 @@ describe('makeRefreshSession', () => {
   });
 
   it('rejects a token belonging to a now-disabled account', async () => {
-    const findUser = await harness.users.findCredentialsByUsername('alice');
-    if (findUser === undefined) throw new Error('User with Username alice not found');
-    await harness.users.updateStatus(findUser.user.id, 'disabled', harness.clock.now());
-    expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({ ok: false, error: 'REFRESH_INVALID' });
+    const userId = await userIdOf(harness);
+    await harness.users.updateStatus(userId, 'disabled', harness.clock.now());
+    await expectRefreshRejected(harness, refreshToken);
   });
 
   it('rejects an expired token', async () => {
     harness.clock.advance(harness.refreshTtlMs + 1);
-    expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({ ok: false, error: 'REFRESH_INVALID' });
+    await expectRefreshRejected(harness, refreshToken);
   });
 
   it('rotates a valid refresh token into a new session', async () => {

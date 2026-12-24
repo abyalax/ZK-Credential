@@ -1,16 +1,10 @@
 import { ok, type Result } from '@zk-credential/shared/src/index.js';
 import type { User, UserStatus } from '../../domain/index.js';
-import type { Clock } from '../ports/index.js';
-import { withAccountByUsername } from './account-lookup.js';
-import type { RefreshTokenStore, UserRepository } from './ports.js';
+import { type AccountAdminDeps, withAccountByUsername } from './account-lookup.js';
 
 export type SetUserStatusError = 'USER_NOT_FOUND';
 
-export interface SetUserStatusDeps {
-  readonly users: UserRepository;
-  readonly refreshTokens: RefreshTokenStore;
-  readonly clock: Clock;
-}
+export type SetUserStatusDeps = AccountAdminDeps;
 
 /** Disabling an account revokes its sessions immediately; a still-valid access token would otherwise keep working until it expires. */
 export const makeSetUserStatus =

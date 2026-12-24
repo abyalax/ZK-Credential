@@ -1,6 +1,14 @@
 import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
 import { normalizeUsername } from '../../domain/index.js';
-import type { UserCredentials, UserRepository } from './ports.js';
+import type { Clock } from '../ports/index.js';
+import type { RefreshTokenStore, UserCredentials, UserRepository } from './ports.js';
+
+/** Dependencies of admin use cases that change an account and may revoke its sessions. */
+export interface AccountAdminDeps {
+  readonly users: UserRepository;
+  readonly refreshTokens: RefreshTokenStore;
+  readonly clock: Clock;
+}
 
 /** Finds the account for a username, or fails with `notFound`. Shared by the admin identity use cases. */
 export const findAccountByUsername = async <E extends string>(

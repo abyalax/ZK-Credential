@@ -1,12 +1,18 @@
 import {
   makeChangePassword,
   makeLogin,
-  makeRefreshSession,
   makeResetPassword,
   makeRevokeSessions,
 } from '@zk-credential/core/src/application/index.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createHarnessWithAlice, createIdentityHarness, createLoggedInAlice } from '../../support/identity-harness.js';
+import {
+  createHarnessWithAlice,
+  createIdentityHarness,
+  createLoggedInAlice,
+  expectRefreshRejected,
+  loginOrThrow,
+  userIdOf,
+} from '../../support/identity-harness.js';
 
 describe('makeChangePassword', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
@@ -16,10 +22,9 @@ describe('makeChangePassword', () => {
   });
 
   it('changes the password and allows login with the new one', async () => {
-    const findUser = await harness.users.findCredentialsByUsername('alice');
-    if (findUser === undefined) throw new Error('User with Username alice not found');
+    const userId = await userIdOf(harness);
     const result = await makeChangePassword(harness)({
-      userId: findUser.user.id,
+      userId: userId,
       currentPassword: 'correct-horse-battery',
       newPassword: 'another-strong-pw',
     });
@@ -28,10 +33,9 @@ describe('makeChangePassword', () => {
   });
 
   it('rejects a wrong current password', async () => {
-    const findUser = await harness.users.findCredentialsByUsername('alice');
-    if (findUser === undefined) throw new Error('User with Username alice not found');
+    const userId = await userIdOf(harness);
     const result = await makeChangePassword(harness)({
-      userId: findUser.user.id,
+      userId: userId,
       currentPassword: 'nope-wrong-pass',
       newPassword: 'another-strong-pw',
     });
@@ -39,19 +43,14 @@ describe('makeChangePassword', () => {
   });
 
   it('revokes other sessions on change', async () => {
-    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
-    if (!login.ok) throw new Error('setup login failed');
-    const findUser = await harness.users.findCredentialsByUsername('alice');
-    if (findUser === undefined) throw new Error('User with Username alice not found');
+    const login = await loginOrThrow(harness);
+    const userId = await userIdOf(harness);
     await makeChangePassword(harness)({
-      userId: findUser.user.id,
+      userId: userId,
       currentPassword: 'correct-horse-battery',
       newPassword: 'another-strong-pw',
     });
-    expect(await makeRefreshSession(harness)({ refreshToken: login.value.refreshToken })).toEqual({
-      ok: false,
-      error: 'REFRESH_INVALID',
-    });
+    await expectRefreshRejected(harness, login.refreshToken);
   });
 });
 
@@ -61,10 +60,7 @@ describe('makeResetPassword', () => {
 
     const result = await makeResetPassword(harness)({ username: 'alice', newPassword: 'brand-new-password' });
     expect(result.ok).toBe(true);
-    expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({
-      ok: false,
-      error: 'REFRESH_INVALID',
-    });
+    await expectRefreshRejected(harness, refreshToken);
     expect(await makeLogin(harness)({ username: 'alice', password: 'brand-new-password' })).toMatchObject({ ok: true });
   });
 
@@ -80,14 +76,10 @@ describe('makeResetPassword', () => {
 describe('makeRevokeSessions', () => {
   it('revokes every session without disabling the account', async () => {
     const harness = await createHarnessWithAlice();
-    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
-    if (!login.ok) throw new Error('setup login failed');
+    const login = await loginOrThrow(harness);
 
     await makeRevokeSessions(harness)({ username: 'alice' });
-    expect(await makeRefreshSession(harness)({ refreshToken: login.value.refreshToken })).toEqual({
-      ok: false,
-      error: 'REFRESH_INVALID',
-    });
+    await expectRefreshRejected(harness, login.refreshToken);
     expect(await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' })).toMatchObject({ ok: true });
   });
 

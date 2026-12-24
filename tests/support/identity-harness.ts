@@ -1,9 +1,10 @@
-import { makeCreateUser, makeLogin } from '@zk-credential/core/src/application/index.js';
+import { makeCreateUser, makeLogin, makeRefreshSession } from '@zk-credential/core/src/application/index.js';
 import {
   createInMemoryLoginAttemptStore,
   createInMemoryRefreshTokenStore,
   createInMemoryUserRepository,
 } from '@zk-credential/server/src/infrastructure.js';
+import { expect } from 'vitest';
 import { createFakeAccessTokenCodec, createFakeClock, createFakePasswordHasher, createFakeRandomness } from './fakes.js';
 
 /** Shared dependency bundle for identity use-case tests: in-memory stores plus fakes, no real crypto or SQLite. */
@@ -26,10 +27,30 @@ export const createHarnessWithAlice = async () => {
   return harness;
 };
 
+type IdentityHarness = ReturnType<typeof createIdentityHarness>;
+
+/** Logs the account in and returns its session, throwing when the setup login fails. */
+export const loginOrThrow = async (harness: IdentityHarness, username = 'alice', password = 'correct-horse-battery') => {
+  const login = await makeLogin(harness)({ username, password });
+  if (!login.ok) throw new Error('setup login failed');
+  return login.value;
+};
+
+/** Returns the id of a stored account, throwing when it does not exist. */
+export const userIdOf = async (harness: IdentityHarness, username = 'alice') => {
+  const found = await harness.users.findCredentialsByUsername(username);
+  if (found === undefined) throw new Error(`User with Username ${username} not found`);
+  return found.user.id;
+};
+
+/** Asserts that the refresh token no longer yields a session. */
+export const expectRefreshRejected = async (harness: IdentityHarness, refreshToken: string): Promise<void> => {
+  expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({ ok: false, error: 'REFRESH_INVALID' });
+};
+
 /** Creates the holder "alice", logs her in, and returns the harness with her refresh token. */
 export const createLoggedInAlice = async () => {
   const harness = await createHarnessWithAlice();
-  const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
-  if (!login.ok) throw new Error('setup login failed');
-  return { harness, refreshToken: login.value.refreshToken };
+  const login = await loginOrThrow(harness);
+  return { harness, refreshToken: login.refreshToken };
 };

@@ -1,7 +1,7 @@
 import { makeLogin } from '@zk-credential/core/src/application/index.js';
 import { MAX_LOGIN_FAILURES } from '@zk-credential/core/src/domain/index.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createHarnessWithAlice, type createIdentityHarness } from '../../support/identity-harness.js';
+import { createHarnessWithAlice, type createIdentityHarness, userIdOf } from '../../support/identity-harness.js';
 
 describe('makeLogin', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
@@ -35,9 +35,8 @@ describe('makeLogin', () => {
   });
 
   it('rejects a disabled account even with correct credentials', async () => {
-    const findUser = await harness.users.findCredentialsByUsername('alice');
-    if (findUser === undefined) throw new Error('User with Username alice not found');
-    await harness.users.updateStatus(findUser.user.id, 'disabled', harness.clock.now());
+    const userId = await userIdOf(harness);
+    await harness.users.updateStatus(userId, 'disabled', harness.clock.now());
     const result = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });
     expect(result).toEqual({ ok: false, error: 'ACCOUNT_DISABLED' });
   });
