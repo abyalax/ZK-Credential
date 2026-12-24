@@ -103,6 +103,13 @@ const withSignal = (index: number, value: bigint): VerifyCredentialArgs['pubSign
   return copy;
 };
 
+/** Sets up a chain, then issues and presents a credential through a harness on that chain. */
+const presentFor = async ({ registerIssuer }: { readonly registerIssuer: boolean }) => {
+  const { engine } = await setup({ registerIssuer });
+  const h = createHarness({ proofEngine: engine, signer, issuer, holder });
+  return { h, presented: await h.presentProof(await h.issueTestCredential(375)) };
+};
+
 describe('CredentialVerifier: honest flow', () => {
   it('accepts a valid proof from a registered issuer', async () => {
     const { callVerify } = await setup({ registerIssuer: true });
@@ -125,9 +132,7 @@ describe('CredentialVerifier: honest flow', () => {
   });
 
   it('runs the whole domain flow through the on-chain proof engine', async () => {
-    const { engine } = await setup({ registerIssuer: true });
-    const h = createHarness({ proofEngine: engine, signer, issuer, holder });
-    const presented = await h.presentProof(await h.issueTestCredential(375));
+    const { h, presented } = await presentFor({ registerIssuer: true });
 
     expect(await h.verifyCredential({ proof: presented, policy })).toMatchObject({ ok: true });
   });
@@ -142,9 +147,7 @@ describe('CredentialVerifier: rejections', () => {
   });
 
   it('turns an unregistered issuer into PROOF_INVALID in the domain flow', async () => {
-    const { engine } = await setup({ registerIssuer: false });
-    const h = createHarness({ proofEngine: engine, signer, issuer, holder });
-    const presented = await h.presentProof(await h.issueTestCredential(375));
+    const { h, presented } = await presentFor({ registerIssuer: false });
 
     expect(await h.verifyCredential({ proof: presented, policy })).toEqual({
       ok: false,

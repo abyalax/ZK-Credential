@@ -11,8 +11,9 @@ import {
   loadConfig,
 } from '@zk-credential/server/src/composition/index.js';
 import { createApp } from '@zk-credential/server/src/http/index.js';
-import { createInMemoryCredentialRepository, deployCredentialVerifierStack } from '@zk-credential/server/src/infrastructure.js';
+import { createInMemoryCredentialRepository } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { deployOwnedStack } from '../chain/support/deploy-verifier.js';
 import { startLocalChain } from '../chain/support/local-chain.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 
@@ -29,10 +30,7 @@ const lifecycle = new TestLifecycle();
 
 beforeAll(async () => {
   const chain = lifecycle.track(await startLocalChain());
-  const owner = chain.accounts[0];
-  if (!owner) throw new Error('local chain has no accounts');
-  const walletClient = chain.walletFor(owner);
-  const deployed = await deployCredentialVerifierStack({ publicClient: chain.publicClient, walletClient });
+  const { walletClient, deployed } = await deployOwnedStack(chain);
   const credentials = createInMemoryCredentialRepository();
   container = await createContainer(
     loadConfig({

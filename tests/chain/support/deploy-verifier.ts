@@ -24,3 +24,12 @@ export const deployVerifierWithRegistry = async (
   if (registerIssuer) await registry.addIssuer(issuer.publicKey);
   return { deployed, registry };
 };
+
+/** Deploys the verifier stack from the chain's first account; returns that account and its wallet too. */
+export const deployOwnedStack = async (chain: LocalChain) => {
+  const owner = chain.accounts[0];
+  if (!owner) throw new Error('local chain has no accounts');
+  const walletClient = chain.walletFor(owner);
+  const deployed = await deployCredentialVerifierStack({ publicClient: chain.publicClient, walletClient });
+  return { owner, walletClient, deployed };
+};
