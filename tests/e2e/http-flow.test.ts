@@ -59,7 +59,9 @@ afterAll(async () => {
   await lifecycle.close();
 });
 
-const call = <T>(method: string, path: string, body?: unknown): Promise<T> => httpJson<T>(base, method, path, body);
+function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  return httpJson<T>(base, method, path, body);
+}
 
 /** Starts a run and reads its stream to the end. */
 const runScenario = async (scenarioId: string): Promise<RunSummary> => {

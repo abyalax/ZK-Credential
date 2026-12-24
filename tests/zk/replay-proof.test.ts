@@ -16,7 +16,7 @@ import { FORGED_PAYLOAD } from '../support/fakes.js';
 import { createHarness, gpa, verifierA, verifierB } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 import { describeReplayRejections } from '../support/replay-contract.js';
-import { deterministic, zkPolicy as policy } from '../support/zk-fixtures.js';
+import { deterministic, zkPolicy as policy, withZkPayload, type ZkPayload } from '../support/zk-fixtures.js';
 
 /**
  * Real Groth16 proofs for the "full" circuit variant (P3). Needs `pnpm setup:zk` (run by
@@ -50,23 +50,28 @@ afterAll(async () => {
 const harness = (proofEngine: SnarkjsProofEngine = fullEngine) => createHarness({ proofEngine, signer, issuer, holder });
 
 /** A full-variant harness with one credential presented under a fresh challenge, to the given verifier. */
-const presentFresh = async (verifier?: Parameters<ReturnType<typeof harness>['presentProof']>[1]) => {
-  const h = harness();
+const presentFresh = async (
+  verifier?: Parameters<ReturnType<typeof harness>['presentProof']>[1],
+  proofEngine: SnarkjsProofEngine = fullEngine,
+) => {
+  const h = harness(proofEngine);
   return { h, proof: await h.presentProof(await h.issueTestCredential(), verifier) };
 };
 
-interface Payload {
-  proof: unknown;
-  publicSignals: string[];
-}
-
-const withPayload = (proof: Proof, change: (payload: Payload) => void): Proof => {
-  const payload = JSON.parse(proof.payload) as Payload;
-  change(payload);
-  return { ...proof, payload: JSON.stringify(payload) as Proof['payload'] };
-};
-
 const otherChallenge = `${'00'.repeat(30)}ab`;
+
+/** Returns the proof with its challenge claim replaced, leaving the payload untouched. */
+const relabelChallenge = (proof: Proof, challenge: string): Proof => ({
+  ...proof,
+  publicSignals: { ...proof.publicSignals, challenge: asChallengeValue(challenge) },
+});
+
+/** A harness with one credential presented under its own fresh challenge. */
+const presentWithId = async () => {
+  const h = harness();
+  const credentialId = await h.issueTestCredential();
+  return { h, credentialId, proof: await h.presentProof(credentialId) };
+};
 
 describe('full circuit variant: honest flow', () => {
   it('accepts a valid presentation and binds challenge and verifier as public signals', async () => {
@@ -78,7 +83,7 @@ describe('full circuit variant: honest flow', () => {
     console.info(`[ablation:full] prove+verify ${(performance.now() - started).toFixed(0)} ms`);
 
     expect(result).toMatchObject({ ok: true });
-    const { publicSignals } = JSON.parse(proof.payload) as Payload;
+    const { publicSignals } = JSON.parse(proof.payload) as ZkPayload;
     expect(publicSignals).toHaveLength(4);
     expect(publicSignals[1]).toBe('300');
     expect(publicSignals[2]).toBe(encodeChallenge(proof.publicSignals.challenge).toString());
@@ -89,10 +94,7 @@ describe('full circuit variant: honest flow', () => {
 describe('full circuit variant: challenge binding is cryptographic', () => {
   it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {
     const { proof } = await presentFresh();
-    const relabelled: Proof = {
-      ...proof,
-      publicSignals: { ...proof.publicSignals, challenge: asChallengeValue(otherChallenge) },
-    };
+    const relabelled = relabelChallenge(proof, otherChallenge);
 
     expect(await fullEngine.verify(proof)).toBe(true);
     expect(await fullEngine.verify(relabelled)).toBe(false);
@@ -100,7 +102,7 @@ describe('full circuit variant: challenge binding is cryptographic', () => {
 
   it('rejects a changed challenge even when the payload signals are edited to match', async () => {
     const { proof } = await presentFresh();
-    const forged = withPayload(
+    const forged = withZkPayload(
       {
         ...proof,
         publicSignals: { ...proof.publicSignals, challenge: asChallengeValue(otherChallenge) },
@@ -120,7 +122,7 @@ describe('full circuit variant: challenge binding is cryptographic', () => {
       ...proof,
       publicSignals: { ...proof.publicSignals, verifierId: verifierB },
     };
-    const consistent = withPayload(claimsOnly, (payload) => {
+    const consistent = withZkPayload(claimsOnly, (payload) => {
       payload.publicSignals[3] = encodeVerifierId(verifierB).toString();
     });
 
@@ -141,9 +143,7 @@ describe('full circuit variant: relabelling attacks', () => {
   });
 
   it('rejects a proof relabelled onto another fresh challenge, and keeps that challenge usable', async () => {
-    const h = harness();
-    const credentialId = await h.issueTestCredential();
-    const proof = await h.presentProof(credentialId);
+    const { h, credentialId, proof } = await presentWithId();
     const second = await h.issueChallenge({ verifierId: verifierA });
     const relabelled: Proof = {
       ...proof,
@@ -183,24 +183,23 @@ describe('full circuit variant: relabelling attacks', () => {
 
 describe('holder circuit variant: known gap', () => {
   it('known gap closed: the holder-only circuit accepts a relabelled challenge', async () => {
-    const h = harness(holderEngine);
-    const proof = await h.presentProof(await h.issueTestCredential());
-    const relabelled: Proof = {
-      ...proof,
-      publicSignals: { ...proof.publicSignals, challenge: asChallengeValue(otherChallenge) },
-    };
+    const { proof } = await presentFresh(undefined, holderEngine);
+    const relabelled = relabelChallenge(proof, otherChallenge);
 
     expect(await holderEngine.verify(relabelled)).toBe(true);
   });
 });
 
-describeReplayRejections('full circuit variant: replay protection with real proofs', () => harness(), policy);
+describeReplayRejections(
+  'full circuit variant: replay protection with real proofs',
+  () => harness(),
+  policy,
+  (proof) => relabelChallenge(proof, otherChallenge),
+);
 
 describe('full circuit variant: challenge lifecycle with real proofs', () => {
   it('does not burn the challenge when the proof is invalid', async () => {
-    const h = harness();
-    const credentialId = await h.issueTestCredential();
-    const proof = await h.presentProof(credentialId);
+    const { h, credentialId, proof } = await presentWithId();
     const other = await h.presentProof(credentialId);
     const garbage: Proof = { ...proof, payload: FORGED_PAYLOAD };
     const swapped: Proof = { ...proof, payload: other.payload };

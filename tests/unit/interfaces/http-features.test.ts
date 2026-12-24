@@ -26,6 +26,9 @@ const buildApp = async (features: FeatureSet) => {
   return app;
 };
 
+const startWith = (feature: FeatureName, enabled: boolean): Promise<Running> =>
+  start(withFlag(defaultFeatureSet(), feature, enabled));
+
 const start = async (features: FeatureSet): Promise<Running> => {
   const app = await buildApp(features);
   const { base } = await startLoopbackServer(app, lifecycle);
@@ -133,7 +136,7 @@ describe('flag x route matrix', () => {
   for (const { feature, routes } of GATED) {
     describe(feature, () => {
       it('on: its routes behave as before, and nothing answers FEATURE_DISABLED', async () => {
-        const running = await start(withFlag(defaultFeatureSet(), feature, true));
+        const running = await startWith(feature, true);
         for (const [method, path] of routes) {
           const reply = await call(running, method, path);
           expect(reply.body?.error, `${method} ${path}`).not.toBe('FEATURE_DISABLED');
@@ -142,7 +145,7 @@ describe('flag x route matrix', () => {
       });
 
       it('off: its routes answer 404 FEATURE_DISABLED and the other features are untouched', async () => {
-        const running = await start(withFlag(defaultFeatureSet(), feature, false));
+        const running = await startWith(feature, false);
         for (const [method, path] of routes) {
           const reply = await call(running, method, path);
           expect(isDisabledReply(reply, feature), `${method} ${path} -> ${reply.status}`).toBe(true);

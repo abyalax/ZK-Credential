@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testHolderPrivateKey, testHolderPublicKey, testIssuer } from '../support/fakes.js';
 import { createHarness, gpa, verifierA } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { withZkPayload, type ZkPayload } from '../support/zk-fixtures.js';
 
 /**
  * Real Groth16 proofs for the "threshold" circuit variant, driven through the same use cases as the
@@ -41,31 +42,24 @@ afterAll(async () => {
 
 const harness = () => createHarness({ proofEngine: engine });
 
-interface Payload {
-  proof: { pi_a: string[]; pi_b: string[][]; pi_c: string[]; protocol: string; curve: string };
-  publicSignals: string[];
-}
-
-const withPayload = (proof: Proof, change: (payload: Payload) => void): Proof => {
-  const payload = JSON.parse(proof.payload) as Payload;
-  change(payload);
-  return { ...proof, payload: JSON.stringify(payload) as Proof['payload'] };
+/** The threshold-variant harness, with a 375-GPA credential presented under a fresh challenge. */
+const presentGpa375 = async () => {
+  const h = harness();
+  return { h, proof: await h.presentProof(await h.issueTestCredential(375)) };
 };
 
 describe('honest flow with the threshold circuit', () => {
   it('accepts a valid presentation end to end', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(375));
+    const { h, proof } = await presentGpa375();
 
     expect(proof.protocol).toBe('groth16');
     expect(await h.verifyCredential({ proof, policy })).toMatchObject({ ok: true });
   });
 
   it('reveals only the threshold, not the GPA', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(375));
+    const { h, proof } = await presentGpa375();
 
-    expect((JSON.parse(proof.payload) as Payload).publicSignals).toEqual(['300']);
+    expect((JSON.parse(proof.payload) as ZkPayload).publicSignals).toEqual(['300']);
   });
 
   it('cannot produce a proof below the threshold, even without the use-case guard', async () => {
@@ -115,7 +109,7 @@ describe('forged claims and proofs', () => {
   it('rejects a relabelled proof even when the payload signals are edited to match', async () => {
     const h = harness();
     const proof = await h.presentProof(await h.issueTestCredential(375), verifierA, gpa(100));
-    const forged = withPayload({ ...proof, publicSignals: { ...proof.publicSignals, gpaThreshold: gpa(300) } }, (payload) => {
+    const forged = withZkPayload({ ...proof, publicSignals: { ...proof.publicSignals, gpaThreshold: gpa(300) } }, (payload) => {
       payload.publicSignals = ['300'];
     });
 
@@ -123,9 +117,8 @@ describe('forged claims and proofs', () => {
   });
 
   it('rejects a proof with altered proof elements', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(375));
-    const tampered = withPayload(proof, (payload) => {
+    const { h, proof } = await presentGpa375();
+    const tampered = withZkPayload(proof, (payload) => {
       payload.proof.pi_a[0] = '1';
     });
 
@@ -166,8 +159,7 @@ describe('malformed proof payloads', () => {
       }),
     ],
   ])('rejects a malformed payload (%s) without throwing', async (_label, payload) => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(375));
+    const { h, proof } = await presentGpa375();
 
     await expect(engine.verify({ ...proof, payload: payload as Proof['payload'] })).resolves.toBe(false);
   });
@@ -180,8 +172,7 @@ describe('malformed proof payloads', () => {
  */
 describe('known gap: claims the threshold circuit does not bind', () => {
   it('still verifies after the challenge claim is swapped', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(375));
+    const { h, proof } = await presentGpa375();
     const swapped: Proof = {
       ...proof,
       publicSignals: { ...proof.publicSignals, challenge: asChallengeValue('another-challenge') },
@@ -191,8 +182,7 @@ describe('known gap: claims the threshold circuit does not bind', () => {
   });
 
   it('still verifies after the verifier and issuer claims are swapped', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(375));
+    const { h, proof } = await presentGpa375();
     const swapped: Proof = {
       ...proof,
       publicSignals: {

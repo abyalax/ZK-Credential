@@ -2,348 +2,6 @@
   "duplicates": [
     {
       "firstFile": {
-        "end": 65,
-        "endLoc": {
-          "column": 5,
-          "line": 65,
-          "position": 2389
-        },
-        "name": "tests\\e2e\\http-flow.test.ts",
-        "start": 62,
-        "startLoc": {
-          "column": 15,
-          "line": 62,
-          "position": 2228
-        }
-      },
-      "format": "typescript",
-      "fragment": "const call = <T>(method: string, path: string, body?: unknown): Promise<T> => httpJson<T>(base, method, path, body);\n\n/** Starts a run and reads its stream to the end. */\nconst runScenario = async (scenarioId: string): Promise<RunSummary> => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 40,
-        "endLoc": {
-          "column": 5,
-          "line": 40,
-          "position": 1793
-        },
-        "name": "tests\\integration\\cli-http-parity.test.ts",
-        "start": 38,
-        "startLoc": {
-          "column": 25,
-          "line": 38,
-          "position": 1685
-        }
-      },
-      "tokens": 36
-    },
-    {
-      "firstFile": {
-        "end": 32,
-        "endLoc": {
-          "column": 7,
-          "line": 32,
-          "position": 1116
-        },
-        "name": "tests\\security\\replay-protection.test.ts",
-        "start": 29,
-        "startLoc": {
-          "column": 4,
-          "line": 29,
-          "position": 992
-        }
-      },
-      "format": "typescript",
-      "fragment": "    expect(await h.verifyCredential({ proof: forged, policy })).toEqual({\n      ok: false,\n      error: 'PROOF_INVALID',\n    });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 212,
-        "endLoc": {
-          "column": 9,
-          "line": 212,
-          "position": 8463
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 209,
-        "startLoc": {
-          "column": 6,
-          "line": 209,
-          "position": 8333
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 19,
-        "endLoc": {
-          "column": 13,
-          "line": 19,
-          "position": 752
-        },
-        "name": "tests\\support\\replay-contract.ts",
-        "start": 15,
-        "startLoc": {
-          "column": 57,
-          "line": 15,
-          "position": 592
-        }
-      },
-      "format": "typescript",
-      "fragment": "    it('allows a valid proof once and rejects its replay', async () => {\n      const harness = createReplayHarness();\n      const proof = await harness.presentProof(await harness.issueTestCredential());\n\n      expect((await harness.verifyCredential({ proof, policy })).ok).toBe(true);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 30,
-        "endLoc": {
-          "column": 13,
-          "line": 30,
-          "position": 1200
-        },
-        "name": "tests\\support\\replay-contract.ts",
-        "start": 26,
-        "startLoc": {
-          "column": 67,
-          "line": 26,
-          "position": 1040
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 13,
-        "endLoc": {
-          "column": 5,
-          "line": 13,
-          "position": 475
-        },
-        "name": "tests\\unit\\application\\identity-login.test.ts",
-        "start": 6,
-        "startLoc": {
-          "column": 20,
-          "line": 6,
-          "position": 339
-        }
-      },
-      "format": "typescript",
-      "fragment": "describe('makeLogin', () => {\n  let harness: ReturnType<typeof createIdentityHarness>;\n\n  freshAliceHarnessEach((next) => {\n    harness = next;\n  });\n\n  it('issues a session for correct credentials', async () => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 8,
-      "secondFile": {
-        "end": 17,
-        "endLoc": {
-          "column": 5,
-          "line": 17,
-          "position": 458
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 10,
-        "startLoc": {
-          "column": 26,
-          "line": 10,
-          "position": 322
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 13,
-        "endLoc": {
-          "column": 5,
-          "line": 13,
-          "position": 475
-        },
-        "name": "tests\\unit\\application\\identity-login.test.ts",
-        "start": 6,
-        "startLoc": {
-          "column": 20,
-          "line": 6,
-          "position": 339
-        }
-      },
-      "format": "typescript",
-      "fragment": "describe('makeLogin', () => {\n  let harness: ReturnType<typeof createIdentityHarness>;\n\n  freshAliceHarnessEach((next) => {\n    harness = next;\n  });\n\n  it('issues a session for correct credentials', async () => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 8,
-      "secondFile": {
-        "end": 43,
-        "endLoc": {
-          "column": 5,
-          "line": 43,
-          "position": 1303
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 36,
-        "startLoc": {
-          "column": 28,
-          "line": 36,
-          "position": 1167
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 7,
-        "endLoc": {
-          "column": 27,
-          "line": 7,
-          "position": 387
-        },
-        "name": "tests\\unit\\interfaces\\cli-features.test.ts",
-        "start": 2,
-        "startLoc": {
-          "column": 112,
-          "line": 2,
-          "position": 170
-        }
-      },
-      "format": "typescript",
-      "fragment": "import { allOn, coreProfile, defaultFeatureSet, type FeatureSet } from '@zk-credential/core/src/domain/index.js';\nimport type { Container } from '@zk-credential/server/src/composition/index.js';\nimport { describe, expect, it } from 'vitest';\nimport { captureCli } from '../../support/cli-capture.js';\n\nconst capture = captureCli;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 7,
-        "endLoc": {
-          "column": 27,
-          "line": 7,
-          "position": 379
-        },
-        "name": "tests\\unit\\interfaces\\cli.test.ts",
-        "start": 2,
-        "startLoc": {
-          "column": 83,
-          "line": 2,
-          "position": 162
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 37,
-        "endLoc": {
-          "column": 35,
-          "line": 37,
-          "position": 1510
-        },
-        "name": "tests\\unit\\interfaces\\cli-features.test.ts",
-        "start": 34,
-        "startLoc": {
-          "column": 84,
-          "line": 34,
-          "position": 1412
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const { code, out, errors } = await runFeatures(['scenarios'], defaultFeatureSet());\n    expect(code).toBe(0);\n    expect(errors).toEqual([]);\n    expect(JSON.parse(out.join(''))).toBeInstanceOf(Array);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 106,
-        "endLoc": {
-          "column": 35,
-          "line": 106,
-          "position": 4743
-        },
-        "name": "tests\\unit\\interfaces\\cli-features.test.ts",
-        "start": 103,
-        "startLoc": {
-          "column": 94,
-          "line": 103,
-          "position": 4645
-        }
-      },
-      "tokens": 38
-    },
-    {
-      "firstFile": {
-        "end": 45,
-        "endLoc": {
-          "column": 27,
-          "line": 45,
-          "position": 1866
-        },
-        "name": "tests\\unit\\interfaces\\cli-features.test.ts",
-        "start": 41,
-        "startLoc": {
-          "column": 80,
-          "line": 41,
-          "position": 1746
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const { code, out, errors } = await runFeatures([name], without('simulation'));\n    expect(code).toBe(1);\n    expect(out).toEqual([]);\n    const text = errors.join('');\n    expect(text).toContain('FEATURE_DISABLED: simulation');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 114,
-        "endLoc": {
-          "column": 27,
-          "line": 114,
-          "position": 5105
-        },
-        "name": "tests\\unit\\interfaces\\cli-features.test.ts",
-        "start": 110,
-        "startLoc": {
-          "column": 101,
-          "line": 110,
-          "position": 4985
-        }
-      },
-      "tokens": 41
-    },
-    {
-      "firstFile": {
-        "end": 139,
-        "endLoc": {
-          "column": 17,
-          "line": 139,
-          "position": 5102
-        },
-        "name": "tests\\unit\\interfaces\\http-features.test.ts",
-        "start": 136,
-        "startLoc": {
-          "column": 79,
-          "line": 136,
-          "position": 4975
-        }
-      },
-      "format": "typescript",
-      "fragment": "        const running = await start(withFlag(defaultFeatureSet(), feature, true));\n        for (const [method, path] of routes) {\n          const reply = await call(running, method, path);\n          expect(reply.body?.error, `${method} ${path}`).not.toBe('FEATURE_DISABLED');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 148,
-        "endLoc": {
-          "column": 17,
-          "line": 148,
-          "position": 5587
-        },
-        "name": "tests\\unit\\interfaces\\http-features.test.ts",
-        "start": 145,
-        "startLoc": {
-          "column": 80,
-          "line": 145,
-          "position": 5460
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
         "end": 22,
         "endLoc": {
           "column": 56,
@@ -406,14 +64,14 @@
         "endLoc": {
           "column": 16,
           "line": 35,
-          "position": 1333
+          "position": 1398
         },
         "name": "tests\\zk\\replay-proof.test.ts",
         "start": 30,
         "startLoc": {
           "column": 36,
           "line": 30,
-          "position": 1188
+          "position": 1248
         }
       },
       "tokens": 34
@@ -478,226 +136,36 @@
       "kind": "exact",
       "lines": 10,
       "secondFile": {
-        "end": 42,
+        "end": 43,
         "endLoc": {
           "column": 5,
-          "line": 42,
-          "position": 1260
+          "line": 43,
+          "position": 1377
         },
         "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 33,
+        "start": 34,
         "startLoc": {
           "column": 53,
-          "line": 33,
-          "position": 1160
+          "line": 34,
+          "position": 1268
         }
       },
       "tokens": 32
     },
     {
       "firstFile": {
-        "end": 53,
-        "endLoc": {
-          "column": 2,
-          "line": 53,
-          "position": 1701
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 45,
-        "startLoc": {
-          "column": 94,
-          "line": 45,
-          "position": 1432
-        }
-      },
-      "format": "typescript",
-      "fragment": "  proof: { pi_a: string[]; pi_b: string[][]; pi_c: string[]; protocol: string; curve: string };\n  publicSignals: string[];\n}\n\nconst withPayload = (proof: Proof, change: (payload: Payload) => void): Proof => {\n  const payload = JSON.parse(proof.payload) as Payload;\n  change(payload);\n  return { ...proof, payload: JSON.stringify(payload) as Proof['payload'] };\n};",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 9,
-      "secondFile": {
-        "end": 67,
-        "endLoc": {
-          "column": 2,
-          "line": 67,
-          "position": 2595
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 59,
-        "startLoc": {
-          "column": 16,
-          "line": 59,
-          "position": 2326
-        }
-      },
-      "tokens": 71
-    },
-    {
-      "firstFile": {
-        "end": 60,
-        "endLoc": {
-          "column": 11,
-          "line": 60,
-          "position": 1935
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 56,
-        "startLoc": {
-          "column": 46,
-          "line": 56,
-          "position": 1808
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('accepts a valid presentation end to end', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential(375));\n\n    expect(proof.protocol).toBe('groth16');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 68,
-        "endLoc": {
-          "column": 11,
-          "line": 68,
-          "position": 2233
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 64,
-        "startLoc": {
-          "column": 46,
-          "line": 64,
-          "position": 2106
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 58,
-        "endLoc": {
-          "column": 73,
-          "line": 58,
-          "position": 1922
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 56,
-        "startLoc": {
-          "column": 46,
-          "line": 56,
-          "position": 1808
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('accepts a valid presentation end to end', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential(375));",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 127,
-        "endLoc": {
-          "column": 73,
-          "line": 127,
-          "position": 4411
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 125,
-        "startLoc": {
-          "column": 50,
-          "line": 125,
-          "position": 4297
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 58,
-        "endLoc": {
-          "column": 73,
-          "line": 58,
-          "position": 1922
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 56,
-        "startLoc": {
-          "column": 46,
-          "line": 56,
-          "position": 1808
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('accepts a valid presentation end to end', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential(375));",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 184,
-        "endLoc": {
-          "column": 73,
-          "line": 184,
-          "position": 6264
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 182,
-        "startLoc": {
-          "column": 58,
-          "line": 182,
-          "position": 6150
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 58,
-        "endLoc": {
-          "column": 73,
-          "line": 58,
-          "position": 1922
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 56,
-        "startLoc": {
-          "column": 46,
-          "line": 56,
-          "position": 1808
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('accepts a valid presentation end to end', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential(375));",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 195,
-        "endLoc": {
-          "column": 73,
-          "line": 195,
-          "position": 6661
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 193,
-        "startLoc": {
-          "column": 70,
-          "line": 193,
-          "position": 6547
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 112,
+        "end": 106,
         "endLoc": {
           "column": 7,
-          "line": 112,
-          "position": 3785
+          "line": 106,
+          "position": 3721
         },
         "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 105,
+        "start": 99,
         "startLoc": {
           "column": 70,
-          "line": 105,
-          "position": 3552
+          "line": 99,
+          "position": 3481
         }
       },
       "format": "typescript",
@@ -710,236 +178,84 @@
         "endLoc": {
           "column": 7,
           "line": 157,
-          "position": 6246
+          "position": 6571
         },
         "name": "tests\\zk\\replay-proof.test.ts",
         "start": 150,
         "startLoc": {
           "column": 71,
           "line": 150,
-          "position": 6005
+          "position": 6323
         }
       },
       "tokens": 35
     },
     {
       "firstFile": {
-        "end": 128,
-        "endLoc": {
-          "column": 9,
-          "line": 128,
-          "position": 4421
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 125,
-        "startLoc": {
-          "column": 52,
-          "line": 125,
-          "position": 4299
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a proof with altered proof elements', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential(375));\n    const tampered = withPayload(proof, (payload) => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 185,
-        "endLoc": {
-          "column": 9,
-          "line": 185,
-          "position": 6274
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 182,
-        "startLoc": {
-          "column": 60,
-          "line": 182,
-          "position": 6152
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 128,
-        "endLoc": {
-          "column": 9,
-          "line": 128,
-          "position": 4421
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 125,
-        "startLoc": {
-          "column": 52,
-          "line": 125,
-          "position": 4299
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a proof with altered proof elements', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential(375));\n    const tampered = withPayload(proof, (payload) => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 196,
-        "endLoc": {
-          "column": 9,
-          "line": 196,
-          "position": 6671
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 193,
-        "startLoc": {
-          "column": 72,
-          "line": 193,
-          "position": 6549
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 187,
+        "end": 178,
         "endLoc": {
           "column": 46,
-          "line": 187,
-          "position": 6356
+          "line": 178,
+          "position": 6215
         },
         "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 182,
+        "start": 174,
         "startLoc": {
-          "column": 66,
-          "line": 182,
-          "position": 6158
+          "column": 58,
+          "line": 174,
+          "position": 6056
         }
       },
       "format": "typescript",
-      "fragment": "  it('still verifies after the challenge claim is swapped', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential(375));\n    const swapped: Proof = {\n      ...proof,\n      publicSignals: { ...proof.publicSignals, challenge: asChallengeValue('another-challenge') },",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 199,
-        "endLoc": {
-          "column": 31,
-          "line": 199,
-          "position": 6761
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 193,
-        "startLoc": {
-          "column": 78,
-          "line": 193,
-          "position": 6555
-        }
-      },
-      "tokens": 45
-    },
-    {
-      "firstFile": {
-        "end": 97,
-        "endLoc": {
-          "column": 16,
-          "line": 97,
-          "position": 3949
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 91,
-        "startLoc": {
-          "column": 41,
-          "line": 91,
-          "position": 3780
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const { proof } = await presentFresh();\n    const relabelled: Proof = {\n      ...proof,\n      publicSignals: { ...proof.publicSignals, challenge: asChallengeValue(otherChallenge) },\n    };\n\n    expect(await fullEngine.verify(proof)).toBe(true);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 193,
-        "endLoc": {
-          "column": 16,
-          "line": 193,
-          "position": 7635
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 187,
-        "startLoc": {
-          "column": 68,
-          "line": 187,
-          "position": 7466
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 147,
-        "endLoc": {
-          "column": 9,
-          "line": 147,
-          "position": 5825
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 143,
-        "startLoc": {
-          "column": 95,
-          "line": 143,
-          "position": 5665
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a proof relabelled onto another fresh challenge, and keeps that challenge usable', async () => {\n    const h = harness();\n    const credentialId = await h.issueTestCredential();\n    const proof = await h.presentProof(credentialId);\n    const second = await h.issueChallenge({ verifierId: verifierA });",
+      "fragment": "  it('still verifies after the challenge claim is swapped', async () => {\n    const { h, proof } = await presentGpa375();\n    const swapped: Proof = {\n      ...proof,\n      publicSignals: { ...proof.publicSignals, challenge: asChallengeValue('another-challenge') },",
       "isNew": false,
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 204,
+        "end": 189,
         "endLoc": {
-          "column": 9,
-          "line": 204,
-          "position": 8103
+          "column": 31,
+          "line": 189,
+          "position": 6580
         },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 200,
+        "name": "tests\\zk\\proof-engine.test.ts",
+        "start": 184,
         "startLoc": {
-          "column": 60,
-          "line": 200,
-          "position": 7943
+          "column": 70,
+          "line": 184,
+          "position": 6412
         }
       },
       "tokens": 35
     }
   ],
   "statistics": {
-    "detectionDate": "2026-12-24T15:07:05.072Z",
+    "detectionDate": "2026-12-24T15:18:55.114Z",
     "formats": {
       "typescript": {
-        "clones": 24,
-        "duplicatedLines": 134,
-        "duplicatedTokens": 832,
-        "lines": 24855,
+        "clones": 6,
+        "duplicatedLines": 42,
+        "duplicatedTokens": 203,
+        "lines": 24864,
         "newClones": 0,
         "newDuplicatedLines": 0,
-        "percentage": 0.5391269362301347,
-        "percentageTokens": 0.47566504490804,
+        "percentage": 0.16891891891891891,
+        "percentageTokens": 0.11609486609057687,
         "sources": 403,
-        "tokens": 174913
+        "tokens": 174857
       }
     },
     "total": {
-      "clones": 24,
-      "duplicatedLines": 134,
-      "duplicatedTokens": 832,
-      "lines": 24855,
+      "clones": 6,
+      "duplicatedLines": 42,
+      "duplicatedTokens": 203,
+      "lines": 24864,
       "newClones": 0,
       "newDuplicatedLines": 0,
-      "percentage": 0.5391269362301347,
-      "percentageTokens": 0.47566504490804,
+      "percentage": 0.16891891891891891,
+      "percentageTokens": 0.11609486609057687,
       "sources": 403,
-      "tokens": 174913
+      "tokens": 174857
     }
   }
 }

@@ -1,10 +1,10 @@
 import { makeLogin } from '@zk-credential/core/src/application/index.js';
 import { MAX_LOGIN_FAILURES } from '@zk-credential/core/src/domain/index.js';
 import { describe, expect, it } from 'vitest';
-import { type createIdentityHarness, disableAccount, freshAliceHarnessEach } from '../../support/identity-harness.js';
+import { disableAccount, freshAliceHarnessEach, type IdentityHarness } from '../../support/identity-harness.js';
 
 describe('makeLogin', () => {
-  let harness: ReturnType<typeof createIdentityHarness>;
+  let harness: IdentityHarness;
 
   freshAliceHarnessEach((next) => {
     harness = next;

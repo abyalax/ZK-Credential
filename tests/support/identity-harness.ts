@@ -27,7 +27,7 @@ export const createHarnessWithAlice = async () => {
   return harness;
 };
 
-type IdentityHarness = ReturnType<typeof createIdentityHarness>;
+export type IdentityHarness = ReturnType<typeof createIdentityHarness>;
 
 /** Logs the account in and returns its session, throwing when the setup login fails. */
 export const loginOrThrow = async (harness: IdentityHarness, username = 'alice', password = 'correct-horse-battery') => {

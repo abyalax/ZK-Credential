@@ -2,7 +2,10 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestLifecycle } from './lifecycle.js';
 
-export const startLoopbackServer = async (app: { listen: (...args: never[]) => Server }, lifecycle: TestLifecycle) => {
+export const startLoopbackServer = async (
+  app: { listen(port: number, host: string, callback: () => void): Server },
+  lifecycle: TestLifecycle,
+) => {
   const server = await new Promise<Server>((resolve) => {
     const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
   });
