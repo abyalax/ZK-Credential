@@ -10,6 +10,6 @@ export {
   profileOf,
 } from './feature-set.js';
 export type { FeatureError, FeatureOverrides } from './overrides.js';
-export { parseFeatureOverrides, parseFeatureValue } from './overrides.js';
+export { parseFeatureOverrides, parseFeatureOverridesDetailed, parseFeatureValue } from './overrides.js';
 export type { FeatureLayers } from './resolve.js';
 export { resolveFeatureSet } from './resolve.js';

@@ -7,10 +7,11 @@ import {
   FEATURE_DEFINITIONS as CORE_FEATURE_DEFINITIONS,
   type FeatureDefinition as CoreFeatureDefinition,
   FEATURES as FEATURE_NAMES,
+  type FeatureError,
   type FeatureName,
   type FeatureScope,
   isFeatureName,
-  parseFeatureValue,
+  parseFeatureOverridesDetailed,
 } from '@zk-credential/core/src/domain/feature/index.js';
 
 export type { FeatureName, FeatureScope };
@@ -42,36 +43,11 @@ export const flagsFromViews = (views: readonly FeatureView[]): FeatureFlags => {
   return flags;
 };
 
-export type FeatureOverrideError = 'UNKNOWN_FEATURE' | 'INVALID_VALUE';
-
-const parseValue = (text: string): boolean | undefined => {
-  const parsed = parseFeatureValue(text);
-  return parsed.ok ? parsed.value : undefined;
-};
-
-const PROFILES: Readonly<Record<string, boolean>> = { 'profile:core': false, 'profile:all': true };
+export type FeatureOverrideError = Exclude<FeatureError, 'UNSUPPORTED_VERSION'>;
 
 export type FeatureOverrideResult =
   | { readonly ok: true; readonly flags: FeatureFlags }
   | { readonly ok: false; readonly error: FeatureOverrideError; readonly token: string };
-
-type Flags = Record<FeatureName, boolean>;
-
-/** Applies one token to `flags`; returns an error code when the token is malformed. */
-const applyToken = (token: string, flags: Flags): FeatureOverrideError | undefined => {
-  const profile = PROFILES[token.toLowerCase()];
-  if (profile !== undefined) {
-    for (const name of FEATURE_NAMES) flags[name] = profile;
-    return;
-  }
-  const separator = token.indexOf('=');
-  if (separator < 0) return token.includes(':') ? 'INVALID_VALUE' : 'UNKNOWN_FEATURE';
-  const name = token.slice(0, separator).trim();
-  if (!isFeatureName(name)) return 'UNKNOWN_FEATURE';
-  const value = parseValue(token.slice(separator + 1));
-  if (value === undefined) return 'INVALID_VALUE';
-  flags[name] = value;
-};
 
 /**
  * Applies the `VITE_FEATURES` syntax (same as the server's `ZK_FEATURES`: `auth=on,simulation=off`, `profile:core`,
@@ -79,14 +55,9 @@ const applyToken = (token: string, flags: Flags): FeatureOverrideError | undefin
  * cannot silently leave a page visible or hidden.
  */
 export const applyFeatureOverrides = (text: string): FeatureOverrideResult => {
-  const flags: Flags = { ...defaultFeatureFlags() };
-  for (const raw of text.split(',')) {
-    const token = raw.trim();
-    if (!token) continue;
-    const error = applyToken(token, flags);
-    if (error) return { ok: false, error, token };
-  }
-  return { ok: true, flags };
+  const parsed = parseFeatureOverridesDetailed(text);
+  if (!parsed.ok) return { ok: false, error: parsed.error as FeatureOverrideError, token: parsed.token };
+  return { ok: true, flags: { ...defaultFeatureFlags(), ...parsed.flags } };
 };
 
 /** Pages of the client and the feature each one belongs to (section 3 of the feature-flag document). */

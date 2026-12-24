@@ -21,7 +21,7 @@ export const parseFeatureValue = (text: string): Result<boolean, FeatureError> =
 /** `profile:core` turns every flag off and `profile:all` turns every one on; later tokens win. */
 const PROFILES: Readonly<Record<string, boolean>> = { 'profile:core': false, 'profile:all': true };
 
-type Flags = Partial<Record<FeatureName, boolean>>;
+export type Flags = Partial<Record<FeatureName, boolean>>;
 
 /** Applies one token to `flags`; returns an error code when the token is malformed. */
 const applyToken = (token: string, flags: Flags, names: readonly FeatureName[]): FeatureError | undefined => {
@@ -39,20 +39,30 @@ const applyToken = (token: string, flags: Flags, names: readonly FeatureName[]):
   flags[name] = value.value;
 };
 
+/** A parse that failed names the token that caused it, so the caller can show the typo. */
+export type FeatureOverridesParse =
+  | { readonly ok: true; readonly flags: Flags }
+  | { readonly ok: false; readonly error: FeatureError; readonly token: string };
+
 /**
  * Parses the `ZK_FEATURES` syntax: `auth=on,simulation=off` and the `profile:core|all` tokens.
  * Tokens apply left to right, so `profile:core,auth=on` is the core profile plus `auth`.
  */
-export const parseFeatureOverrides = (
-  text: string,
-  names: readonly FeatureName[] = FEATURES,
-): Result<FeatureOverrides, FeatureError> => {
+export const parseFeatureOverridesDetailed = (text: string, names: readonly FeatureName[] = FEATURES): FeatureOverridesParse => {
   const flags: Flags = {};
   for (const raw of text.split(',')) {
     const token = raw.trim();
     if (!token) continue;
     const error = applyToken(token, flags, names);
-    if (error) return err(error);
+    if (error) return { ok: false, error, token };
   }
-  return ok({ flags });
+  return { ok: true, flags };
+};
+
+export const parseFeatureOverrides = (
+  text: string,
+  names: readonly FeatureName[] = FEATURES,
+): Result<FeatureOverrides, FeatureError> => {
+  const parsed = parseFeatureOverridesDetailed(text, names);
+  return parsed.ok ? ok({ flags: parsed.flags }) : err(parsed.error);
 };
