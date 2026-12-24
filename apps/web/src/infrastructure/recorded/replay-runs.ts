@@ -7,7 +7,7 @@ import {
   replayDelays,
   type Scenario,
 } from '@/domain';
-import { cancelTimers, scheduleTimeline } from '../run-timeline';
+import { cancelTimers, createRunSlot, scheduleTimeline } from '../run-timeline';
 
 /** Scenarios that have a recording, each applicable only to the configurations it was recorded on. */
 const recordedScenarios = (recordings: readonly Recording[]): Scenario[] => {
@@ -25,7 +25,7 @@ const recordedScenarios = (recordings: readonly Recording[]): Scenario[] => {
  */
 export const createReplayRuns = (recordings: readonly Recording[], timing: ReplayTiming = DEFAULT_REPLAY_TIMING): RunGateway => {
   let counter = 0;
-  let active = false;
+  const slot = createRunSlot();
   const scenarios = recordedScenarios(recordings);
   const pending = new Map<string, Recording>();
   const find = (scenarioId: string, configuration: ConfigurationId): Recording | undefined =>
@@ -37,8 +37,7 @@ export const createReplayRuns = (recordings: readonly Recording[], timing: Repla
     start: ({ configuration, scenarioId }) => {
       const recording = find(scenarioId, configuration);
       if (!recording) return Promise.reject(new Error('RECORDING_NOT_FOUND'));
-      if (active) return Promise.reject(new Error('RUN_IN_PROGRESS'));
-      active = true;
+      if (!slot.claim()) return Promise.reject(new Error('RUN_IN_PROGRESS'));
       counter += 1;
       const runId = `replay-${counter}`;
       pending.set(runId, recording);
@@ -60,14 +59,14 @@ export const createReplayRuns = (recordings: readonly Recording[], timing: Repla
       scheduleTimeline(
         steps,
         () => {
-          active = false;
+          slot.release();
           handlers.onCompleted({ ...recording.summary, runId });
         },
         timers,
       );
       return () => {
         cancelTimers(timers);
-        active = false;
+        slot.release();
         pending.delete(runId);
       };
     },

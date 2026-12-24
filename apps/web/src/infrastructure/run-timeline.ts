@@ -27,3 +27,18 @@ export const scheduleTimeline = (
   }, 0);
   timers.push(setTimeout(() => finish(totalMs), totalMs + COMPLETION_SETTLE_MS));
 };
+
+/** One run at a time, like the server: `claim` fails while another run holds the slot. */
+export const createRunSlot = () => {
+  let active = false;
+  return {
+    claim: (): boolean => {
+      if (active) return false;
+      active = true;
+      return true;
+    },
+    release: (): void => {
+      active = false;
+    },
+  };
+};

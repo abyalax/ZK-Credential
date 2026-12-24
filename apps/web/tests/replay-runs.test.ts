@@ -28,6 +28,13 @@ const collect = () => {
 };
 
 /** Starts the recorded `valid-accepted` replay on configuration B4. */
+/** Starts a valid run on the recordings and collects what it delivers. */
+const startRecordedRun = async () => {
+  const runs = createReplayRuns(recordings);
+  const { runId } = await startValidRun(runs);
+  return { runs, runId, seen: collect() };
+};
+
 const startValidRun = (runs: ReturnType<typeof createReplayRuns>) =>
   runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' });
 
@@ -66,9 +73,7 @@ describe('replay gateway', () => {
   });
 
   it('paces the replay with the recorded gaps instead of dumping everything at once', async () => {
-    const runs = createReplayRuns(recordings);
-    const { runId } = await startValidRun(runs);
-    const seen = collect();
+    const { runs, runId, seen } = await startRecordedRun();
     runs.subscribe(runId, seen.handlers);
 
     await vi.advanceTimersByTimeAsync(100);
@@ -99,9 +104,7 @@ describe('replay gateway run slot and cancellation', () => {
   });
 
   it('stops delivering when the subscriber unsubscribes, and frees the run slot', async () => {
-    const runs = createReplayRuns(recordings);
-    const { runId } = await startValidRun(runs);
-    const seen = collect();
+    const { runs, runId, seen } = await startRecordedRun();
     const stop = runs.subscribe(runId, seen.handlers);
     await vi.advanceTimersByTimeAsync(300);
     stop();

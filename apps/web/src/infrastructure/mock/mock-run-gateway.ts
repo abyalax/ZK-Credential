@@ -1,12 +1,12 @@
 import type { RunGateway } from '@/application';
 import { isApplicable } from '@/domain';
-import { cancelTimers, scheduleTimeline } from '../run-timeline';
+import { cancelTimers, createRunSlot, scheduleTimeline } from '../run-timeline';
 import { MOCK_SCENARIOS } from './catalog';
 import { buildRunScript } from './run-script';
 
 export const createMockRunGateway = (): RunGateway => {
   let counter = 0;
-  let active = false;
+  const slot = createRunSlot();
   const pending = new Map<string, { configuration: Parameters<typeof buildRunScript>[0]; scenarioId: string }>();
 
   return {
@@ -16,8 +16,7 @@ export const createMockRunGateway = (): RunGateway => {
       const scenario = MOCK_SCENARIOS.find((candidate) => candidate.id === scenarioId);
       if (!scenario) return Promise.reject(new Error(`SCENARIO_UNKNOWN: ${scenarioId}`));
       if (!isApplicable(scenario, configuration)) return Promise.reject(new Error('SCENARIO_NOT_APPLICABLE'));
-      if (active) return Promise.reject(new Error('RUN_IN_PROGRESS'));
-      active = true;
+      if (!slot.claim()) return Promise.reject(new Error('RUN_IN_PROGRESS'));
       counter += 1;
       const runId = `mock-run-${counter}`;
       pending.set(runId, { configuration, scenarioId });
@@ -40,7 +39,7 @@ export const createMockRunGateway = (): RunGateway => {
       scheduleTimeline(
         steps,
         (totalMs) => {
-          active = false;
+          slot.release();
           handlers.onCompleted({
             runId,
             configuration: request.configuration,
@@ -53,7 +52,7 @@ export const createMockRunGateway = (): RunGateway => {
       );
       return () => {
         cancelTimers(timers);
-        active = false;
+        slot.release();
         pending.delete(runId);
       };
     },
