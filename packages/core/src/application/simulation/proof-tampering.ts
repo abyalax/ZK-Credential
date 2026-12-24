@@ -4,7 +4,7 @@ import { asProofPayload } from '../../domain/index.js';
 /** BN254 scalar field order. A test pins it to `BN254_FIELD_ORDER` of the cryptography adapter. */
 export const FIELD_ORDER = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 
-interface PayloadShape {
+export interface PayloadShape {
   proof: { pi_a: string[] } & Record<string, unknown>;
   publicSignals: string[];
 }
@@ -12,7 +12,7 @@ interface PayloadShape {
 const withPayload = (proof: Proof, payload: string): Proof => ({ ...proof, payload: asProofPayload(payload) });
 
 /** Rewrites the serialized payload; the public claims of the proof stay as they were. */
-const editPayload = (proof: Proof, edit: (payload: PayloadShape) => void): Proof => {
+export const editPayload = (proof: Proof, edit: (payload: PayloadShape) => void): Proof => {
   const payload = JSON.parse(proof.payload) as PayloadShape;
   edit(payload);
   return withPayload(proof, JSON.stringify(payload));

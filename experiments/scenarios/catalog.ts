@@ -1,4 +1,5 @@
 import { DEFAULT_CHALLENGE_TTL_MS } from '@zk-credential/core/src/application/index.js';
+import { editPayload, type PayloadShape } from '@zk-credential/core/src/application/simulation/proof-tampering.js';
 import {
   asChallengeValue,
   asHolderPrivateKey,
@@ -14,18 +15,6 @@ import { ACCEPTED, PROOF_INVALID, PROVE_FAILED, type Scenario, type VariantName 
 const NONE: readonly VariantName[] = [];
 /** Variants whose circuit does not (yet) bind the replay inputs, so relabelling goes through. */
 const WITHOUT_REPLAY_BINDING: readonly VariantName[] = ['threshold', 'issuer', 'holder'];
-
-interface PayloadShape {
-  proof: { pi_a: string[] } & Record<string, unknown>;
-  publicSignals: string[];
-}
-
-/** Rewrites the serialized payload of a proof; claims are left as they were. */
-const editPayload = (proof: Proof, edit: (payload: PayloadShape) => void): Proof => {
-  const payload = JSON.parse(proof.payload) as PayloadShape;
-  edit(payload);
-  return { ...proof, payload: asProofPayload(JSON.stringify(payload)) };
-};
 
 const tamperPayload =
   (edit: (payload: PayloadShape) => void): PresentOptions['tamper'] =>
@@ -49,6 +38,31 @@ const attack = (
     openIn?: readonly VariantName[];
   },
 ): Scenario => ({ ...base, kind: 'attack', openIn: base.openIn ?? NONE });
+
+/** Holder-side attack: the proof is built with a key the credential does not bind to. */
+const holderAttack = (
+  id: string,
+  title: string,
+  holderPrivateKey: (ctx: Parameters<Scenario['run']>[0]) => ReturnType<typeof asHolderPrivateKey>,
+): Scenario =>
+  attack({
+    id,
+    title,
+    category: 'holder',
+    openIn: ['threshold', 'issuer'],
+    fullReason: PROVE_FAILED.reason,
+    run: (ctx) => attempt(ctx, { holderPrivateKey: holderPrivateKey(ctx) }),
+  });
+
+/** Malformed-proof attack: the presented proof is tampered with after it is generated. */
+const malformedAttack = (id: string, title: string, tamper: PresentOptions['tamper']): Scenario =>
+  attack({
+    id,
+    title,
+    category: 'malformed',
+    fullReason: PROOF_INVALID.reason,
+    run: async (ctx) => present(await prepareAttempt(ctx), { tamper }),
+  });
 
 const honestScenarios: Scenario[] = [
   honest('valid-accepted', 'Valid proof for the credential owner is accepted', (ctx) => attempt(ctx)),
@@ -131,33 +145,13 @@ const issuerScenarios: Scenario[] = [
 ];
 
 const holderScenarios: Scenario[] = [
-  attack({
-    id: 'holder-without-key',
-    title: 'Copy of the credential presented with the attacker key',
-    category: 'holder',
-    openIn: ['threshold', 'issuer'],
-    fullReason: PROVE_FAILED.reason,
-    run: (ctx) => attempt(ctx, { holderPrivateKey: ctx.attacker.privateKey }),
-  }),
-  attack({
-    id: 'holder-secret-guessed',
-    title: 'Public key used as if it were the private key',
-    category: 'holder',
-    openIn: ['threshold', 'issuer'],
-    fullReason: PROVE_FAILED.reason,
-    run: (ctx) => attempt(ctx, { holderPrivateKey: asHolderPrivateKey(ctx.owner.publicKey) }),
-  }),
-  attack({
-    id: 'holder-secret-out-of-field',
-    title: 'Correct secret aliased above the field order (secret + r)',
-    category: 'holder',
-    openIn: ['threshold', 'issuer'],
-    fullReason: PROVE_FAILED.reason,
-    run: (ctx) =>
-      attempt(ctx, {
-        holderPrivateKey: asHolderPrivateKey((BigInt(ctx.owner.privateKey) + BN254_FIELD_ORDER).toString()),
-      }),
-  }),
+  holderAttack('holder-without-key', 'Copy of the credential presented with the attacker key', (ctx) => ctx.attacker.privateKey),
+  holderAttack('holder-secret-guessed', 'Public key used as if it were the private key', (ctx) =>
+    asHolderPrivateKey(ctx.owner.publicKey),
+  ),
+  holderAttack('holder-secret-out-of-field', 'Correct secret aliased above the field order (secret + r)', (ctx) =>
+    asHolderPrivateKey((BigInt(ctx.owner.privateKey) + BN254_FIELD_ORDER).toString()),
+  ),
 ];
 
 const replayScenarios: Scenario[] = [
@@ -236,78 +230,43 @@ const replayScenarios: Scenario[] = [
 ];
 
 const malformedScenarios: Scenario[] = [
-  attack({
-    id: 'payload-not-json',
-    title: 'Proof payload is not JSON',
-    category: 'malformed',
-    fullReason: PROOF_INVALID.reason,
-    run: async (ctx) =>
-      present(await prepareAttempt(ctx), {
-        tamper: (proof) => ({ ...proof, payload: asProofPayload('not-json') }),
-      }),
-  }),
-  attack({
-    id: 'payload-bad-shape',
-    title: 'Proof payload has the wrong structure',
-    category: 'malformed',
-    fullReason: PROOF_INVALID.reason,
-    run: async (ctx) =>
-      present(await prepareAttempt(ctx), {
-        tamper: (proof) => ({
-          ...proof,
-          payload: asProofPayload(JSON.stringify({ proof: {}, publicSignals: [] })),
-        }),
-      }),
-  }),
-  attack({
-    id: 'proof-bytes-tampered',
-    title: 'Proof point pi_a changed',
-    category: 'malformed',
-    fullReason: PROOF_INVALID.reason,
-    run: async (ctx) =>
-      present(await prepareAttempt(ctx), {
-        tamper: tamperPayload((payload) => {
-          payload.proof.pi_a[0] = '1';
-        }),
-      }),
-  }),
-  attack({
-    id: 'signals-truncated',
-    title: 'Last public signal removed from the payload',
-    category: 'malformed',
-    fullReason: PROOF_INVALID.reason,
-    run: async (ctx) =>
-      present(await prepareAttempt(ctx), {
-        tamper: tamperPayload((payload) => {
-          payload.publicSignals.pop();
-        }),
-      }),
-  }),
-  attack({
-    id: 'signals-non-decimal',
-    title: 'Public signal is not a decimal string',
-    category: 'malformed',
-    fullReason: PROOF_INVALID.reason,
-    run: async (ctx) =>
-      present(await prepareAttempt(ctx), {
-        tamper: tamperPayload((payload) => {
-          payload.publicSignals[0] = '0x10';
-        }),
-      }),
-  }),
-  attack({
-    id: 'signals-out-of-field',
-    title: 'Last public signal aliased above the field order (s + r)',
-    category: 'malformed',
-    fullReason: PROOF_INVALID.reason,
-    run: async (ctx) =>
-      present(await prepareAttempt(ctx), {
-        tamper: tamperPayload((payload) => {
-          const index = lastIndex(payload);
-          payload.publicSignals[index] = (BigInt(payload.publicSignals[index] ?? '0') + BN254_FIELD_ORDER).toString();
-        }),
-      }),
-  }),
+  malformedAttack('payload-not-json', 'Proof payload is not JSON', (proof) => ({
+    ...proof,
+    payload: asProofPayload('not-json'),
+  })),
+  malformedAttack('payload-bad-shape', 'Proof payload has the wrong structure', (proof) => ({
+    ...proof,
+    payload: asProofPayload(JSON.stringify({ proof: {}, publicSignals: [] })),
+  })),
+  malformedAttack(
+    'proof-bytes-tampered',
+    'Proof point pi_a changed',
+    tamperPayload((payload) => {
+      payload.proof.pi_a[0] = '1';
+    }),
+  ),
+  malformedAttack(
+    'signals-truncated',
+    'Last public signal removed from the payload',
+    tamperPayload((payload) => {
+      payload.publicSignals.pop();
+    }),
+  ),
+  malformedAttack(
+    'signals-non-decimal',
+    'Public signal is not a decimal string',
+    tamperPayload((payload) => {
+      payload.publicSignals[0] = '0x10';
+    }),
+  ),
+  malformedAttack(
+    'signals-out-of-field',
+    'Last public signal aliased above the field order (s + r)',
+    tamperPayload((payload) => {
+      const index = lastIndex(payload);
+      payload.publicSignals[index] = (BigInt(payload.publicSignals[index] ?? '0') + BN254_FIELD_ORDER).toString();
+    }),
+  ),
   attack({
     id: 'claims-challenge-out-of-field',
     title: 'Claimed challenge does not fit the field (engine-level check)',
