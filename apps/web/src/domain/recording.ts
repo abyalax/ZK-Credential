@@ -1,31 +1,13 @@
+import type { Recording as SharedRecording } from '@zk-credential/shared/src/types/recording.js';
 import { err, ok, type Result } from '@/shared';
 import { CONFIGURATION_IDS, type ConfigurationId } from './configuration';
 import { hasOnlyPublicData, NODE_IDS, type RunEvent, type RunSummary } from './run-event';
 import type { Scenario } from './scenario';
 
 /** One real run captured by `pnpm record:simulation` (docs/ui/contract.md, "Format rekaman"). */
-export const RECORDING_VERSION = 1;
+export { RECORDING_VERSION, type RecordingIndex, type RecordingIndexEntry } from '@zk-credential/shared/src/types/recording.js';
 
-export interface Recording {
-  readonly version: typeof RECORDING_VERSION;
-  readonly recordedAt: string;
-  readonly configuration: ConfigurationId;
-  readonly scenario: Scenario;
-  readonly events: readonly RunEvent[];
-  readonly summary: RunSummary;
-}
-
-export interface RecordingIndexEntry {
-  readonly file: string;
-  readonly scenarioId: string;
-  readonly configuration: ConfigurationId;
-  readonly recordedAt: string;
-}
-
-export interface RecordingIndex {
-  readonly version: typeof RECORDING_VERSION;
-  readonly recordings: readonly RecordingIndexEntry[];
-}
+export type Recording = SharedRecording<Scenario, RunEvent, RunSummary>;
 
 type Json = Record<string, unknown>;
 

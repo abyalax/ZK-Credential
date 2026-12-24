@@ -2,33 +2,19 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ConfigurationId, RunEvent, RunSummary, ScenarioView } from '@zk-credential/core/src/application/index.js';
 import { privateDataKeys } from '@zk-credential/core/src/application/index.js';
+import {
+  RECORDING_VERSION,
+  type RecordingIndex,
+  type RecordingIndexEntry,
+  type Recording as SharedRecording,
+} from '@zk-credential/shared/src/types/recording.js';
 
 /**
  * Recording of one real simulation run, for the defense fallback (docs/ui/contract.md, "Format rekaman").
  * It holds exactly what the live stream carried, so replaying it shows the same events.
  */
-export const RECORDING_VERSION = 1;
-
-export interface Recording {
-  readonly version: typeof RECORDING_VERSION;
-  readonly recordedAt: string;
-  readonly configuration: ConfigurationId;
-  readonly scenario: ScenarioView;
-  readonly events: readonly RunEvent[];
-  readonly summary: RunSummary;
-}
-
-export interface RecordingIndexEntry {
-  readonly file: string;
-  readonly scenarioId: string;
-  readonly configuration: ConfigurationId;
-  readonly recordedAt: string;
-}
-
-export interface RecordingIndex {
-  readonly version: typeof RECORDING_VERSION;
-  readonly recordings: readonly RecordingIndexEntry[];
-}
+export type Recording = SharedRecording<ScenarioView, RunEvent, RunSummary>;
+export { RECORDING_VERSION, type RecordingIndex, type RecordingIndexEntry };
 
 export interface SseMessage {
   /** `message` for plain data, a named event (`run.completed`), or `comment` for `: ...` lines. */
