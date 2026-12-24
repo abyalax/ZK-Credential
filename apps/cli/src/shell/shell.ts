@@ -23,7 +23,7 @@ const HIDDEN = new Set(['shell', 'up']);
 /** A fresh process per command: isolated, cancellable, and it reads the current `.env`. */
 const runCommand = (argv: readonly string[], signal: AbortSignal): Promise<number> =>
   new Promise((resolve) => {
-    const main = join(REPOSITORY_ROOT, 'src', 'interfaces', 'cli', 'main.ts');
+    const main = join(REPOSITORY_ROOT, 'apps', 'cli', 'src', 'main.ts');
     const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', '--import', 'tsx', main, ...argv], {
       cwd: REPOSITORY_ROOT,
       env: { ...inheritedEnv },
