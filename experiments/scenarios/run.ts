@@ -14,8 +14,10 @@ import { resultsToCsv, summarize, summaryToCsv } from './metrics.js';
 import { createSdWorld, SD_NOT_APPLICABLE, SD_SCENARIOS } from './sd-jwt.js';
 import {
   expectedAcceptance,
+  type Outcome,
   SCENARIO_CONFIGURATIONS,
   type ScenarioConfiguration,
+  type ScenarioKind,
   type ScenarioResult,
   type VariantName,
 } from './types.js';
@@ -32,34 +34,51 @@ const parseVariants = (args: readonly string[]): readonly ScenarioConfiguration[
 };
 
 /** SD-JWT baseline (D9): same ids as the catalog where an equivalent attack exists. */
-const runSdJwt = async (): Promise<ScenarioResult[]> => {
-  const world = createSdWorld();
-  const categoryOf = new Map(SCENARIOS.map((scenario) => [scenario.id, scenario.category]));
-  const results: ScenarioResult[] = [];
-
-  const processScenarios = async (scenarios: typeof SD_SCENARIOS): Promise<void> => {
-    if (scenarios.length === 0) return;
-    const [scenario, ...rest] = scenarios;
-    if (!scenario) return;
+/** Runs scenarios one after another and records each outcome as a result row. */
+const runEach = async <
+  C,
+  S extends { readonly id: string; readonly kind: ScenarioKind; readonly run: (context: C) => Promise<Outcome> },
+>(options: {
+  readonly scenarios: readonly S[];
+  readonly context: C;
+  readonly row: (scenario: S) => Pick<ScenarioResult, 'configuration' | 'category' | 'expectedAccepted'>;
+  readonly label: string;
+  readonly results: ScenarioResult[];
+}): Promise<void> => {
+  const { scenarios, context, row, label, results } = options;
+  for (const scenario of scenarios) {
     const started = performance.now();
-    const outcome = await scenario.run(world);
+    const outcome = await scenario.run(context);
     const durationMs = Math.round(performance.now() - started);
     results.push({
-      configuration: 'SD',
+      ...row(scenario),
       scenarioId: scenario.id,
       kind: scenario.kind,
-      category: categoryOf.get(scenario.id) ?? 'baseline',
-      expectedAccepted: scenario.kind === 'honest',
       accepted: outcome.accepted,
       stage: outcome.stage,
       reason: outcome.reason,
       durationMs,
     });
-    log(`[SD] ${scenario.id}: ${outcome.reason} (${durationMs} ms)`);
-    await processScenarios(rest);
-  };
+    log(`[${label}] ${scenario.id}: ${outcome.reason} (${durationMs} ms)`);
+  }
+};
 
-  await processScenarios(SD_SCENARIOS);
+const runSdJwt = async (): Promise<ScenarioResult[]> => {
+  const world = createSdWorld();
+  const categoryOf = new Map(SCENARIOS.map((scenario) => [scenario.id, scenario.category]));
+  const results: ScenarioResult[] = [];
+
+  await runEach({
+    scenarios: SD_SCENARIOS,
+    context: world,
+    row: (scenario) => ({
+      configuration: 'SD',
+      category: categoryOf.get(scenario.id) ?? 'baseline',
+      expectedAccepted: scenario.kind === 'honest',
+    }),
+    label: 'SD',
+    results,
+  });
   return results;
 };
 
@@ -67,28 +86,17 @@ const runVariant = async (variant: VariantName): Promise<ScenarioResult[]> => {
   const ctx = await createScenarioContext(variant);
   const results: ScenarioResult[] = [];
   try {
-    const processScenarios = async (scenarios: typeof SCENARIOS): Promise<void> => {
-      if (scenarios.length === 0) return;
-      const [scenario, ...rest] = scenarios;
-      if (!scenario) return;
-      const started = performance.now();
-      const outcome = await scenario.run(ctx);
-      const durationMs = Math.round(performance.now() - started);
-      results.push({
+    await runEach({
+      scenarios: SCENARIOS,
+      context: ctx,
+      row: (scenario) => ({
         configuration: variant,
-        scenarioId: scenario.id,
-        kind: scenario.kind,
         category: scenario.category,
         expectedAccepted: expectedAcceptance(scenario, variant),
-        accepted: outcome.accepted,
-        stage: outcome.stage,
-        reason: outcome.reason,
-        durationMs,
-      });
-      log(`[${variant}] ${scenario.id}: ${outcome.reason} (${durationMs} ms)`);
-      await processScenarios(rest);
-    };
-    await processScenarios(SCENARIOS);
+      }),
+      label: variant,
+      results,
+    });
   } finally {
     await ctx.close();
   }

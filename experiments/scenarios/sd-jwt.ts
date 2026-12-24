@@ -160,6 +160,12 @@ const replayed = async (world: SdWorld, relabel?: (prepared: Prepared) => Promis
   return prepared.verifier.verify(second, prepared.verifierId);
 };
 
+/** Attack that rewrites the presented token and verifies the result; the honest proof is built first. */
+const presentationAttack = (transform: (presentation: string) => string) => async (w: SdWorld) => {
+  const { verifier, presentation, verifierId } = await prepare(w);
+  return verifier.verify(transform(presentation), verifierId);
+};
+
 export const SD_SCENARIOS: readonly SdScenario[] = [
   { id: 'valid-accepted', kind: 'honest', reason: 'ACCEPTED', run: (w) => attempt(w) },
   { id: 'valid-gpa-equals-threshold', kind: 'honest', reason: 'ACCEPTED', run: (w) => attempt(w, { gpa: 300 }) },
@@ -188,12 +194,11 @@ export const SD_SCENARIOS: readonly SdScenario[] = [
     id: 'signature-malformed',
     kind: 'attack',
     reason: 'ISSUER_SIGNATURE_INVALID',
-    run: async (w) => {
-      const { verifier, presentation, verifierId } = await prepare(w);
+    run: presentationAttack((presentation) => {
       const [jwt = '', ...rest] = presentation.split('~');
       const [header = '', payload = ''] = jwt.split('.');
-      return verifier.verify([`${header}.${payload}.not-json`, ...rest].join('~'), verifierId);
-    },
+      return [`${header}.${payload}.not-json`, ...rest].join('~');
+    }),
   },
   {
     id: 'issuer-unregistered',
@@ -263,10 +268,7 @@ export const SD_SCENARIOS: readonly SdScenario[] = [
     id: 'proof-bytes-tampered',
     kind: 'attack',
     reason: 'ISSUER_SIGNATURE_INVALID',
-    run: async (w) => {
-      const { verifier, presentation, verifierId } = await prepare(w);
-      return verifier.verify(flipIssuerSignature(presentation), verifierId);
-    },
+    run: presentationAttack(flipIssuerSignature),
   },
 ];
 
