@@ -65,29 +65,34 @@ const clearSessionCookies = (res: Response, cookieConfig: CookieConfig): void =>
   clearRefreshCookie(res, cookieConfig);
 };
 
-const handleRefresh = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {
-  const refreshToken = readRefreshCookie(req);
-  if (!refreshToken) {
-    throw new HttpError(401, 'UNAUTHENTICATED');
-  }
+/** Reads the refresh cookie once and passes it on, so every route that needs it handles the cookie the same way. */
+const withRefreshCookie =
+  (handle: (refreshToken: string | undefined, res: Response) => Promise<void>) => (req: Request, res: Response) =>
+    handle(readRefreshCookie(req), res);
 
-  const result = await services.identity.refreshSession({ refreshToken });
-  if (!result.ok) {
+const handleRefresh = (services: AuthServices, cookieConfig: CookieConfig) =>
+  withRefreshCookie(async (refreshToken, res) => {
+    if (!refreshToken) {
+      throw new HttpError(401, 'UNAUTHENTICATED');
+    }
+
+    const result = await services.identity.refreshSession({ refreshToken });
+    if (!result.ok) {
+      clearSessionCookies(res, cookieConfig);
+      throw new HttpError(401, 'REFRESH_INVALID');
+    }
+
+    respondWithSession(res, cookieConfig, result.value);
+  });
+
+const handleLogout = (services: AuthServices, cookieConfig: CookieConfig) =>
+  withRefreshCookie(async (refreshToken, res) => {
+    if (refreshToken) {
+      await services.identity.logout({ refreshToken });
+    }
     clearSessionCookies(res, cookieConfig);
-    throw new HttpError(401, 'REFRESH_INVALID');
-  }
-
-  respondWithSession(res, cookieConfig, result.value);
-};
-
-const handleLogout = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {
-  const refreshToken = readRefreshCookie(req);
-  if (refreshToken) {
-    await services.identity.logout({ refreshToken });
-  }
-  clearSessionCookies(res, cookieConfig);
-  res.status(204).send();
-};
+    res.status(204).send();
+  });
 
 const handleMe = (req: Request, res: Response) => {
   if (!req.principal) {

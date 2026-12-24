@@ -7,7 +7,7 @@ import {
   replayDelays,
   type Scenario,
 } from '@/domain';
-import { cancelTimers, createRunSlot, scheduleTimeline } from '../run-timeline';
+import { createRunSlot, playTimeline } from '../run-timeline';
 
 /** Scenarios that have a recording, each applicable only to the configurations it was recorded on. */
 const recordedScenarios = (recordings: readonly Recording[]): Scenario[] => {
@@ -50,23 +50,16 @@ export const createReplayRuns = (recordings: readonly Recording[], timing: Repla
         handlers.onError('RUN_UNKNOWN');
         return () => undefined;
       }
-      const timers: ReturnType<typeof setTimeout>[] = [];
       const delays = replayDelays(recording.events, timing);
       const steps = recording.events.map((event, index) => ({
         delayMs: delays[index] ?? 0,
         emit: () => handlers.onEvent({ ...event, runId }),
       }));
-      scheduleTimeline(
-        steps,
-        () => {
-          slot.release();
-          handlers.onCompleted({ ...recording.summary, runId });
-        },
-        timers,
-      );
+      const stop = playTimeline(steps, slot, () => {
+        handlers.onCompleted({ ...recording.summary, runId });
+      });
       return () => {
-        cancelTimers(timers);
-        slot.release();
+        stop();
         pending.delete(runId);
       };
     },

@@ -42,3 +42,27 @@ export const createRunSlot = () => {
     },
   };
 };
+
+/**
+ * Plays the steps on the timeline, releasing `slot` before `finish` runs. Returns a stop function that
+ * cancels the pending steps and releases the slot if the run is unsubscribed early.
+ */
+export const playTimeline = (
+  steps: readonly TimelineStep[],
+  slot: ReturnType<typeof createRunSlot>,
+  finish: (totalMs: number) => void,
+): (() => void) => {
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  scheduleTimeline(
+    steps,
+    (totalMs) => {
+      slot.release();
+      finish(totalMs);
+    },
+    timers,
+  );
+  return () => {
+    cancelTimers(timers);
+    slot.release();
+  };
+};

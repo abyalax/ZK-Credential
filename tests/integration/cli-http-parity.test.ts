@@ -7,6 +7,7 @@ import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.
 import type { Container } from '@zk-credential/server/src/composition/index.js';
 import { createApp } from '@zk-credential/server/src/http/index.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { httpJson, startLoopbackServer } from '../support/http-client.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 import { createSimulationServices, simulationHolder } from '../support/simulation-services.js';
 
@@ -37,14 +38,7 @@ let context: CliContext;
 let runs: { idle: () => Promise<void> };
 const lifecycle = new TestLifecycle();
 
-const http = async <T = unknown>(method: string, path: string, body?: unknown): Promise<T> => {
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
-  return (await response.json()) as T;
-};
+const http = <T = unknown>(method: string, path: string, body?: unknown): Promise<T> => httpJson<T>(base, method, path, body);
 
 const cli = async (...argv: string[]): Promise<{ code: number; lines: string[]; json: unknown }> => {
   const lines: string[] = [];
@@ -65,12 +59,7 @@ beforeAll(async () => {
     logger: { error: () => undefined },
   });
   runs = registry;
-  server = lifecycle.trackServer(
-    await new Promise<Server>((resolve) => {
-      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
-    }),
-  );
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  ({ server, base } = await startLoopbackServer(app, lifecycle));
 
   const cliSide = createSimulationServices().services;
   stateDir = await lifecycle.temporaryDirectory('zk-parity-');

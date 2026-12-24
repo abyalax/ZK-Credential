@@ -29,6 +29,18 @@ const run = async (...argv: string[]) => {
   return { code, errors: errors.join('\n'), json: text ? JSON.parse(text) : undefined };
 };
 
+/** Requests a fresh challenge, then proves the credential against it at the given GPA threshold. */
+const proveAt = async (credentialId: string, threshold: string) => {
+  const { json: challenge } = await run('challenge', `--verifier-id=${VERIFIER}`);
+  return run(
+    'prove',
+    `--credential-id=${credentialId}`,
+    `--challenge=${challenge.value}`,
+    `--verifier-id=${VERIFIER}`,
+    `--threshold=${threshold}`,
+  );
+};
+
 beforeAll(async () => {
   const chain = lifecycle.track(await startLocalChain());
   const { walletClient, deployed } = await deployOwnedStack(chain);
@@ -79,14 +91,7 @@ describe('CLI -> local chain -> accepted', () => {
   });
 
   it('challenge -> prove -> verify accepts, and never prints the holder private key', async () => {
-    const { json: challenge } = await run('challenge', `--verifier-id=${VERIFIER}`);
-    const proved = await run(
-      'prove',
-      `--credential-id=${credentialId}`,
-      `--challenge=${challenge.value}`,
-      `--verifier-id=${VERIFIER}`,
-      '--threshold=3.50',
-    );
+    const proved = await proveAt(credentialId, '3.50');
     expect(proved.code).toBe(0);
     expect(JSON.stringify(proved.json)).not.toContain('privateKey');
     proofFile = proved.json.proofFile;
@@ -105,14 +110,7 @@ describe('CLI -> local chain -> rejected', () => {
   });
 
   it('refuses to prove a threshold above the GPA', async () => {
-    const { json: challenge } = await run('challenge', `--verifier-id=${VERIFIER}`);
-    const proved = await run(
-      'prove',
-      `--credential-id=${credentialId}`,
-      `--challenge=${challenge.value}`,
-      `--verifier-id=${VERIFIER}`,
-      '--threshold=3.90',
-    );
+    const proved = await proveAt(credentialId, '3.90');
     expect(proved.code).toBe(1);
     expect(proved.errors).toContain('ATTRIBUTE_BELOW_THRESHOLD');
   });

@@ -15,6 +15,7 @@ import { createInMemoryCredentialRepository } from '@zk-credential/server/src/in
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deployOwnedStack } from '../chain/support/deploy-verifier.js';
 import { startLocalChain } from '../chain/support/local-chain.js';
+import { httpJson, startLoopbackServer } from '../support/http-client.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
@@ -56,26 +57,14 @@ beforeAll(async () => {
     },
     features: defaultFeatureSet(),
   });
-  server = lifecycle.trackServer(
-    await new Promise<Server>((resolve) => {
-      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
-    }),
-  );
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  ({ server, base } = await startLoopbackServer(app, lifecycle));
 });
 
 afterAll(async () => {
   await lifecycle.close();
 });
 
-const call = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
-  return (await response.json()) as T;
-};
+const call = <T>(method: string, path: string, body?: unknown): Promise<T> => httpJson<T>(base, method, path, body);
 
 /** Starts a run and reads its stream to the end. */
 const runScenario = async (scenarioId: string): Promise<RunSummary> => {
