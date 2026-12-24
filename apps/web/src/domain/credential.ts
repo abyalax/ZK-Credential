@@ -1,3 +1,4 @@
+import type { CredentialFields } from '@zk-credential/shared/src/types/credential-fields.js';
 import type { ConfigurationId } from './configuration';
 
 /** The 8 attributes counted by `attributesRevealed` in `experiments/configurations`. */
@@ -14,18 +15,7 @@ export const CREDENTIAL_ATTRIBUTES = [
 
 export type AttributeKey = (typeof CREDENTIAL_ATTRIBUTES)[number]['key'];
 
-export interface CredentialView {
-  readonly id: string;
-  readonly issuerId: string;
-  readonly holderPublicKey: string;
-  readonly studentNumber: string;
-  readonly fullName: string;
-  readonly degree: string;
-  readonly graduationDate: string;
-  /** Scaled by 100 (350 = 3.50). */
-  readonly gpa: number;
-  readonly issuedAt: number;
-}
+export type CredentialView = CredentialFields;
 
 export interface IssuerView {
   readonly id: string;

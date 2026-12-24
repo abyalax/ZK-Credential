@@ -1,19 +1,9 @@
 import type { ChallengeListing, FeatureSetView, IssuerProfile } from '@zk-credential/core/src/application/index.js';
 import type { Challenge, ChallengeStatus, Proof, SignedCredential } from '@zk-credential/core/src/domain/index.js';
-import type { Result } from '@zk-credential/shared/src/index.js';
+import type { CredentialFields, Result } from '@zk-credential/shared/src/index.js';
 
 /** Wire shapes of docs/ui/contract.md. Mapping is explicit field by field, so a new domain field never leaks by accident. */
-export interface CredentialView {
-  readonly id: string;
-  readonly issuerId: string;
-  readonly holderPublicKey: string;
-  readonly studentNumber: string;
-  readonly fullName: string;
-  readonly degree: string;
-  readonly graduationDate: string;
-  readonly gpa: number;
-  readonly issuedAt: number;
-}
+export type CredentialView = CredentialFields;
 
 /** The issuer signature is deliberately left out. */
 export const credentialView = ({ credential }: SignedCredential): CredentialView => ({

@@ -1,5 +1,6 @@
 import type { Brand, Result } from '@zk-credential/shared/src/index.js';
 import { err, ok } from '@zk-credential/shared/src/index.js';
+import type { CredentialFields } from '@zk-credential/shared/src/types/credential-fields.js';
 import type { HolderPublicKey } from '../holder/index.js';
 import type { IssuerId, IssuerSignature } from '../issuer/index.js';
 import type { Gpa } from './gpa.js';
@@ -22,17 +23,7 @@ export interface Credential {
 }
 
 /** Unvalidated input; `createCredential` turns it into a `Credential`. */
-export interface CredentialDraft {
-  readonly id: string;
-  readonly issuerId: string;
-  readonly holderPublicKey: string;
-  readonly studentNumber: string;
-  readonly fullName: string;
-  readonly degree: string;
-  readonly graduationDate: string;
-  readonly gpa: number;
-  readonly issuedAt: number;
-}
+export type CredentialDraft = CredentialFields;
 
 export interface SignedCredential {
   readonly credential: Credential;
