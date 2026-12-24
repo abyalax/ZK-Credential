@@ -99,7 +99,7 @@ const isUpToDate = async (variant: string, sourceHash: string): Promise<boolean>
  */
 const compile = (variant: string): void => {
   const circom2 = require.resolve('circom2/cli.js');
-  const inputFile = join(REPOSITORY_ROOT, 'circuits', 'src', 'variants', `${variant}.circom`);
+  const inputFile = join(VARIANTS_DIR, `${variant}.circom`);
   const argsNative = [
     `${variant}.circom`,
     '--r1cs',
@@ -115,10 +115,12 @@ const compile = (variant: string): void => {
     '--r1cs',
     '--sym',
     ...(GENERATE_WASM ? ['--wasm'] : []),
+    '-o',
+    VARIANTS_DIR,
     '-l',
-    join('circuits', 'src'),
+    CIRCUITS_SRC,
     '-l',
-    'node_modules',
+    join(REPOSITORY_ROOT, 'node_modules'),
   ];
   try {
     if (NATIVE_CIRCOM) {
