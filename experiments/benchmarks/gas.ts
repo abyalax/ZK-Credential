@@ -1,8 +1,7 @@
-import { createOnChainIssuerRegistry } from '@zk-credential/database/src/persistence/on-chain-issuer-registry.js';
 import { loadContractArtifact } from '@zk-credential/proof-system/src/chain/contract-artifacts.js';
-import { deployCredentialVerifierStack } from '@zk-credential/proof-system/src/chain/deploy.js';
 import { toVerifyCredentialArgs } from '@zk-credential/proof-system/src/chain/groth16-calldata.js';
 import type { Address } from 'viem';
+import { deployVerifierWithRegistry } from '../../tests/chain/support/deploy-verifier.js';
 import { startLocalChain } from '../../tests/chain/support/local-chain.js';
 import { createScenarioContext } from '../scenarios/context.js';
 
@@ -24,17 +23,7 @@ export const measureProposedModelGas = async (): Promise<GasReport> => {
     try {
       const chain = await startLocalChain();
       const [owner] = chain.accounts as [Address];
-      const deployed = await deployCredentialVerifierStack({
-        publicClient: chain.publicClient,
-        walletClient: chain.walletFor(owner),
-      });
-      const registry = createOnChainIssuerRegistry({
-        publicClient: chain.publicClient,
-        walletClient: chain.walletFor(owner),
-        contractAddress: deployed.issuerRegistry,
-        issuers: [ctx.issuer],
-      });
-      await registry.addIssuer(ctx.issuer.publicKey);
+      const { deployed } = await deployVerifierWithRegistry(chain, owner, ctx.issuer, { registerIssuer: true });
 
       const session = ctx.session();
       const proof = await session.presentProof(await session.issueTestCredential(375));

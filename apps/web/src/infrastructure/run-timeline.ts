@@ -1,6 +1,11 @@
 /** Pause after the last event before a run reports completion, so the final event is rendered first. */
 const COMPLETION_SETTLE_MS = 200;
 
+/** Cancels every scheduled step, so a run that is unsubscribed never emits again. */
+export const cancelTimers = (timers: readonly ReturnType<typeof setTimeout>[]): void => {
+  for (const timer of timers) clearTimeout(timer);
+};
+
 export interface TimelineStep {
   readonly delayMs: number;
   readonly emit: () => void;

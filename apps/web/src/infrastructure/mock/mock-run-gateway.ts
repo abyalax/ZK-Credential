@@ -1,6 +1,6 @@
 import type { RunGateway } from '@/application';
 import { isApplicable } from '@/domain';
-import { scheduleTimeline } from '../run-timeline';
+import { cancelTimers, scheduleTimeline } from '../run-timeline';
 import { MOCK_SCENARIOS } from './catalog';
 import { buildRunScript } from './run-script';
 
@@ -52,7 +52,7 @@ export const createMockRunGateway = (): RunGateway => {
         timers,
       );
       return () => {
-        timers.forEach(clearTimeout);
+        cancelTimers(timers);
         active = false;
         pending.delete(runId);
       };

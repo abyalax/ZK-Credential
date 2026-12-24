@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { byNewest } from '@zk-credential/shared/src/utilities/by-newest.js';
 
 /** Where `pnpm experiment:p6` writes its runs: one `<timestamp>/gas/p6-benchmark.json` per run. */
 export const P6_RESULTS_DIR = join(REPOSITORY_ROOT, 'experiments', 'results');
@@ -32,8 +33,7 @@ export const loadP6GasReference = (resultsDir: string = P6_RESULTS_DIR): GasRefe
   const runs = readdirSync(resultsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b))
-    .reverse();
+    .sort(byNewest);
   for (const runId of runs) {
     const gas = gasOf(join(resultsDir, runId, 'gas', 'p6-benchmark.json'));
     if (gas !== undefined) return { verifyCredentialGas: gas, runId };

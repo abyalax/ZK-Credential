@@ -492,6 +492,9 @@ importers:
       '@zk-credential/proof-system':
         specifier: workspace:*
         version: link:../proof-system
+      '@zk-credential/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/database:
     dependencies:

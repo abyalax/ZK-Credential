@@ -7,6 +7,7 @@
     "./*": "./*"
   },
   "dependencies": {
-    "@zk-credential/proof-system": "workspace:*"
+    "@zk-credential/proof-system": "workspace:*",
+    "@zk-credential/shared": "workspace:*"
   }
 }

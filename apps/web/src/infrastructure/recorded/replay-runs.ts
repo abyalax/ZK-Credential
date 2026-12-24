@@ -7,7 +7,7 @@ import {
   replayDelays,
   type Scenario,
 } from '@/domain';
-import { scheduleTimeline } from '../run-timeline';
+import { cancelTimers, scheduleTimeline } from '../run-timeline';
 
 /** Scenarios that have a recording, each applicable only to the configurations it was recorded on. */
 const recordedScenarios = (recordings: readonly Recording[]): Scenario[] => {
@@ -66,7 +66,7 @@ export const createReplayRuns = (recordings: readonly Recording[], timing: Repla
         timers,
       );
       return () => {
-        timers.forEach(clearTimeout);
+        cancelTimers(timers);
         active = false;
         pending.delete(runId);
       };

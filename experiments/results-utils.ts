@@ -3,6 +3,7 @@
  */
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { byNewest } from '@zk-credential/shared/src/utilities/by-newest.js';
 
 /**
  * Generates a timestamp string in format: YYYY-MM-DD-HHMMSS
@@ -47,8 +48,7 @@ export const findLatestTimestamp = async (repositoryRoot: string): Promise<strin
     const timestampFolders = entries
       .filter((entry) => entry.isDirectory() && /^\d{4}-\d{2}-\d{2}-\d{6}$/.test(entry.name))
       .map((entry) => entry.name)
-      .sort((a, b) => a.localeCompare(b))
-      .reverse();
+      .sort(byNewest);
     return timestampFolders[0];
   } catch {}
 };

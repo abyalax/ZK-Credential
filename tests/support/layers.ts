@@ -62,11 +62,11 @@ export const layerOfSpec = (file: string, spec: string): Layer => {
 };
 
 /** Lists every .ts file under a directory. Throws if the directory does not exist, so a moved path cannot pass silently. */
-export const listTsFiles = (dir: string): string[] => {
+export const listTsFiles = (dir: string, accept: (path: string) => boolean = (path) => path.endsWith('.ts')): string[] => {
   if (!existsSync(dir)) throw new Error(`architecture scan: directory missing: ${dir}`);
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
-    return statSync(path).isDirectory() ? listTsFiles(path) : path.endsWith('.ts') ? [path] : [];
+    return statSync(path).isDirectory() ? listTsFiles(path, accept) : accept(path) ? [path] : [];
   });
 };
 

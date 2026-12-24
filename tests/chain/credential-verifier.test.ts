@@ -2,11 +2,10 @@ import type { Issuer, Proof } from '@zk-credential/core/src/domain/index.js';
 import {
   BN254_FIELD_ORDER,
   createEddsaCredentialSigner,
-  createOnChainIssuerRegistry,
+  type createOnChainIssuerRegistry,
   createOnChainProofEngine,
   createSnarkjsProofEngine,
   createStaticIssuerRegistry,
-  deployCredentialVerifierStack,
   fullVariant,
   generateHolderKeyPair,
   type HolderKeyPair,
@@ -20,6 +19,7 @@ import type { Address } from 'viem';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createHarness, gpa, verifierA } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { deployVerifierWithRegistry } from './support/deploy-verifier.js';
 import { type LocalChain, startLocalChain } from './support/local-chain.js';
 
 /**
@@ -72,17 +72,7 @@ interface Setup {
 const setup = async ({ registerIssuer }: { registerIssuer: boolean }): Promise<Setup> => {
   const chain = lifecycle.track(await startLocalChain());
   const [owner, stranger] = chain.accounts as [Address, Address];
-  const deployed = await deployCredentialVerifierStack({
-    publicClient: chain.publicClient,
-    walletClient: chain.walletFor(owner),
-  });
-  const registry = createOnChainIssuerRegistry({
-    publicClient: chain.publicClient,
-    walletClient: chain.walletFor(owner),
-    contractAddress: deployed.issuerRegistry,
-    issuers: [issuer],
-  });
-  if (registerIssuer) await registry.addIssuer(issuer.publicKey);
+  const { deployed, registry } = await deployVerifierWithRegistry(chain, owner, issuer, { registerIssuer });
 
   const { abi } = await loadContractArtifact('CredentialVerifier');
   const engine = createOnChainProofEngine({

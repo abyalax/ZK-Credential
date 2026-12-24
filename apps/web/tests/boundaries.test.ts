@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { listTsFiles } from '../../../tests/support/layers.js';
 
 const SRC = join(import.meta.dirname, '../src');
 /** The shared core package; the client domain re-exports its catalog instead of keeping a copy. */
@@ -16,11 +17,7 @@ const forbidden: Record<string, readonly string[]> = {
   ui: ['domain', 'application', 'infrastructure', 'features', 'app'],
 };
 
-const listFiles = (dir: string): string[] =>
-  readdirSync(dir).flatMap((entry) => {
-    const path = join(dir, entry);
-    return statSync(path).isDirectory() ? listFiles(path) : /\.tsx?$/.test(path) ? [path] : [];
-  });
+const listFiles = (dir: string): string[] => listTsFiles(dir, (path) => /\.tsx?$/.test(path));
 
 const importsOf = (file: string): string[] =>
   [...readFileSync(file, 'utf8').matchAll(/from\s+'([^']+)'/g)].map((match) => match[1] ?? '');
