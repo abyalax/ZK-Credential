@@ -1,8 +1,7 @@
 import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
 import { evaluateLoginAttempt, normalizeUsername, recordLoginFailure } from '../../domain/index.js';
-import type { Clock, Randomness } from '../ports/index.js';
-import type { AccessTokenCodec, LoginAttemptStore, PasswordHasher, RefreshTokenStore, UserRepository } from './ports.js';
-import { issueSession, type SessionTokens } from './tokens.js';
+import type { LoginAttemptStore, PasswordHasher, UserRepository } from './ports.js';
+import { issueSession, type SessionDeps, type SessionTokens } from './tokens.js';
 
 export type LoginError = 'INVALID_CREDENTIALS' | 'TOO_MANY_ATTEMPTS' | 'ACCOUNT_DISABLED';
 
@@ -11,16 +10,10 @@ export interface LoginInput {
   readonly password: string;
 }
 
-export interface LoginDeps {
+export interface LoginDeps extends SessionDeps {
   readonly users: UserRepository;
   readonly hasher: PasswordHasher;
   readonly attempts: LoginAttemptStore;
-  readonly tokens: AccessTokenCodec;
-  readonly refreshTokens: RefreshTokenStore;
-  readonly clock: Clock;
-  readonly randomness: Randomness;
-  readonly accessTtlSeconds: number;
-  readonly refreshTtlMs: number;
 }
 
 /**

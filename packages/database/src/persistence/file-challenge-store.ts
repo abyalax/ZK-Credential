@@ -1,8 +1,6 @@
 import type { ChallengeStore } from '@zk-credential/core/src/application/index.js';
 import type { StoredChallenge } from '@zk-credential/core/src/domain/index.js';
-import { createSerialQueue, readJsonFile, writeJsonFile } from '@zk-credential/shared/src/utilities/json-file.js';
-
-type Entries = Record<string, StoredChallenge>;
+import { createSerialQueue, putEntry, readEntries, writeJsonFile } from '@zk-credential/shared/src/utilities/json-file.js';
 
 /**
  * Challenge store backed by one JSON file, so `challenge` and `verify` can run as separate CLI
@@ -13,19 +11,12 @@ type Entries = Record<string, StoredChallenge>;
 export const createFileChallengeStore = (path: string): ChallengeStore => {
   const serial = createSerialQueue();
   return {
-    save: (challenge) =>
-      serial(async () => {
-        const entries = await readJsonFile<Entries>(path, {});
-        await writeJsonFile(path, {
-          ...entries,
-          [challenge.value]: { challenge, consumedAt: undefined },
-        });
-      }),
-    find: (value) => serial(async () => (await readJsonFile<Entries>(path, {}))[value]),
-    list: () => serial(async () => Object.values(await readJsonFile<Entries>(path, {}))),
+    save: (challenge) => serial(() => putEntry<StoredChallenge>(path, challenge.value, { challenge, consumedAt: undefined })),
+    find: (value) => serial(async () => (await readEntries<StoredChallenge>(path))[value]),
+    list: () => serial(async () => Object.values(await readEntries<StoredChallenge>(path))),
     markConsumed: (value, at) =>
       serial(async () => {
-        const entries = await readJsonFile<Entries>(path, {});
+        const entries = await readEntries<StoredChallenge>(path);
         const entry = entries[value];
         if (!entry || entry.consumedAt !== undefined) return false;
         await writeJsonFile(path, { ...entries, [value]: { ...entry, consumedAt: at } });

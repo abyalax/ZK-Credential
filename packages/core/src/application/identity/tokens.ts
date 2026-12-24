@@ -12,6 +12,16 @@ export const secretMatchesHash = (secret: string, storedHash: string): boolean =
   return candidate.length === stored.length && timingSafeEqual(candidate, stored);
 };
 
+/** Dependencies of every use case that starts a session: login and refresh. */
+export interface SessionDeps {
+  readonly tokens: AccessTokenCodec;
+  readonly refreshTokens: RefreshTokenStore;
+  readonly clock: Clock;
+  readonly randomness: Randomness;
+  readonly accessTtlSeconds: number;
+  readonly refreshTtlMs: number;
+}
+
 export interface SessionPrincipal {
   readonly id: UserId;
   readonly username: string;

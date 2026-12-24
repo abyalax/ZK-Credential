@@ -30,3 +30,10 @@ export const createSerialQueue = () => {
     return run;
   };
 };
+
+/** Reads a JSON object of entries keyed by id; a missing file reads as no entries. */
+export const readEntries = <T>(path: string): Promise<Record<string, T>> => readJsonFile<Record<string, T>>(path, {});
+
+/** Writes one entry, keeping every other entry of the file. Callers serialize access themselves. */
+export const putEntry = async <T>(path: string, key: string, value: T): Promise<void> =>
+  writeJsonFile(path, { ...(await readEntries<T>(path)), [key]: value });

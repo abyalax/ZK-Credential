@@ -1,19 +1,12 @@
 import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
 import { evaluateRefresh } from '../../domain/index.js';
-import type { Clock, Randomness } from '../ports/index.js';
-import type { AccessTokenCodec, RefreshTokenStore, UserRepository } from './ports.js';
-import { issueSession, type SessionTokens, secretMatchesHash } from './tokens.js';
+import type { UserRepository } from './ports.js';
+import { issueSession, type SessionDeps, type SessionTokens, secretMatchesHash } from './tokens.js';
 
 export type RefreshError = 'REFRESH_INVALID';
 
-export interface RefreshSessionDeps {
+export interface RefreshSessionDeps extends SessionDeps {
   readonly users: UserRepository;
-  readonly tokens: AccessTokenCodec;
-  readonly refreshTokens: RefreshTokenStore;
-  readonly clock: Clock;
-  readonly randomness: Randomness;
-  readonly accessTtlSeconds: number;
-  readonly refreshTtlMs: number;
 }
 
 const parseRefreshToken = (token: string) => {

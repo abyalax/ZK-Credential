@@ -42,14 +42,7 @@ export interface AccessTokenCodec {
   readonly verify: (token: string, now: number) => Promise<Result<RawAccessClaims, 'ACCESS_TOKEN_INVALID'>>;
 }
 
-export interface RefreshTokenRecordInput {
-  readonly id: string;
-  readonly familyId: string;
-  readonly userId: UserId;
-  readonly tokenHash: string;
-  readonly issuedAt: number;
-  readonly expiresAt: number;
-}
+export type RefreshTokenRecordInput = RefreshTokenRecord;
 
 export interface RefreshTokenStore {
   readonly create: (record: RefreshTokenRecordInput) => Promise<void>;
