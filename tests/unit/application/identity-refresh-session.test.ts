@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   type createIdentityHarness,
   createLoggedInAlice,
+  disableAccount,
   expectRefreshRejected,
-  userIdOf,
 } from '../../support/identity-harness.js';
 
 describe('makeRefreshSession', () => {
@@ -52,8 +52,7 @@ describe('makeRefreshSession', () => {
   });
 
   it('rejects a token belonging to a now-disabled account', async () => {
-    const userId = await userIdOf(harness);
-    await harness.users.updateStatus(userId, 'disabled', harness.clock.now());
+    await disableAccount(harness);
     await expectRefreshRejected(harness, refreshToken);
   });
 

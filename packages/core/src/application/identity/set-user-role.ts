@@ -9,10 +9,10 @@ export type SetUserRoleDeps = AccountAdminDeps;
 /** Changing a role revokes every existing session for the account: a stale access token would otherwise keep granting the old role's permissions for up to its remaining TTL. */
 export const makeSetUserRole =
   (deps: SetUserRoleDeps) =>
-  async (input: { username: string; role: Role }): Promise<Result<User, SetUserRoleError>> =>
-    withAccountByUsername(deps.users, input.username, async (existing) => {
+  async ({ username, role }: { username: string; role: Role }): Promise<Result<User, SetUserRoleError>> =>
+    withAccountByUsername(deps.users, username, async (existing) => {
       const now = deps.clock.now();
-      await deps.users.updateRole(existing.user.id, input.role, now);
+      await deps.users.updateRole(existing.user.id, role, now);
       await deps.refreshTokens.revokeAllForUser(existing.user.id, now);
-      return ok({ ...existing.user, role: input.role, updatedAt: now });
+      return ok({ ...existing.user, role, updatedAt: now });
     });

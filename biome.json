@@ -6,16 +6,19 @@
     "useIgnoreFile": true
   },
   "files": {
-    "ignoreUnknown": true
+    "ignoreUnknown": true,
+    "includes": ["**", "!!report/jscpd-report.json"]
   },
   "formatter": {
     "enabled": true,
+    "includes": ["**", "!!report/jscpd-report.json"],
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 130
   },
   "linter": {
     "enabled": true,
+    "includes": ["**", "!!report/jscpd-report.json"],
     "rules": {
       "complexity": "error",
       "style": {

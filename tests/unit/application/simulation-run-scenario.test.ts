@@ -8,6 +8,7 @@ import {
   resolveScenario,
 } from '@zk-credential/core/src/application/index.js';
 import { describe, expect, it } from 'vitest';
+import { expectNoPrivateData, expectPublicInOrderEvents } from '../../support/event-assertions.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 
 const runOn = async (scenarioId: string, configuration: ConfigurationId = 'B4', verifyCredentialGas?: number) => {
@@ -99,8 +100,7 @@ describe('run orchestrator', () => {
 
   it.each(applicable.map((scenario) => scenario.id))('%s keeps event order, public data and the rejecting node', async (id) => {
     const { events, summary } = await runOn(id);
-    expect(events.map((event) => event.seq)).toEqual(events.map((_event, index) => index));
-    expect(events.every((event) => privateDataKeys(event.data).length === 0)).toBe(true);
+    expectPublicInOrderEvents(events);
 
     const rejected = events.filter((event) => event.status === 'rejected');
     if (summary.outcome.accepted) return expect(rejected).toHaveLength(0);
@@ -159,7 +159,7 @@ describe('reference gas on the Contract node', () => {
     const [done] = verified(events);
     expect(done?.node).toBe('contract');
     expect(done?.data).toEqual({ gasUsed: GAS });
-    expect(events.every((event) => privateDataKeys(event.data).length === 0)).toBe(true);
+    expectNoPrivateData(events);
   });
 
   it('shows gas only on the accepted pass of a replay, not on the rejected one', async () => {

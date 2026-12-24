@@ -2,16 +2,9 @@ import { parseArgs, parseGpa, runCli } from '@zk-credential/cli/src/index.js';
 import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.js';
 import type { Container } from '@zk-credential/server/src/composition/index.js';
 import { describe, expect, it } from 'vitest';
+import { captureCli } from '../../support/cli-capture.js';
 
-const capture = () => {
-  const out: string[] = [];
-  const errors: string[] = [];
-  return {
-    out,
-    errors,
-    io: { stdout: (t: string) => out.push(t), stderr: (t: string) => errors.push(t) },
-  };
-};
+const capture = captureCli;
 
 describe('runCli', () => {
   it('prints help by default and lists the protocol commands', async () => {

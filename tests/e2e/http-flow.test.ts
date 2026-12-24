@@ -1,5 +1,3 @@
-import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { RunSummary } from '@zk-credential/core/src/application/index.js';
@@ -13,8 +11,7 @@ import {
 import { createApp } from '@zk-credential/server/src/http/index.js';
 import { createInMemoryCredentialRepository } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { deployOwnedStack } from '../chain/support/deploy-verifier.js';
-import { startLocalChain } from '../chain/support/local-chain.js';
+import { startDeployedChain } from '../support/chain-setup.js';
 import { httpJson, startLoopbackServer } from '../support/http-client.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 
@@ -25,13 +22,11 @@ import { TestLifecycle } from '../support/lifecycle.js';
  */
 
 let container: Container;
-let server: Server;
 let base: string;
 const lifecycle = new TestLifecycle();
 
 beforeAll(async () => {
-  const chain = lifecycle.track(await startLocalChain());
-  const { walletClient, deployed } = await deployOwnedStack(chain);
+  const { chain, walletClient, deployed } = await startDeployedChain(lifecycle);
   const credentials = createInMemoryCredentialRepository();
   container = await createContainer(
     loadConfig({
@@ -57,7 +52,7 @@ beforeAll(async () => {
     },
     features: defaultFeatureSet(),
   });
-  ({ server, base } = await startLoopbackServer(app, lifecycle));
+  ({ base } = await startLoopbackServer(app, lifecycle));
 });
 
 afterAll(async () => {

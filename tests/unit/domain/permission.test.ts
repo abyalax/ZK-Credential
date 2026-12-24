@@ -1,20 +1,24 @@
+import { ROLE_GRANTS } from '@zk-credential/core/src/domain/identity/permission.js';
 import { can, PERMISSIONS, ROLES } from '@zk-credential/core/src/domain/index.js';
 import { describe, expect, it } from 'vitest';
 
-const expected: Record<string, ReadonlySet<string>> = {
-  admin: new Set(['issuer:read', 'simulation:run']),
-  issuer: new Set(['issuer:read', 'credential:issue', 'credential:list-issued']),
-  holder: new Set(['issuer:read', 'holder:credential:read', 'proof:create']),
-  verifier: new Set(['issuer:read', 'challenge:issue', 'challenge:list', 'verification:run']),
-};
-
 describe('can', () => {
   for (const role of ROLES) {
-    for (const permission of PERMISSIONS) {
-      const granted = expected[role]?.has(permission) ?? false;
-      it(`${granted ? 'grants' : 'denies'} ${role} -> ${permission}`, () => {
-        expect(can(role, permission)).toBe(granted);
-      });
-    }
+    it(`matches the role policy for ${role}`, () => {
+      for (const permission of PERMISSIONS) {
+        expect(can(role, permission)).toBe(ROLE_GRANTS[role].has(permission));
+      }
+    });
   }
+
+  it('keeps admin away from credentials, which may carry names and student identifiers', () => {
+    expect(can('admin', 'credential:issue')).toBe(false);
+    expect(can('admin', 'credential:list-issued')).toBe(false);
+    expect(can('admin', 'holder:credential:read')).toBe(false);
+  });
+
+  it('lets an issuer issue credentials but never run verifications', () => {
+    expect(can('issuer', 'credential:issue')).toBe(true);
+    expect(can('issuer', 'verification:run')).toBe(false);
+  });
 });

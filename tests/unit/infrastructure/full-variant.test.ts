@@ -1,4 +1,4 @@
-import type { PublicSignals } from '@zk-credential/core/src/domain/index.js';
+import { publicSignalsOf } from '@zk-credential/core/src/domain/index.js';
 import {
   encodeChallenge,
   encodeCredentialText,
@@ -55,12 +55,7 @@ describe('fullVariant', () => {
 
   it('expects [issuerKeyHash, gpaThreshold, challenge, verifierId] as public signals', async () => {
     const { input, issuer } = await buildFixture();
-    const claims: PublicSignals = {
-      issuerPublicKey: issuer.publicKey,
-      gpaThreshold: input.request.gpaThreshold,
-      challenge: input.request.challenge,
-      verifierId: input.request.verifierId,
-    };
+    const claims = publicSignalsOf(issuer, input.request);
     const signals = await fullVariant.expectedPublicSignals(claims);
 
     expect(signals).toHaveLength(4);

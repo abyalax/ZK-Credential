@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { testHolderPrivateKey } from '../support/fakes.js';
-import { createHarness, gpa, verifierA } from '../support/harness.js';
+import { createHarness, defaultPolicy, gpa, presentFreshCredential, verifierA } from '../support/harness.js';
 
 describe('credential flow (issue -> challenge -> prove -> verify)', () => {
   it('accepts a valid presentation', async () => {
-    const h = createHarness();
-    const proof = await h.presentProof(await h.issueTestCredential(375));
+    const { h, proof } = await presentFreshCredential();
 
     const result = await h.verifyCredential({
       proof,
-      policy: { verifierId: verifierA, requiredGpaThreshold: gpa(300) },
+      policy: defaultPolicy,
     });
 
     expect(result.ok).toBe(true);

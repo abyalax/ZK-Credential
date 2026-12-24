@@ -1,4 +1,5 @@
 /** Mirrors `experiments/configurations` (P6): baseline A, ablation ladder B1-B4, SD-JWT baseline. */
+import { findByIdOrThrow } from '@zk-credential/core/src/domain/lookup.js';
 import type { ConfigurationId, VariantName } from '@zk-credential/core/src/domain/shared-types.js';
 
 export type { VariantName } from '@zk-credential/core/src/domain/shared-types.js';
@@ -45,10 +46,7 @@ export const CONFIGURATIONS: readonly Configuration[] = [
   },
 ];
 
-export const findConfiguration = (id: ConfigurationId): Configuration => {
-  const found = CONFIGURATIONS.find((configuration) => configuration.id === id);
-  if (!found) throw new Error(`Unknown configuration "${id}"`);
-  return found;
-};
+export const findConfiguration = (id: ConfigurationId): Configuration =>
+  findByIdOrThrow(CONFIGURATIONS, id, (missing) => `Unknown configuration "${missing}"`);
 
 export const usesCircuit = (id: ConfigurationId): boolean => findConfiguration(id).circuit !== undefined;

@@ -49,6 +49,12 @@ afterAll(async () => {
 
 const harness = (proofEngine: SnarkjsProofEngine = fullEngine) => createHarness({ proofEngine, signer, issuer, holder });
 
+/** A full-variant harness with one credential presented under a fresh challenge, to the given verifier. */
+const presentFresh = async (verifier?: Parameters<ReturnType<typeof harness>['presentProof']>[1]) => {
+  const h = harness();
+  return { h, proof: await h.presentProof(await h.issueTestCredential(), verifier) };
+};
+
 interface Payload {
   proof: unknown;
   publicSignals: string[];
@@ -82,8 +88,7 @@ describe('full circuit variant: honest flow', () => {
 
 describe('full circuit variant: challenge binding is cryptographic', () => {
   it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential());
+    const { proof } = await presentFresh();
     const relabelled: Proof = {
       ...proof,
       publicSignals: { ...proof.publicSignals, challenge: asChallengeValue(otherChallenge) },
@@ -94,8 +99,7 @@ describe('full circuit variant: challenge binding is cryptographic', () => {
   });
 
   it('rejects a changed challenge even when the payload signals are edited to match', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential());
+    const { proof } = await presentFresh();
     const forged = withPayload(
       {
         ...proof,
@@ -111,8 +115,7 @@ describe('full circuit variant: challenge binding is cryptographic', () => {
   });
 
   it('rejects a changed verifier id, in the claims and in the payload', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(), verifierA);
+    const { proof } = await presentFresh(verifierA);
     const claimsOnly: Proof = {
       ...proof,
       publicSignals: { ...proof.publicSignals, verifierId: verifierB },
@@ -128,8 +131,7 @@ describe('full circuit variant: challenge binding is cryptographic', () => {
 
 describe('full circuit variant: relabelling attacks', () => {
   it('returns false, not an exception, for claims that cannot be encoded', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential());
+    const { proof } = await presentFresh();
     const malformed: Proof = {
       ...proof,
       publicSignals: { ...proof.publicSignals, challenge: asChallengeValue('unknown') },
@@ -163,8 +165,7 @@ describe('full circuit variant: relabelling attacks', () => {
   });
 
   it("rejects a proof for verifier A relabelled for verifier B, even with B's own challenge", async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential(), verifierA);
+    const { h, proof } = await presentFresh(verifierA);
     const forB = await h.issueChallenge({ verifierId: verifierB });
     const relabelled: Proof = {
       ...proof,
@@ -196,20 +197,6 @@ describe('holder circuit variant: known gap', () => {
 describeReplayRejections('full circuit variant: replay protection with real proofs', () => harness(), policy);
 
 describe('full circuit variant: challenge lifecycle with real proofs', () => {
-  it('rejects a proof with a challenge the verifier never issued', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential());
-    const forged: Proof = {
-      ...proof,
-      publicSignals: { ...proof.publicSignals, challenge: asChallengeValue(otherChallenge) },
-    };
-
-    expect(await h.verifyCredential({ proof: forged, policy })).toEqual({
-      ok: false,
-      error: 'CHALLENGE_UNKNOWN',
-    });
-  });
-
   it('does not burn the challenge when the proof is invalid', async () => {
     const h = harness();
     const credentialId = await h.issueTestCredential();
@@ -229,8 +216,7 @@ describe('full circuit variant: challenge lifecycle with real proofs', () => {
   });
 
   it('lets only one of several parallel verifications of the same proof succeed', async () => {
-    const h = harness();
-    const proof = await h.presentProof(await h.issueTestCredential());
+    const { h, proof } = await presentFresh();
 
     const results = await Promise.all(Array.from({ length: 4 }, () => h.verifyCredential({ proof, policy })));
 

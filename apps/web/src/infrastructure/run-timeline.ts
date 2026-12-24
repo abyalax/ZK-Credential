@@ -66,3 +66,46 @@ export const playTimeline = (
     slot.release();
   };
 };
+
+/** Returns a generator of run ids such as `prefix-1`, `prefix-2`, one counter per gateway. */
+export const createRunIds = (prefix: string): (() => string) => {
+  let counter = 0;
+  return () => {
+    counter += 1;
+    return `${prefix}-${counter}`;
+  };
+};
+
+/** Plays a run's timeline and returns the unsubscribe function, which also forgets the run. */
+export const playRun = ({
+  finish,
+  pending,
+  runId,
+  slot,
+  steps,
+}: {
+  steps: readonly TimelineStep[];
+  slot: ReturnType<typeof createRunSlot>;
+  pending: Map<string, unknown>;
+  runId: string;
+  finish: (totalMs: number) => void;
+}): (() => void) => {
+  const stop = playTimeline(steps, slot, finish);
+  return () => {
+    stop();
+    pending.delete(runId);
+  };
+};
+
+/** Claims the run slot, registers `entry` under a fresh run id, and resolves with that id. */
+export const registerRun = <T>(
+  slot: ReturnType<typeof createRunSlot>,
+  nextRunId: () => string,
+  pending: Map<string, T>,
+  entry: T,
+): Promise<{ runId: string }> => {
+  if (!slot.claim()) return Promise.reject(new Error('RUN_IN_PROGRESS'));
+  const runId = nextRunId();
+  pending.set(runId, entry);
+  return Promise.resolve({ runId });
+};

@@ -15,6 +15,8 @@ const fileWith = async (features: unknown): Promise<string> => {
 };
 
 /** An empty `ZK_FEATURES_FILE` ignores the committed file, so the machine's own config cannot leak in. */
+const DEFAULT_DISCLOSURE_POLICY = { thresholdStep: 25, minAnonymitySet: 50 };
+
 const NO_FILE = { ZK_FEATURES_FILE: '' };
 
 describe('loadFeatures', () => {
@@ -64,7 +66,7 @@ describe('loadFeatures', () => {
 
 describe('disclosure-control parameters and legacy aliases', () => {
   it('builds no policy while the flag is off, even with params in the file', async () => {
-    const path = await fileWith({ 'disclosure-control': { enabled: false, params: { thresholdStep: 25, minAnonymitySet: 50 } } });
+    const path = await fileWith({ 'disclosure-control': { enabled: false, params: DEFAULT_DISCLOSURE_POLICY } });
     expect(loadFeatures({ ZK_FEATURES_FILE: path }).disclosurePolicy).toBeUndefined();
   });
 
@@ -75,14 +77,14 @@ describe('disclosure-control parameters and legacy aliases', () => {
 
   it('falls back to the documented defaults when switched on without params', () => {
     const loaded = loadFeatures({ ...NO_FILE, ZK_FEATURES: 'disclosure-control=on' });
-    expect(loaded.disclosurePolicy).toEqual({ thresholdStep: 25, minAnonymitySet: 50 });
+    expect(loaded.disclosurePolicy).toEqual(DEFAULT_DISCLOSURE_POLICY);
     expect(loaded.warnings).toEqual([]);
   });
 
   it('the legacy variables enable the flag with a deprecation warning', () => {
     const loaded = loadFeatures({ ...NO_FILE, ZK_THRESHOLD_STEP: '25', ZK_MIN_ANONYMITY_SET: '50' });
     expect(loaded.features['disclosure-control']).toEqual({ enabled: true, source: 'legacy-env' });
-    expect(loaded.disclosurePolicy).toEqual({ thresholdStep: 25, minAnonymitySet: 50 });
+    expect(loaded.disclosurePolicy).toEqual(DEFAULT_DISCLOSURE_POLICY);
     expect(loaded.warnings).toHaveLength(1);
     expect(loaded.warnings[0]).toContain('DEPRECATED');
   });
@@ -111,7 +113,7 @@ describe('disclosure-control parameters and legacy aliases', () => {
 
 describe('container wiring', () => {
   const control = {
-    policy: { thresholdStep: 25, minAnonymitySet: 50 },
+    policy: DEFAULT_DISCLOSURE_POLICY,
     ledger: { record: async () => undefined, knowledge: async () => ({ lower: 0, upper: 400 }) },
   } as never;
 

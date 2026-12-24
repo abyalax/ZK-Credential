@@ -18,19 +18,14 @@ import {
 } from '@zk-credential/server/src/infrastructure.js';
 import { InfrastructureError } from '@zk-credential/shared/src/index.js';
 import { describe, expect, it } from 'vitest';
-import { testHolderPublicKey, testIssuer } from '../../support/fakes.js';
+import { testIssuer } from '../../support/fakes.js';
 import { gpa, verifierA } from '../../support/harness.js';
+import { studentCredentialFields } from '../../support/signed-credential-fixture.js';
 
 const draft = {
   id: 'cred-1',
   issuerId: testIssuer.id,
-  holderPublicKey: testHolderPublicKey,
-  studentNumber: '2210001',
-  fullName: 'Test Student',
-  degree: 'S.Kom.',
-  graduationDate: '2026-08-20',
-  gpa: 375,
-  issuedAt: 1_700_000_000_000,
+  ...studentCredentialFields,
 };
 
 const credential = (() => {

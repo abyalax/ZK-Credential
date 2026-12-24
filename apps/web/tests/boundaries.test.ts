@@ -29,11 +29,13 @@ const targetLayer = (spec: string): string | undefined => {
 describe('web layer dependency rule', () => {
   for (const [layer, banned] of Object.entries(forbidden)) {
     it(`${layer} does not import from ${banned.join(', ')}`, () => {
-      const violations = listFiles(join(SRC, layer)).flatMap((file) =>
-        importsOf(file)
-          .filter((spec) => banned.includes(targetLayer(spec) ?? ''))
-          .map((spec) => `${file} -> ${spec}`),
-      );
+      const violations: string[] = [];
+      for (const file of listFiles(join(SRC, layer))) {
+        const specs = importsOf(file);
+        for (const spec of specs) {
+          if (banned.includes(targetLayer(spec) ?? '')) violations.push(`${file} -> ${spec}`);
+        }
+      }
       expect(violations).toEqual([]);
     });
   }

@@ -1,8 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import type { IssuerRegistry, ProofEngine } from '@zk-credential/core/src/application/index.js';
-import type { Proof, PublicSignals } from '@zk-credential/core/src/domain/index.js';
-import { asProofPayload } from '@zk-credential/core/src/domain/index.js';
+import { asProofPayload, type Proof, publicSignalsOf } from '@zk-credential/core/src/domain/index.js';
 import { InfrastructureError } from '@zk-credential/shared/src/index.js';
 import type { CircuitArtifactPaths } from './artifact-paths.js';
 import { circuitArtifactPaths } from './artifact-paths.js';
@@ -54,12 +53,7 @@ const generateProof = async ({ snarkjs, variant, issuers, paths, input }: Genera
     });
   }
 
-  const publicSignals: PublicSignals = {
-    issuerPublicKey: issuer.publicKey,
-    gpaThreshold: input.request.gpaThreshold,
-    challenge: input.request.challenge,
-    verifierId: input.request.verifierId,
-  };
+  const publicSignals = publicSignalsOf(issuer, input.request);
   const content: PayloadContent = {
     proof: generated.proof,
     publicSignals: generated.publicSignals,

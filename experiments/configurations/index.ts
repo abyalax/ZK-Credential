@@ -1,4 +1,5 @@
 /** Configurations of the P6 evaluation: baseline A, the B ablation ladder, and the SD-JWT baseline (D8, D9). */
+import { findByIdOrThrow } from '@zk-credential/core/src/domain/lookup.js';
 import { CONFIGURATION_IDS, type ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
 import type { VariantName } from '../scenarios/types.js';
 
@@ -71,8 +72,9 @@ export const CONFIGURATIONS: readonly Configuration[] = [
   },
 ];
 
-export const findConfiguration = (id: string): Configuration => {
-  const found = CONFIGURATIONS.find((configuration) => configuration.id === id);
-  if (!found) throw new Error(`Unknown configuration "${id}". Available: ${CONFIGURATION_IDS.join(', ')}`);
-  return found;
-};
+export const findConfiguration = (id: string): Configuration =>
+  findByIdOrThrow(
+    CONFIGURATIONS,
+    id,
+    (missing) => `Unknown configuration "${missing}". Available: ${CONFIGURATION_IDS.join(', ')}`,
+  );

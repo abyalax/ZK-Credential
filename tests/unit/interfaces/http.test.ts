@@ -6,6 +6,7 @@ import { defaultFeatureSet } from '@zk-credential/core/src/domain/index.js';
 import { createApp, type HttpServices } from '@zk-credential/server/src/http/index.js';
 import type { buildOpenApiDocument } from '@zk-credential/server/src/http/openapi/document.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { postValidRun } from '../../support/http-client.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 
 interface Harness {
@@ -294,12 +295,7 @@ describe('one run at a time', () => {
         return services.runScenario(input);
       },
     });
-    const post = () =>
-      fetch(`${slow.base}/api/runs`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ configuration: 'B4', scenarioId: 'valid-accepted' }),
-      });
+    const post = () => postValidRun(slow.base);
     try {
       expect((await post()).status).toBe(202);
       const second = await post();
@@ -324,11 +320,7 @@ describe('one run at a time', () => {
       },
     });
     try {
-      const started = await fetch(`${crashing.base}/api/runs`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ configuration: 'B4', scenarioId: 'valid-accepted' }),
-      });
+      const started = await postValidRun(crashing.base);
       const { runId } = (await started.json()) as { runId: string };
       await crashing.idle();
       const stream = await (await fetch(`${crashing.base}/api/runs/${runId}/events`)).text();

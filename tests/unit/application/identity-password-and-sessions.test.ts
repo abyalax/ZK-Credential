@@ -4,12 +4,13 @@ import {
   makeResetPassword,
   makeRevokeSessions,
 } from '@zk-credential/core/src/application/index.js';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   createHarnessWithAlice,
   createIdentityHarness,
   createLoggedInAlice,
   expectRefreshRejected,
+  freshAliceHarnessEach,
   loginOrThrow,
   userIdOf,
 } from '../../support/identity-harness.js';
@@ -17,39 +18,30 @@ import {
 describe('makeChangePassword', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
 
-  beforeEach(async () => {
-    harness = await createHarnessWithAlice();
+  freshAliceHarnessEach((next) => {
+    harness = next;
   });
 
-  it('changes the password and allows login with the new one', async () => {
-    const userId = await userIdOf(harness);
-    const result = await makeChangePassword(harness)({
-      userId: userId,
-      currentPassword: 'correct-horse-battery',
+  const changePassword = async (currentPassword: string) =>
+    makeChangePassword(harness)({
+      userId: await userIdOf(harness),
+      currentPassword,
       newPassword: 'another-strong-pw',
     });
+
+  it('changes the password and allows login with the new one', async () => {
+    const result = await changePassword('correct-horse-battery');
     expect(result.ok).toBe(true);
     expect(await makeLogin(harness)({ username: 'alice', password: 'another-strong-pw' })).toMatchObject({ ok: true });
   });
 
   it('rejects a wrong current password', async () => {
-    const userId = await userIdOf(harness);
-    const result = await makeChangePassword(harness)({
-      userId: userId,
-      currentPassword: 'nope-wrong-pass',
-      newPassword: 'another-strong-pw',
-    });
-    expect(result).toEqual({ ok: false, error: 'INVALID_CREDENTIALS' });
+    expect(await changePassword('nope-wrong-pass')).toEqual({ ok: false, error: 'INVALID_CREDENTIALS' });
   });
 
   it('revokes other sessions on change', async () => {
     const login = await loginOrThrow(harness);
-    const userId = await userIdOf(harness);
-    await makeChangePassword(harness)({
-      userId: userId,
-      currentPassword: 'correct-horse-battery',
-      newPassword: 'another-strong-pw',
-    });
+    await changePassword('correct-horse-battery');
     await expectRefreshRejected(harness, login.refreshToken);
   });
 });
@@ -65,8 +57,7 @@ describe('makeResetPassword', () => {
   });
 
   it('reports an unknown username', async () => {
-    const harness = createIdentityHarness();
-    expect(await makeResetPassword(harness)({ username: 'nobody', newPassword: 'brand-new-password' })).toEqual({
+    expect(await makeResetPassword(createIdentityHarness())({ username: 'nobody', newPassword: 'brand-new-password' })).toEqual({
       ok: false,
       error: 'USER_NOT_FOUND',
     });
@@ -84,7 +75,9 @@ describe('makeRevokeSessions', () => {
   });
 
   it('reports an unknown username', async () => {
-    const harness = createIdentityHarness();
-    expect(await makeRevokeSessions(harness)({ username: 'nobody' })).toEqual({ ok: false, error: 'USER_NOT_FOUND' });
+    expect(await makeRevokeSessions(createIdentityHarness())({ username: 'nobody' })).toEqual({
+      ok: false,
+      error: 'USER_NOT_FOUND',
+    });
   });
 });

@@ -201,15 +201,13 @@ const writeBenchmarkResults = async (
 };
 
 const main = async (): Promise<void> => {
-  const args = process.argv.slice(2);
-
-  const options = parseArguments(args);
+  const options = parseArguments(process.argv.slice(2));
   const ids = resolveConfigurations(options.requested);
 
   const plan = planRounds(ids, options.runs, options.rounds, options.seed);
   const results = await executePlan(plan, options.warmup, log, undefined, options.allowFeatures);
 
-  const { gas, mode } = await resolveGasReport(args);
+  const { gas, mode } = await resolveGasReport(process.argv.slice(2));
   const summary = buildSummary(results, gas);
 
   // G3: Record features in the environment section

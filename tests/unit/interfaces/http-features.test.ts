@@ -1,8 +1,8 @@
-import type { AddressInfo } from 'node:net';
 import type { FeatureName, FeatureSet } from '@zk-credential/core/src/domain/index.js';
 import { allOn, coreProfile, defaultFeatureSet, FEATURES } from '@zk-credential/core/src/domain/index.js';
 import { createApp, FEATURE_ROUTES, formatFeatureBanner } from '@zk-credential/server/src/http/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { startLoopbackServer } from '../../support/http-client.js';
 import { TestLifecycle } from '../../support/lifecycle.js';
 import { listRoutes } from '../../support/routes.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
@@ -20,15 +20,16 @@ interface Running {
 
 let lifecycle = new TestLifecycle();
 
-const start = async (features: FeatureSet): Promise<Running> => {
+const buildApp = async (features: FeatureSet) => {
   const { services } = createSimulationServices({}, { features });
   const { app } = await createApp({ services, features, logger: quietLogger });
-  const server = lifecycle.trackServer(
-    await new Promise<ReturnType<typeof app.listen>>((resolve) => {
-      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
-    }),
-  );
-  return { base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
+  return app;
+};
+
+const start = async (features: FeatureSet): Promise<Running> => {
+  const app = await buildApp(features);
+  const { base } = await startLoopbackServer(app, lifecycle);
+  return { base };
 };
 
 afterEach(async () => {
@@ -191,8 +192,7 @@ describe('flag x route matrix', () => {
 describe('absent, not skipped', () => {
   it('registers no route of a disabled feature', async () => {
     const features = withFlag(withFlag(defaultFeatureSet(), 'simulation', false), 'api-docs', false);
-    const { services } = createSimulationServices({}, { features });
-    const { app } = await createApp({ services, features, logger: quietLogger });
+    const app = await buildApp(features);
     const routes = listRoutes(app);
     expect(routes).toContain('GET /api/features');
     expect(routes).toContain('GET /api/issuer');

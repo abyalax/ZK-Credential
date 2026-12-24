@@ -6,8 +6,8 @@ import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.
 import { createContainer, loadConfig } from '@zk-credential/server/src/composition/index.js';
 import { createFileChallengeStore, createFileCredentialRepository } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { deployOwnedStack } from '../chain/support/deploy-verifier.js';
-import { startLocalChain } from '../chain/support/local-chain.js';
+
+import { startDeployedChain } from '../support/chain-setup.js';
 import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
@@ -42,8 +42,7 @@ const proveAt = async (credentialId: string, threshold: string) => {
 };
 
 beforeAll(async () => {
-  const chain = lifecycle.track(await startLocalChain());
-  const { walletClient, deployed } = await deployOwnedStack(chain);
+  const { chain, walletClient, deployed } = await startDeployedChain(lifecycle);
 
   stateDir = await lifecycle.temporaryDirectory('zk-credential-e2e-');
   const config = loadConfig({

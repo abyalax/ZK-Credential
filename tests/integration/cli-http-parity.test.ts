@@ -1,6 +1,4 @@
 import { writeFile } from 'node:fs/promises';
-import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { type CliContext, runCli } from '@zk-credential/cli/src/index.js';
 import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.js';
@@ -32,7 +30,6 @@ const student = { studentNumber: '2210001', fullName: 'Ayu Lestari', degree: 'S.
 const VERIFIER = 'verifier-a';
 
 let stateDir: string;
-let server: Server;
 let base: string;
 let context: CliContext;
 let runs: { idle: () => Promise<void> };
@@ -59,7 +56,7 @@ beforeAll(async () => {
     logger: { error: () => undefined },
   });
   runs = registry;
-  ({ server, base } = await startLoopbackServer(app, lifecycle));
+  ({ base } = await startLoopbackServer(app, lifecycle));
 
   const cliSide = createSimulationServices().services;
   stateDir = await lifecycle.temporaryDirectory('zk-parity-');

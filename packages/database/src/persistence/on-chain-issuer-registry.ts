@@ -73,13 +73,14 @@ export const createOnChainIssuerRegistry = ({
     async addIssuer(publicKey) {
       const account = walletClient.account;
       if (!account) throw new TypeError('Issuer registry wallet client requires an account');
+      const chain = walletClient.chain ?? null;
       const hash = await walletClient.writeContract({
         address: contractAddress,
         abi: issuerRegistryAbi,
         functionName: 'addIssuer',
         args: [await issuerKeyHash(publicKey)],
         account,
-        chain: walletClient.chain ?? null,
+        chain,
       });
       const receipt = await publicClient.waitForTransactionReceipt({ hash });
       if (receipt.status !== 'success') throw new Error('Issuer registration transaction reverted');

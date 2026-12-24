@@ -107,14 +107,9 @@ const main = async (): Promise<void> => {
   const variants = parseVariants(process.argv.slice(2));
   const results: ScenarioResult[] = [];
 
-  const processVariants = async (variantList: readonly string[]): Promise<void> => {
-    if (variantList.length === 0) return;
-    const [variant, ...rest] = variantList;
-    if (variant) results.push(...(variant === 'SD' ? await runSdJwt() : await runVariant(variant as VariantName)));
-    await processVariants(rest);
-  };
-
-  await processVariants(variants);
+  for (const variant of variants) {
+    results.push(...(variant === 'SD' ? await runSdJwt() : await runVariant(variant as VariantName)));
+  }
 
   const summary = summarize(results);
 

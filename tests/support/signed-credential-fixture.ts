@@ -11,6 +11,17 @@ import {
 import { createEddsaCredentialSigner } from '@zk-credential/server/src/infrastructure.js';
 import { testHolderPublicKey } from './fakes.js';
 
+/** Student fields shared by every test credential, so fixtures only differ in their identifiers. */
+export const studentCredentialFields = {
+  holderPublicKey: testHolderPublicKey,
+  studentNumber: '2210001',
+  fullName: 'Test Student',
+  degree: 'S.Kom.',
+  graduationDate: '2026-08-20',
+  gpa: 375,
+  issuedAt: 1_700_000_000_000,
+};
+
 /** Builds a credential signed by a real EdDSA key, plus the proof input and issuer for it. */
 export const buildSignedFixture = async ({
   tag,
@@ -25,13 +36,7 @@ export const buildSignedFixture = async ({
   const created = createCredential({
     id: `cred-${tag}`,
     issuerId: `issuer-${tag}`,
-    holderPublicKey: testHolderPublicKey,
-    studentNumber: '2210001',
-    fullName: 'Test Student',
-    degree: 'S.Kom.',
-    graduationDate: '2026-08-20',
-    gpa: 375,
-    issuedAt: 1_700_000_000_000,
+    ...studentCredentialFields,
   });
   const threshold = toGpa(300);
   if (!(created.ok && threshold.ok)) throw new Error('invalid fixture');

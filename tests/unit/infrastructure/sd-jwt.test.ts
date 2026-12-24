@@ -33,6 +33,19 @@ const present = (disclose: readonly string[] = ['gpa'], nonce = 'n-1', audience 
 const verify = (presentation: string, nonce = 'n-1', audience = 'verifier-a') =>
   verifySdJwtPresentation({ presentation, trustedIssuers: trusted, expectedAudience: audience, expectedNonce: nonce });
 
+type SdJwt = Parameters<typeof presentSdJwt>[0]['sdJwt'];
+
+/** Presents the SD-JWT with only the GPA disclosed, bound to a fixed nonce and audience. */
+const presentFor = (sdJwt: SdJwt, holderPrivateKey: Parameters<typeof presentSdJwt>[0]['holderPrivateKey']) =>
+  presentSdJwt({
+    sdJwt,
+    disclose: ['gpa'],
+    holderPrivateKey,
+    nonce: 'n-1',
+    audience: 'verifier-a',
+    issuedAt: 2,
+  });
+
 describe('SD-JWT baseline', () => {
   it('reveals only the chosen claims', () => {
     const result = verify(present(['gpa']));
@@ -58,14 +71,7 @@ describe('SD-JWT baseline', () => {
       claims: { gpa: 375 },
       issuedAt: 1,
     });
-    const presentation = presentSdJwt({
-      sdJwt,
-      disclose: ['gpa'],
-      holderPrivateKey: holderKeys.privateKey,
-      nonce: 'n-1',
-      audience: 'verifier-a',
-      issuedAt: 2,
-    });
+    const presentation = presentFor(sdJwt, holderKeys.privateKey);
     expect(verify(presentation)).toEqual({ ok: false, error: 'ISSUER_SIGNATURE_INVALID' });
   });
 });
@@ -73,14 +79,7 @@ describe('SD-JWT baseline', () => {
 describe('SD-JWT baseline: holder and replay binding', () => {
   it('rejects a presenter without the holder key', () => {
     const attacker = generateSdJwtKeyPair();
-    const presentation = presentSdJwt({
-      sdJwt: issue(),
-      disclose: ['gpa'],
-      holderPrivateKey: attacker.privateKey,
-      nonce: 'n-1',
-      audience: 'verifier-a',
-      issuedAt: 2,
-    });
+    const presentation = presentFor(issue(), attacker.privateKey);
     expect(verify(presentation)).toEqual({ ok: false, error: 'KEY_BINDING_INVALID' });
   });
 

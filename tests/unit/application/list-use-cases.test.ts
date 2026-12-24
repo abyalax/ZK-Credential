@@ -5,6 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { createFakeClock, testIssuer } from '../../support/fakes.js';
 import { createHarness } from '../../support/harness.js';
 
+/** Lists the challenges of a harness through the use case, using its clock. */
+const listFor = (harness: ReturnType<typeof createHarness>) =>
+  makeListChallenges({ challenges: harness.challenges, clock: harness.clock });
+
 describe('makeListChallenges', () => {
   it('returns newest first with the status at the current time', async () => {
     const clock = createFakeClock(10_000);
@@ -26,7 +30,7 @@ describe('makeListChallenges', () => {
   it('turns a live challenge into expired as the clock advances', async () => {
     const harness = createHarness();
     const challenge = await harness.issueChallenge({ verifierId: asVerifierId('v'), ttlMs: 1_000 });
-    const list = makeListChallenges({ challenges: harness.challenges, clock: harness.clock });
+    const list = listFor(harness);
     expect((await list())[0]?.status).toBe('issued');
     harness.clock.advance(1_000);
     expect((await list())[0]).toMatchObject({ challenge: { value: challenge.value }, status: 'expired' });
@@ -36,7 +40,7 @@ describe('makeListChallenges', () => {
     const harness = createHarness();
     await harness.issueChallenge({ verifierId: asVerifierId('v1'), ttlMs: 1_000 });
     await harness.issueChallenge({ verifierId: asVerifierId('v2'), ttlMs: 1_000 });
-    const list = makeListChallenges({ challenges: harness.challenges, clock: harness.clock });
+    const list = listFor(harness);
     expect((await list({ verifierId: asVerifierId('v2') })).map(({ challenge }) => challenge.verifierId)).toEqual(['v2']);
     expect(await list()).toHaveLength(2);
   });

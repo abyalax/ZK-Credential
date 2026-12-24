@@ -1,45 +1,23 @@
-import { makeIssueCredential, makeIssueDiploma, makeVerifyDiploma } from '@zk-credential/core/src/application/index.js';
-import { asIssuerId, type Issuer } from '@zk-credential/core/src/domain/index.js';
+import { makeIssueDiploma, makeVerifyDiploma } from '@zk-credential/core/src/application/index.js';
+
 import {
   createDiplomaPublisher,
-  createEddsaCredentialSigner,
   createEddsaCredentialVerifier,
-  createInMemoryCredentialRepository,
   createStaticIssuerRegistry,
   createUniversityCertificate,
-  generateIssuerPrivateKey,
 } from '@zk-credential/server/src/infrastructure.js';
 import { describe, expect, it } from 'vitest';
-import { createFakeClock, createFakeRandomness } from '../../support/fakes.js';
+import { issueDiplomaFixture } from '../../support/diploma-fixture.js';
 
 const setup = async () => {
-  const signer = await createEddsaCredentialSigner(generateIssuerPrivateKey());
-  const issuer: Issuer = { id: asIssuerId('univ'), name: 'Universitas Contoh', publicKey: signer.publicKey };
-  const issuers = createStaticIssuerRegistry([issuer]);
-  const credentials = createInMemoryCredentialRepository();
+  const { issuer, issuers, credentials, issued } = await issueDiplomaFixture('Sarjana Komputer (S.Kom.)');
   const signatures = await createEddsaCredentialVerifier();
   const certificate = createUniversityCertificate(issuer.name, issuer.publicKey);
   const documents = createDiplomaPublisher(certificate.p12, certificate.certificatePem);
-  const issued = await makeIssueCredential({
-    credentials,
-    issuers,
-    signer,
-    clock: createFakeClock(),
-    randomness: createFakeRandomness(),
-  })({
-    issuerId: issuer.id,
-    holderPublicKey: '12345',
-    studentNumber: '2210001',
-    fullName: 'Test Student',
-    degree: 'Sarjana Komputer (S.Kom.)',
-    graduationDate: '2026-08-20',
-    gpa: 375,
-  });
-  if (!issued.ok) throw new Error(issued.error);
-  const diploma = await makeIssueDiploma({ credentials, issuers, signatures, documents })(issued.value.credential.id);
+  const diploma = await makeIssueDiploma({ credentials, issuers, signatures, documents })(issued.credential.id);
   if (!diploma.ok) throw new Error(diploma.error);
   const verify = makeVerifyDiploma({ issuers, signatures, documents });
-  return { issuer, signatures, documents, signed: issued.value, pdf: Buffer.from(diploma.value.pdf), verify };
+  return { issuer, signatures, documents, signed: issued, pdf: Buffer.from(diploma.value.pdf), verify };
 };
 
 describe('PDF diploma', () => {

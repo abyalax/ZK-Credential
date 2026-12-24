@@ -262,9 +262,8 @@ const buildVariant = async (variant: string, sourceHash: string): Promise<void> 
 };
 
 const main = async (): Promise<void> => {
-  const args = process.argv.slice(2);
-  const force = args.includes('--force');
-  const requested = args.filter((arg) => !arg.startsWith('--'));
+  const force = process.argv.includes('--force');
+  const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 
   const available = (await readdir(VARIANTS_DIR))
     .filter((file) => file.endsWith('.circom'))
@@ -289,14 +288,9 @@ const main = async (): Promise<void> => {
     log('  done');
   };
 
-  const processVariants = async (variantList: readonly string[]): Promise<void> => {
-    if (variantList.length === 0) return;
-    const [variant, ...rest] = variantList;
-    if (variant) await processVariant(variant);
-    await processVariants(rest);
-  };
-
-  await processVariants(variants);
+  for (const variant of variants) {
+    await processVariant(variant);
+  }
 };
 
 try {

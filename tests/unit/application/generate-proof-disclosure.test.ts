@@ -19,10 +19,16 @@ const request = async (h: ReturnType<typeof createHarness>, credentialId: never,
   });
 };
 
+/** A harness with a 375 GPA credential and the disclosure budget used by these tests. */
+const withCredential = async () => {
+  const h = createHarness({ disclosure: control(25, 50) });
+  const id = (await h.issueTestCredential(375)) as never;
+  return { h, id };
+};
+
 describe('generateProof with disclosure control', () => {
   it('answers a bisecting verifier until the anonymity set would drop below the minimum', async () => {
-    const h = createHarness({ disclosure: control(25, 50) });
-    const id = (await h.issueTestCredential(375)) as never;
+    const { h, id } = await withCredential();
 
     expect((await request(h, id, 200)).ok).toBe(true);
     expect((await request(h, id, 300)).ok).toBe(true);
@@ -31,8 +37,7 @@ describe('generateProof with disclosure control', () => {
   });
 
   it('counts answers across verifier ids, because verifier ids are free to mint', async () => {
-    const h = createHarness({ disclosure: control(25, 50) });
-    const id = (await h.issueTestCredential(375)) as never;
+    const { h, id } = await withCredential();
 
     expect((await request(h, id, 300, verifierA)).ok).toBe(true);
     expect((await request(h, id, 350, verifierB)).ok).toBe(true);

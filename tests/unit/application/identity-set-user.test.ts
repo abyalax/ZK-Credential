@@ -1,17 +1,17 @@
 import { makeSetUserRole, makeSetUserStatus } from '@zk-credential/core/src/application/index.js';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  createHarnessWithAlice,
   type createIdentityHarness,
   expectRefreshRejected,
+  freshAliceHarnessEach,
   loginOrThrow,
 } from '../../support/identity-harness.js';
 
 describe('makeSetUserRole', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
 
-  beforeEach(async () => {
-    harness = await createHarnessWithAlice();
+  freshAliceHarnessEach((next) => {
+    harness = next;
   });
 
   it('changes the role', async () => {
@@ -36,8 +36,8 @@ describe('makeSetUserRole', () => {
 describe('makeSetUserStatus', () => {
   let harness: ReturnType<typeof createIdentityHarness>;
 
-  beforeEach(async () => {
-    harness = await createHarnessWithAlice();
+  freshAliceHarnessEach((next) => {
+    harness = next;
   });
 
   it('disables the account and revokes its sessions', async () => {

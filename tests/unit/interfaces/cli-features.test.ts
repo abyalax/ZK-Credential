@@ -2,12 +2,9 @@ import { runCli } from '@zk-credential/cli/src/index.js';
 import { allOn, coreProfile, defaultFeatureSet, type FeatureSet } from '@zk-credential/core/src/domain/index.js';
 import type { Container } from '@zk-credential/server/src/composition/index.js';
 import { describe, expect, it } from 'vitest';
+import { captureCli } from '../../support/cli-capture.js';
 
-const capture = () => {
-  const out: string[] = [];
-  const errors: string[] = [];
-  return { out, errors, io: { stdout: (t: string) => out.push(t), stderr: (t: string) => errors.push(t) } };
-};
+const capture = captureCli;
 
 const context = (features: FeatureSet) => ({
   stateDir: '.',
@@ -20,6 +17,13 @@ const context = (features: FeatureSet) => ({
   runBench: async () => 0,
 });
 
+/** Runs the CLI with the given features and returns its exit code and captured output. */
+const runFeatures = async (argv: string[], features: FeatureSet) => {
+  const { out, errors, io } = capture();
+  const code = await runCli(argv, io, context(features));
+  return { code, out, errors };
+};
+
 const without = (name: 'simulation' | 'auth'): FeatureSet => ({
   ...allOn(),
   [name]: { enabled: false, source: 'env' },
@@ -27,15 +31,15 @@ const without = (name: 'simulation' | 'auth'): FeatureSet => ({
 
 describe('runCli and feature flags (docs/architecture/feature-flag.md, section 7)', () => {
   it('runs a command whose feature is enabled', async () => {
-    const { out, errors, io } = capture();
-    expect(await runCli(['scenarios'], io, context(defaultFeatureSet()))).toBe(0);
+    const { code, out, errors } = await runFeatures(['scenarios'], defaultFeatureSet());
+    expect(code).toBe(0);
     expect(errors).toEqual([]);
     expect(JSON.parse(out.join(''))).toBeInstanceOf(Array);
   });
 
   it.each(['scenarios', 'run'])('exits 1 with FEATURE_DISABLED and a hint for %s when simulation is off', async (name) => {
-    const { out, errors, io } = capture();
-    expect(await runCli([name], io, context(without('simulation')))).toBe(1);
+    const { code, out, errors } = await runFeatures([name], without('simulation'));
+    expect(code).toBe(1);
     expect(out).toEqual([]);
     const text = errors.join('');
     expect(text).toContain('FEATURE_DISABLED: simulation');
@@ -96,15 +100,15 @@ describe('features command', () => {
   });
 
   it('--assert-core passes on the core profile', async () => {
-    const { out, errors, io } = capture();
-    expect(await runCli(['features', '--assert-core'], io, context(coreProfile()))).toBe(0);
+    const { code, out, errors } = await runFeatures(['features', '--assert-core'], coreProfile());
+    expect(code).toBe(0);
     expect(errors).toEqual([]);
     expect(JSON.parse(out.join('')).profile).toBe('core');
   });
 
   it('--assert-core exits 1 with MEASUREMENT_PROFILE_VIOLATION when an optional feature is on', async () => {
-    const { out, errors, io } = capture();
-    expect(await runCli(['features', '--assert-core'], io, context(defaultFeatureSet()))).toBe(1);
+    const { code, out, errors } = await runFeatures(['features', '--assert-core'], defaultFeatureSet());
+    expect(code).toBe(1);
     expect(out).toEqual([]);
     const text = errors.join('');
     expect(text).toContain('MEASUREMENT_PROFILE_VIOLATION');

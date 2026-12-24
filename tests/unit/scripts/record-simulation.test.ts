@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { privateDataKeys } from '@zk-credential/core/src/application/index.js';
 import { type RunningServer, startHttpServer } from '@zk-credential/server/src/http/index.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -13,6 +12,7 @@ import {
   type SseMessage,
   writeRecordings,
 } from '../../../scripts/record-simulation-lib.js';
+import { expectPublicInOrderEvents } from '../../support/event-assertions.js';
 import { TestLifecycle } from '../../support/lifecycle.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 
@@ -42,9 +42,8 @@ describe('recording a live run', () => {
     expect(recording?.summary.outcome).toEqual({ accepted: true, stage: 'verify', reason: 'ACCEPTED' });
 
     const events = recording?.events ?? [];
-    expect(events.map((event) => event.seq)).toEqual(events.map((_, index) => index));
+    expectPublicInOrderEvents(events);
     expect(events.every((event) => event.runId === recording?.summary.runId)).toBe(true);
-    expect(events.every((event) => privateDataKeys(event.data).length === 0)).toBe(true);
     const verified = events.find((event) => event.step === 'proof.verified' && event.status === 'completed');
     expect(verified?.data).toEqual({ gasUsed: GAS });
   });
@@ -73,10 +72,16 @@ describe('recording a live run', () => {
   });
 });
 
+/** Records the accepted scenario and returns it, failing the test if nothing was recorded. */
+const acceptedScenario = async () => {
+  const [scenario] = (await record('valid-accepted')).map((recording) => recording.scenario);
+  if (!scenario) throw new Error('missing scenario');
+  return scenario;
+};
+
 describe('recording a broken or leaky stream', () => {
   it('fails with RUN_INTERRUPTED when the stream ends before run.completed', async () => {
-    const [scenario] = (await record('valid-accepted')).map((recording) => recording.scenario);
-    if (!scenario) throw new Error('missing scenario');
+    const scenario = await acceptedScenario();
     const encoder = new TextEncoder();
     const fetchFn: typeof fetch = async (input) => {
       if (String(input).endsWith('/api/runs')) return Response.json({ runId: 'r1' }, { status: 202 });
@@ -99,8 +104,7 @@ describe('recording a broken or leaky stream', () => {
   });
 
   it('refuses to record an event that carries a non-public key', async () => {
-    const [scenario] = (await record('valid-accepted')).map((recording) => recording.scenario);
-    if (!scenario) throw new Error('missing scenario');
+    const scenario = await acceptedScenario();
     const leak = JSON.stringify({
       runId: 'r1',
       seq: 0,

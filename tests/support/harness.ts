@@ -121,3 +121,12 @@ export const createHarness = (options: HarnessOptions = {}) => {
     presentProof,
   };
 };
+
+/** The verifier policy most tests use: verifier A, GPA of at least 3.00. */
+export const defaultPolicy = { verifierId: verifierA, requiredGpaThreshold: gpa(300) };
+
+/** A harness with one 375-GPA credential, presented under a fresh challenge. */
+export const presentFreshCredential = async () => {
+  const h = createHarness();
+  return { h, proof: await h.presentProof(await h.issueTestCredential(375)) };
+};

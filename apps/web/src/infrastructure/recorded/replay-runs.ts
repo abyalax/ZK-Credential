@@ -7,7 +7,7 @@ import {
   replayDelays,
   type Scenario,
 } from '@/domain';
-import { createRunSlot, playTimeline } from '../run-timeline';
+import { createRunIds, createRunSlot, playRun, registerRun } from '../run-timeline';
 
 /** Scenarios that have a recording, each applicable only to the configurations it was recorded on. */
 const recordedScenarios = (recordings: readonly Recording[]): Scenario[] => {
@@ -24,7 +24,7 @@ const recordedScenarios = (recordings: readonly Recording[]): Scenario[] => {
  * then the recorded summary. Nothing is computed, so what is shown is exactly what the server did.
  */
 export const createReplayRuns = (recordings: readonly Recording[], timing: ReplayTiming = DEFAULT_REPLAY_TIMING): RunGateway => {
-  let counter = 0;
+  const nextRunId = createRunIds('replay');
   const slot = createRunSlot();
   const scenarios = recordedScenarios(recordings);
   const pending = new Map<string, Recording>();
@@ -37,11 +37,7 @@ export const createReplayRuns = (recordings: readonly Recording[], timing: Repla
     start: ({ configuration, scenarioId }) => {
       const recording = find(scenarioId, configuration);
       if (!recording) return Promise.reject(new Error('RECORDING_NOT_FOUND'));
-      if (!slot.claim()) return Promise.reject(new Error('RUN_IN_PROGRESS'));
-      counter += 1;
-      const runId = `replay-${counter}`;
-      pending.set(runId, recording);
-      return Promise.resolve({ runId });
+      return registerRun(slot, nextRunId, pending, recording);
     },
 
     subscribe: (runId, handlers) => {
@@ -55,13 +51,15 @@ export const createReplayRuns = (recordings: readonly Recording[], timing: Repla
         delayMs: delays[index] ?? 0,
         emit: () => handlers.onEvent({ ...event, runId }),
       }));
-      const stop = playTimeline(steps, slot, () => {
-        handlers.onCompleted({ ...recording.summary, runId });
+      return playRun({
+        steps,
+        slot,
+        pending,
+        runId,
+        finish: () => {
+          handlers.onCompleted({ ...recording.summary, runId });
+        },
       });
-      return () => {
-        stop();
-        pending.delete(runId);
-      };
     },
   };
 };

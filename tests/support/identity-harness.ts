@@ -4,7 +4,7 @@ import {
   createInMemoryRefreshTokenStore,
   createInMemoryUserRepository,
 } from '@zk-credential/server/src/infrastructure.js';
-import { expect } from 'vitest';
+import { beforeEach, expect } from 'vitest';
 import { createFakeAccessTokenCodec, createFakeClock, createFakePasswordHasher, createFakeRandomness } from './fakes.js';
 
 /** Shared dependency bundle for identity use-case tests: in-memory stores plus fakes, no real crypto or SQLite. */
@@ -53,4 +53,17 @@ export const createLoggedInAlice = async () => {
   const harness = await createHarnessWithAlice();
   const login = await loginOrThrow(harness);
   return { harness, refreshToken: login.refreshToken };
+};
+
+/** Gives every test in the enclosing describe a fresh harness that already holds "alice", passed to `setHarness`. */
+export const freshAliceHarnessEach = (setHarness: (harness: IdentityHarness) => void): void => {
+  beforeEach(async () => {
+    setHarness(await createHarnessWithAlice());
+  });
+};
+
+/** Disables the account, which revokes its sessions through the same path the admin use case takes. */
+export const disableAccount = async (harness: IdentityHarness, username = 'alice'): Promise<void> => {
+  const userId = await userIdOf(harness, username);
+  await harness.users.updateStatus(userId, 'disabled', harness.clock.now());
 };

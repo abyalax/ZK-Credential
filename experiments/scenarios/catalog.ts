@@ -1,5 +1,10 @@
 import { DEFAULT_CHALLENGE_TTL_MS } from '@zk-credential/core/src/application/index.js';
-import { editPayload, type PayloadShape } from '@zk-credential/core/src/application/simulation/proof-tampering.js';
+import {
+  editPayload,
+  type PayloadShape,
+  signalsNonDecimal,
+  signalsOutOfField,
+} from '@zk-credential/core/src/application/simulation/proof-tampering.js';
 import {
   asChallengeValue,
   asHolderPrivateKey,
@@ -20,8 +25,6 @@ const tamperPayload =
   (edit: (payload: PayloadShape) => void): PresentOptions['tamper'] =>
   (proof) =>
     editPayload(proof, edit);
-
-const lastIndex = (payload: PayloadShape): number => payload.publicSignals.length - 1;
 
 const honest = (id: string, title: string, run: Scenario['run']): Scenario => ({
   id,
@@ -252,21 +255,8 @@ const malformedScenarios: Scenario[] = [
       payload.publicSignals.pop();
     }),
   ),
-  malformedAttack(
-    'signals-non-decimal',
-    'Public signal is not a decimal string',
-    tamperPayload((payload) => {
-      payload.publicSignals[0] = '0x10';
-    }),
-  ),
-  malformedAttack(
-    'signals-out-of-field',
-    'Last public signal aliased above the field order (s + r)',
-    tamperPayload((payload) => {
-      const index = lastIndex(payload);
-      payload.publicSignals[index] = (BigInt(payload.publicSignals[index] ?? '0') + BN254_FIELD_ORDER).toString();
-    }),
-  ),
+  malformedAttack('signals-non-decimal', 'Public signal is not a decimal string', signalsNonDecimal),
+  malformedAttack('signals-out-of-field', 'Last public signal aliased above the field order (s + r)', signalsOutOfField),
   attack({
     id: 'claims-challenge-out-of-field',
     title: 'Claimed challenge does not fit the field (engine-level check)',
