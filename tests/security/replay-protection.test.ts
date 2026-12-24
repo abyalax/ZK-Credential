@@ -4,10 +4,15 @@ import { createHarness, gpa, verifierA, verifierB } from '../support/harness.js'
 
 const policy = { verifierId: verifierA, requiredGpaThreshold: gpa(300) };
 
+/** A harness with one credential presented under a fresh challenge. */
+const presentFresh = async () => {
+  const h = createHarness();
+  return { h, proof: await h.presentProof(await h.issueTestCredential()) };
+};
+
 describe('replay protection (adversarial)', () => {
   it('rejects the same proof presented twice', async () => {
-    const h = createHarness();
-    const proof = await h.presentProof(await h.issueTestCredential());
+    const { h, proof } = await presentFresh();
 
     expect((await h.verifyCredential({ proof, policy })).ok).toBe(true);
     expect(await h.verifyCredential({ proof, policy })).toEqual({
@@ -29,8 +34,7 @@ describe('replay protection (adversarial)', () => {
   });
 
   it('rejects an expired challenge', async () => {
-    const h = createHarness();
-    const proof = await h.presentProof(await h.issueTestCredential());
+    const { h, proof } = await presentFresh();
 
     h.clock.advance(5 * 60 * 1000);
 
@@ -41,8 +45,7 @@ describe('replay protection (adversarial)', () => {
   });
 
   it('rejects a proof with a challenge the verifier never issued', async () => {
-    const h = createHarness();
-    const proof = await h.presentProof(await h.issueTestCredential());
+    const { h, proof } = await presentFresh();
     const forged = {
       ...proof,
       publicSignals: { ...proof.publicSignals, challenge: 'unknown' as never },
@@ -55,8 +58,7 @@ describe('replay protection (adversarial)', () => {
   });
 
   it('does not burn the challenge when the proof is invalid', async () => {
-    const h = createHarness();
-    const proof = await h.presentProof(await h.issueTestCredential());
+    const { h, proof } = await presentFresh();
     const forged = { ...proof, payload: FORGED_PAYLOAD };
 
     expect(await h.verifyCredential({ proof: forged, policy })).toEqual({
