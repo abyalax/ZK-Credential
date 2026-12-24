@@ -2,132 +2,18 @@
   "duplicates": [
     {
       "firstFile": {
-        "end": 100,
-        "endLoc": {
-          "column": 29,
-          "line": 100,
-          "position": 3578
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 94,
-        "startLoc": {
-          "column": 35,
-          "line": 94,
-          "position": 3408
-        }
-      },
-      "format": "typescript",
-      "fragment": "  identityCommand(name, description, async (args, context, io) => {\n    const username = requireFlag(args, 'username');\n\n    return runIdentityAction(\n      context,\n      io,\n      (identity) => identity.setUserStatus({ username, status }),",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 126,
-        "endLoc": {
-          "column": 27,
-          "line": 126,
-          "position": 4546
-        },
-        "name": "apps\\cli\\src\\command\\commands\\identity.ts",
-        "start": 120,
-        "startLoc": {
-          "column": 88,
-          "line": 120,
-          "position": 4386
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 100,
-        "endLoc": {
-          "column": 73,
-          "line": 100,
-          "position": 4305
-        },
-        "name": "apps\\server\\src\\composition\\create-container.ts",
-        "start": 97,
-        "startLoc": {
-          "column": 61,
-          "line": 97,
-          "position": 4050
-        }
-      },
-      "format": "typescript",
-      "fragment": "  const { verifyCredentialGas, disclosure, features } = parts;\n  const issueCredential = makeIssueCredential({ credentials, issuers, signer, clock, randomness });\n  const issueChallenge = makeIssueChallenge({ challenges, clock, randomness });\n  const generateProof = makeGenerateProof({ credentials, proofEngine, ...(disclosure ? { disclosure } : {}) });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 76,
-        "endLoc": {
-          "column": 73,
-          "line": 76,
-          "position": 2931
-        },
-        "name": "tests\\support\\harness.ts",
-        "start": 72,
-        "startLoc": {
-          "column": 88,
-          "line": 72,
-          "position": 2675
-        }
-      },
-      "tokens": 44
-    },
-    {
-      "firstFile": {
-        "end": 100,
-        "endLoc": {
-          "column": 68,
-          "line": 100,
-          "position": 4300
-        },
-        "name": "apps\\server\\src\\composition\\create-container.ts",
-        "start": 98,
-        "startLoc": {
-          "column": 76,
-          "line": 98,
-          "position": 4128
-        }
-      },
-      "format": "typescript",
-      "fragment": "  const issueCredential = makeIssueCredential({ credentials, issuers, signer, clock, randomness });\n  const issueChallenge = makeIssueChallenge({ challenges, clock, randomness });\n  const generateProof = makeGenerateProof({ credentials, proofEngine, ...(disclosure ? { disclosure } : {}) });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 117,
-        "endLoc": {
-          "column": 68,
-          "line": 117,
-          "position": 4817
-        },
-        "name": "tests\\support\\simulation-services.ts",
-        "start": 115,
-        "startLoc": {
-          "column": 96,
-          "line": 115,
-          "position": 4645
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 64,
+        "end": 70,
         "endLoc": {
           "column": 6,
-          "line": 64,
-          "position": 2092
+          "line": 70,
+          "position": 2333
         },
         "name": "apps\\server\\src\\http\\identity\\auth-routes.ts",
-        "start": 62,
+        "start": 68,
         "startLoc": {
           "column": 20,
-          "line": 62,
-          "position": 1940
+          "line": 68,
+          "position": 2181
         }
       },
       "format": "typescript",
@@ -136,188 +22,36 @@
       "kind": "exact",
       "lines": 3,
       "secondFile": {
-        "end": 80,
+        "end": 85,
         "endLoc": {
           "column": 6,
-          "line": 80,
-          "position": 2627
+          "line": 85,
+          "position": 2827
         },
         "name": "apps\\server\\src\\http\\identity\\auth-routes.ts",
-        "start": 78,
+        "start": 83,
         "startLoc": {
           "column": 19,
-          "line": 78,
-          "position": 2475
+          "line": 83,
+          "position": 2675
         }
       },
       "tokens": 33
     },
     {
       "firstFile": {
-        "end": 19,
-        "endLoc": {
-          "column": 6,
-          "line": 19,
-          "position": 789
-        },
-        "name": "apps\\server\\src\\presenters\\views.ts",
-        "start": 3,
-        "startLoc": {
-          "column": 64,
-          "line": 3,
-          "position": 297
-        }
-      },
-      "format": "typescript",
-      "fragment": "import type { Result } from '@zk-credential/shared/src/index.js';\n\n/** Wire shapes of docs/ui/contract.md. Mapping is explicit field by field, so a new domain field never leaks by accident. */\nexport interface CredentialView {\n  readonly id: string;\n  readonly issuerId: string;\n  readonly holderPublicKey: string;\n  readonly studentNumber: string;\n  readonly fullName: string;\n  readonly degree: string;\n  readonly graduationDate: string;\n  readonly gpa: number;\n  readonly issuedAt: number;\n}\n\n/** The issuer signature is deliberately left out. */\nexport const credentialView = ({ credential }: SignedCredential): CredentialView => ({",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 17,
-      "secondFile": {
-        "end": 30,
-        "endLoc": {
-          "column": 6,
-          "line": 30,
-          "position": 967
-        },
-        "name": "apps\\web\\src\\domain\\credential.ts",
-        "start": 15,
-        "startLoc": {
-          "column": 72,
-          "line": 15,
-          "position": 618
-        }
-      },
-      "tokens": 52
-    },
-    {
-      "firstFile": {
-        "end": 19,
-        "endLoc": {
-          "column": 6,
-          "line": 19,
-          "position": 789
-        },
-        "name": "apps\\server\\src\\presenters\\views.ts",
-        "start": 6,
-        "startLoc": {
-          "column": 32,
-          "line": 6,
-          "position": 458
-        }
-      },
-      "format": "typescript",
-      "fragment": "export interface CredentialView {\n  readonly id: string;\n  readonly issuerId: string;\n  readonly holderPublicKey: string;\n  readonly studentNumber: string;\n  readonly fullName: string;\n  readonly degree: string;\n  readonly graduationDate: string;\n  readonly gpa: number;\n  readonly issuedAt: number;\n}\n\n/** The issuer signature is deliberately left out. */\nexport const credentialView = ({ credential }: SignedCredential): CredentialView => ({",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 14,
-      "secondFile": {
-        "end": 37,
-        "endLoc": {
-          "column": 6,
-          "line": 37,
-          "position": 1167
-        },
-        "name": "packages\\core\\src\\domain\\credential\\credential.ts",
-        "start": 25,
-        "startLoc": {
-          "column": 33,
-          "line": 25,
-          "position": 890
-        }
-      },
-      "tokens": 48
-    },
-    {
-      "firstFile": {
-        "end": 14,
-        "endLoc": {
-          "column": 23,
-          "line": 14,
-          "position": 696
-        },
-        "name": "apps\\server\\src\\presenters\\views.ts",
-        "start": 8,
-        "startLoc": {
-          "column": 27,
-          "line": 8,
-          "position": 510
-        }
-      },
-      "format": "typescript",
-      "fragment": "  readonly issuerId: string;\n  readonly holderPublicKey: string;\n  readonly studentNumber: string;\n  readonly fullName: string;\n  readonly degree: string;\n  readonly graduationDate: string;\n  readonly gpa: number;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 23,
-        "endLoc": {
-          "column": 23,
-          "line": 23,
-          "position": 915
-        },
-        "name": "packages\\core\\src\\application\\use-cases\\issue-credential.ts",
-        "start": 16,
-        "startLoc": {
-          "column": 29,
-          "line": 16,
-          "position": 683
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 6,
-        "endLoc": {
-          "column": 6,
-          "line": 6,
-          "position": 329
-        },
-        "name": "apps\\web\\src\\domain\\configuration.ts",
-        "start": 2,
-        "startLoc": {
-          "column": 0,
-          "line": 2,
-          "position": 102
-        }
-      },
-      "format": "typescript",
-      "fragment": "export const CONFIGURATION_IDS = ['A', 'SD', 'B1', 'B2', 'B3', 'B4'] as const;\nexport type ConfigurationId = (typeof CONFIGURATION_IDS)[number];\n\n/** Circuit variants of the ablation ladder (`circuits/src/variants/`). */\nexport type VariantName = 'threshold' | 'issuer' | 'holder' | 'full';",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 30,
-        "endLoc": {
-          "column": 6,
-          "line": 30,
-          "position": 1136
-        },
-        "name": "packages\\core\\src\\application\\simulation\\run-event.ts",
-        "start": 27,
-        "startLoc": {
-          "column": 0,
-          "line": 27,
-          "position": 984
-        }
-      },
-      "tokens": 33
-    },
-    {
-      "firstFile": {
-        "end": 51,
+        "end": 50,
         "endLoc": {
           "column": 58,
-          "line": 51,
-          "position": 2115
+          "line": 50,
+          "position": 2114
         },
         "name": "apps\\web\\src\\domain\\configuration.ts",
-        "start": 49,
+        "start": 48,
         "startLoc": {
           "column": 53,
-          "line": 49,
-          "position": 1954
+          "line": 48,
+          "position": 1953
         }
       },
       "format": "typescript",
@@ -330,374 +64,32 @@
         "endLoc": {
           "column": 58,
           "line": 76,
-          "position": 2738
+          "position": 2818
         },
         "name": "experiments\\configurations\\index.ts",
         "start": 74,
         "startLoc": {
           "column": 44,
           "line": 74,
-          "position": 2577
+          "position": 2657
         }
       },
       "tokens": 34
     },
     {
       "firstFile": {
-        "end": 30,
-        "endLoc": {
-          "column": 16,
-          "line": 30,
-          "position": 977
-        },
-        "name": "apps\\web\\src\\domain\\credential.ts",
-        "start": 17,
-        "startLoc": {
-          "column": 32,
-          "line": 17,
-          "position": 653
-        }
-      },
-      "format": "typescript",
-      "fragment": "export interface CredentialView {\n  readonly id: string;\n  readonly issuerId: string;\n  readonly holderPublicKey: string;\n  readonly studentNumber: string;\n  readonly fullName: string;\n  readonly degree: string;\n  readonly graduationDate: string;\n  /** Scaled by 100 (350 = 3.50). */\n  readonly gpa: number;\n  readonly issuedAt: number;\n}\n\nexport interface IssuerView {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 14,
-      "secondFile": {
-        "end": 37,
-        "endLoc": {
-          "column": 16,
-          "line": 37,
-          "position": 1177
-        },
-        "name": "packages\\core\\src\\domain\\credential\\credential.ts",
-        "start": 25,
-        "startLoc": {
-          "column": 33,
-          "line": 25,
-          "position": 890
-        }
-      },
-      "tokens": 49
-    },
-    {
-      "firstFile": {
-        "end": 71,
-        "endLoc": {
-          "column": 15,
-          "line": 71,
-          "position": 2916
-        },
-        "name": "apps\\web\\src\\domain\\features.ts",
-        "start": 64,
-        "startLoc": {
-          "column": 36,
-          "line": 64,
-          "position": 2630
-        }
-      },
-      "format": "typescript",
-      "fragment": "    for (const name of FEATURE_NAMES) flags[name] = profile;\n    return;\n  }\n  const separator = token.indexOf('=');\n  if (separator < 0) return token.includes(':') ? 'INVALID_VALUE' : 'UNKNOWN_FEATURE';\n  const name = token.slice(0, separator).trim();\n  if (!isFeatureName(name)) return 'UNKNOWN_FEATURE';\n  const value = parseValue(token.slice(separator + 1));",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 8,
-      "secondFile": {
-        "end": 37,
-        "endLoc": {
-          "column": 15,
-          "line": 37,
-          "position": 1687
-        },
-        "name": "packages\\core\\src\\domain\\feature\\overrides.ts",
-        "start": 30,
-        "startLoc": {
-          "column": 28,
-          "line": 30,
-          "position": 1401
-        }
-      },
-      "tokens": 69
-    },
-    {
-      "firstFile": {
-        "end": 86,
-        "endLoc": {
-          "column": 41,
-          "line": 86,
-          "position": 3596
-        },
-        "name": "apps\\web\\src\\domain\\features.ts",
-        "start": 82,
-        "startLoc": {
-          "column": 50,
-          "line": 82,
-          "position": 3457
-        }
-      },
-      "format": "typescript",
-      "fragment": "  const flags: Flags = { ...defaultFeatureFlags() };\n  for (const raw of text.split(',')) {\n    const token = raw.trim();\n    if (!token) continue;\n    const error = applyToken(token, flags);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 54,
-        "endLoc": {
-          "column": 41,
-          "line": 54,
-          "position": 2308
-        },
-        "name": "packages\\core\\src\\domain\\feature\\overrides.ts",
-        "start": 50,
-        "startLoc": {
-          "column": 24,
-          "line": 50,
-          "position": 2169
-        }
-      },
-      "tokens": 39
-    },
-    {
-      "firstFile": {
-        "end": 26,
-        "endLoc": {
-          "column": 34,
-          "line": 26,
-          "position": 686
-        },
-        "name": "apps\\web\\src\\domain\\proof.ts",
-        "start": 18,
-        "startLoc": {
-          "column": 2,
-          "line": 18,
-          "position": 478
-        }
-      },
-      "format": "typescript",
-      "fragment": "  readonly studentNumber: string;\n  readonly fullName: string;\n  readonly degree: string;\n  readonly graduationDate: string;\n  /** Scaled by 100. */\n  readonly gpa: number;\n}\n\nexport type IssueCredentialError =",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 9,
-      "secondFile": {
-        "end": 26,
-        "endLoc": {
-          "column": 34,
-          "line": 26,
-          "position": 953
-        },
-        "name": "packages\\core\\src\\application\\use-cases\\issue-credential.ts",
-        "start": 18,
-        "startLoc": {
-          "column": 2,
-          "line": 18,
-          "position": 723
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 13,
-        "endLoc": {
-          "column": 20,
-          "line": 13,
-          "position": 564
-        },
-        "name": "apps\\web\\src\\domain\\recording.ts",
-        "start": 4,
-        "startLoc": {
-          "column": 42,
-          "line": 4,
-          "position": 257
-        }
-      },
-      "format": "typescript",
-      "fragment": "import type { Scenario } from './scenario';\n\n/** One real run captured by `pnpm record:simulation` (docs/ui/contract.md, \"Format rekaman\"). */\nexport const RECORDING_VERSION = 1;\n\nexport interface Recording {\n  readonly version: typeof RECORDING_VERSION;\n  readonly recordedAt: string;\n  readonly configuration: ConfigurationId;\n  readonly scenario: Scenario;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 10,
-      "secondFile": {
-        "end": 16,
-        "endLoc": {
-          "column": 20,
-          "line": 16,
-          "position": 709
-        },
-        "name": "scripts\\record-simulation-lib.ts",
-        "start": 4,
-        "startLoc": {
-          "column": 78,
-          "line": 4,
-          "position": 296
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 28,
-        "endLoc": {
-          "column": 1,
-          "line": 28,
-          "position": 958
-        },
-        "name": "apps\\web\\src\\domain\\recording.ts",
-        "start": 13,
-        "startLoc": {
-          "column": 29,
-          "line": 13,
-          "position": 573
-        }
-      },
-      "format": "typescript",
-      "fragment": "  readonly scenario: Scenario;\n  readonly events: readonly RunEvent[];\n  readonly summary: RunSummary;\n}\n\nexport interface RecordingIndexEntry {\n  readonly file: string;\n  readonly scenarioId: string;\n  readonly configuration: ConfigurationId;\n  readonly recordedAt: string;\n}\n\nexport interface RecordingIndex {\n  readonly version: typeof RECORDING_VERSION;\n  readonly recordings: readonly RecordingIndexEntry[];\n}",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 16,
-      "secondFile": {
-        "end": 31,
-        "endLoc": {
-          "column": 1,
-          "line": 31,
-          "position": 1107
-        },
-        "name": "scripts\\record-simulation-lib.ts",
-        "start": 16,
-        "startLoc": {
-          "column": 33,
-          "line": 16,
-          "position": 722
-        }
-      },
-      "tokens": 59
-    },
-    {
-      "firstFile": {
-        "end": 39,
-        "endLoc": {
-          "column": 6,
-          "line": 39,
-          "position": 1385
-        },
-        "name": "apps\\web\\src\\domain\\run-event.ts",
-        "start": 28,
-        "startLoc": {
-          "column": 42,
-          "line": 28,
-          "position": 1004
-        }
-      },
-      "format": "typescript",
-      "fragment": "  readonly step: KnownStep | (string & {});\n  readonly status: StepStatus;\n  /** Epoch milliseconds from the server `Clock` port. */\n  readonly at: number;\n  readonly durationMs?: number;\n  readonly data?: EventData;\n  /** Rejection reason, the same value as in the P5 results. */\n  readonly reason?: string;\n}\n\n/** The only keys an event may carry. Private keys, credential attributes and secrets are never sent. */\nexport const PUBLIC_DATA_KEYS = [",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 12,
-      "secondFile": {
-        "end": 25,
-        "endLoc": {
-          "column": 6,
-          "line": 25,
-          "position": 924
-        },
-        "name": "packages\\core\\src\\application\\simulation\\run-event.ts",
-        "start": 14,
-        "startLoc": {
-          "column": 23,
-          "line": 14,
-          "position": 570
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 18,
-        "endLoc": {
-          "column": 10,
-          "line": 18,
-          "position": 832
-        },
-        "name": "apps\\web\\src\\domain\\scenario.ts",
-        "start": 5,
-        "startLoc": {
-          "column": 102,
-          "line": 5,
-          "position": 273
-        }
-      },
-      "format": "typescript",
-      "fragment": "export type ScenarioCategory = 'baseline' | 'threshold' | 'issuer' | 'holder' | 'replay' | 'malformed';\n\n/** One entry of `GET /api/scenarios`, mirroring `experiments/scenarios/types.ts`. */\nexport interface Scenario {\n  readonly id: string;\n  readonly title: string;\n  readonly kind: ScenarioKind;\n  readonly category: ScenarioCategory;\n  /** Circuit variants where the attack is a documented gap and goes through. */\n  readonly openIn: readonly VariantName[];\n  /** Expected reason in the `full` variant (B4). */\n  readonly fullReason: string;\n  /** Configurations the server can run this scenario on (A and SD depend on the SD-JWT equivalents). */\n  readonly applicableConfigurations: readonly ConfigurationId[];",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 14,
-      "secondFile": {
-        "end": 41,
-        "endLoc": {
-          "column": 10,
-          "line": 41,
-          "position": 1800
-        },
-        "name": "experiments\\scenarios\\types.ts",
-        "start": 27,
-        "startLoc": {
-          "column": 99,
-          "line": 27,
-          "position": 1304
-        }
-      },
-      "tokens": 39
-    },
-    {
-      "firstFile": {
-        "end": 16,
-        "endLoc": {
-          "column": 30,
-          "line": 16,
-          "position": 716
-        },
-        "name": "apps\\web\\src\\domain\\scenario.ts",
-        "start": 8,
-        "startLoc": {
-          "column": 26,
-          "line": 8,
-          "position": 388
-        }
-      },
-      "format": "typescript",
-      "fragment": "export interface Scenario {\n  readonly id: string;\n  readonly title: string;\n  readonly kind: ScenarioKind;\n  readonly category: ScenarioCategory;\n  /** Circuit variants where the attack is a documented gap and goes through. */\n  readonly openIn: readonly VariantName[];\n  /** Expected reason in the `full` variant (B4). */\n  readonly fullReason: string;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 9,
-      "secondFile": {
-        "end": 16,
-        "endLoc": {
-          "column": 30,
-          "line": 16,
-          "position": 771
-        },
-        "name": "packages\\core\\src\\application\\simulation\\scenario-catalog.ts",
-        "start": 8,
-        "startLoc": {
-          "column": 30,
-          "line": 8,
-          "position": 423
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 21,
+        "end": 22,
         "endLoc": {
           "column": 19,
-          "line": 21,
-          "position": 928
+          "line": 22,
+          "position": 1015
         },
         "name": "apps\\web\\src\\infrastructure\\mock\\mock-run-gateway.ts",
-        "start": 17,
+        "start": 18,
         "startLoc": {
           "column": 107,
-          "line": 17,
-          "position": 793
+          "line": 18,
+          "position": 876
         }
       },
       "format": "typescript",
@@ -706,150 +98,74 @@
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 42,
+        "end": 43,
         "endLoc": {
           "column": 19,
-          "line": 42,
-          "position": 1814
+          "line": 43,
+          "position": 1922
         },
         "name": "apps\\web\\src\\infrastructure\\recorded\\replay-runs.ts",
-        "start": 38,
+        "start": 39,
         "startLoc": {
           "column": 75,
-          "line": 38,
-          "position": 1679
+          "line": 39,
+          "position": 1783
         }
       },
       "tokens": 30
     },
     {
       "firstFile": {
-        "end": 43,
-        "endLoc": {
-          "column": 32,
-          "line": 43,
-          "position": 1842
-        },
-        "name": "apps\\web\\src\\infrastructure\\mock\\mock-run-gateway.ts",
-        "start": 37,
-        "startLoc": {
-          "column": 102,
-          "line": 37,
-          "position": 1696
-        }
-      },
-      "format": "typescript",
-      "fragment": "        timers.push(setTimeout(() => handlers.onEvent({ ...scripted.event, runId, seq, at: Date.now() }), at));\n        return at;\n      }, 0);\n      timers.push(\n        setTimeout(() => {\n          active = false;\n          handlers.onCompleted({",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 63,
-        "endLoc": {
-          "column": 32,
-          "line": 63,
-          "position": 2566
-        },
-        "name": "apps\\web\\src\\infrastructure\\recorded\\replay-runs.ts",
-        "start": 57,
-        "startLoc": {
-          "column": 72,
-          "line": 57,
-          "position": 2420
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 59,
+        "end": 61,
         "endLoc": {
           "column": 2,
-          "line": 59,
-          "position": 2199
+          "line": 61,
+          "position": 2265
         },
         "name": "apps\\web\\src\\infrastructure\\mock\\mock-run-gateway.ts",
-        "start": 49,
+        "start": 50,
         "startLoc": {
           "column": 10,
-          "line": 49,
-          "position": 2024
+          "line": 50,
+          "position": 2085
         }
       },
       "format": "typescript",
-      "fragment": "          });\n        }, total + 200),\n      );\n      return () => {\n        timers.forEach(clearTimeout);\n        active = false;\n        pending.delete(runId);\n      };\n    },\n  };\n};",
+      "fragment": "          });\n        },\n        timers,\n      );\n      return () => {\n        cancelTimers(timers);\n        active = false;\n        pending.delete(runId);\n      };\n    },\n  };\n};",
       "isNew": false,
       "kind": "exact",
-      "lines": 11,
+      "lines": 12,
       "secondFile": {
-        "end": 73,
+        "end": 75,
         "endLoc": {
           "column": 2,
-          "line": 73,
-          "position": 2770
+          "line": 75,
+          "position": 2848
         },
         "name": "apps\\web\\src\\infrastructure\\recorded\\replay-runs.ts",
-        "start": 63,
+        "start": 64,
         "startLoc": {
           "column": 61,
-          "line": 63,
-          "position": 2595
+          "line": 64,
+          "position": 2668
         }
       },
-      "tokens": 43
+      "tokens": 38
     },
     {
       "firstFile": {
-        "end": 22,
-        "endLoc": {
-          "column": 41,
-          "line": 22,
-          "position": 1006
-        },
-        "name": "apps\\web\\tests\\boundaries.test.ts",
-        "start": 20,
-        "startLoc": {
-          "column": 2,
-          "line": 20,
-          "position": 892
-        }
-      },
-      "format": "typescript",
-      "fragment": "  readdirSync(dir).flatMap((entry) => {\n    const path = join(dir, entry);\n    return statSync(path).isDirectory() ? listFiles(path) : /\\.tsx?$/.test(path) ? [path] : [];",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 69,
-        "endLoc": {
-          "column": 41,
-          "line": 69,
-          "position": 2914
-        },
-        "name": "tests\\support\\layers.ts",
-        "start": 67,
-        "startLoc": {
-          "column": 9,
-          "line": 67,
-          "position": 2800
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 42,
+        "end": 39,
         "endLoc": {
           "column": 3,
-          "line": 42,
-          "position": 1787
+          "line": 39,
+          "position": 1739
         },
         "name": "apps\\web\\tests\\boundaries.test.ts",
-        "start": 37,
+        "start": 34,
         "startLoc": {
           "column": 68,
-          "line": 37,
-          "position": 1679
+          "line": 34,
+          "position": 1626
         }
       },
       "format": "typescript",
@@ -876,132 +192,94 @@
     },
     {
       "firstFile": {
-        "end": 31,
+        "end": 36,
         "endLoc": {
           "column": 9,
-          "line": 31,
-          "position": 1280
+          "line": 36,
+          "position": 1560
         },
         "name": "apps\\web\\tests\\mock-manual-flow.test.ts",
-        "start": 24,
+        "start": 32,
         "startLoc": {
           "column": 70,
-          "line": 24,
-          "position": 965
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('accepts a valid proof once and rejects the same proof as replay', async () => {\n    const { holder, verifier, credentialId, challenge } = await setup();\n    const proof = await settle(\n      holder.createProof({ credentialId, challenge: challenge.value, verifierId: 'verifier-a', threshold: 350 }),\n      1000,\n    );\n    if (!proof.ok) throw new Error('proof failed');\n    const input = { proof: proof.value, verifierId: 'verifier-a', requiredThreshold: 350 };",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 8,
-      "secondFile": {
-        "end": 55,
-        "endLoc": {
-          "column": 9,
-          "line": 55,
-          "position": 2304
-        },
-        "name": "apps\\web\\tests\\mock-manual-flow.test.ts",
-        "start": 48,
-        "startLoc": {
-          "column": 70,
-          "line": 48,
-          "position": 1989
-        }
-      },
-      "tokens": 70
-    },
-    {
-      "firstFile": {
-        "end": 17,
-        "endLoc": {
-          "column": 10,
-          "line": 17,
-          "position": 531
-        },
-        "name": "apps\\web\\tests\\playback.test.ts",
-        "start": 15,
-        "startLoc": {
-          "column": 36,
-          "line": 15,
-          "position": 417
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const state = [event(1), event(0)].reduce(receive, emptyPlayback('auto'));\n    expect(state.applied.map((e) => e.seq)).toEqual([0, 1]);\n    expect(state.pending).toEqual([]);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 31,
-        "endLoc": {
-          "column": 3,
-          "line": 31,
-          "position": 1105
-        },
-        "name": "apps\\web\\tests\\playback.test.ts",
-        "start": 29,
-        "startLoc": {
-          "column": 46,
-          "line": 29,
-          "position": 998
-        }
-      },
-      "tokens": 40
-    },
-    {
-      "firstFile": {
-        "end": 32,
-        "endLoc": {
-          "column": 5,
           "line": 32,
-          "position": 1236
-        },
-        "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 28,
-        "startLoc": {
-          "column": 25,
-          "line": 28,
-          "position": 1141
+          "position": 1339
         }
       },
       "format": "typescript",
-      "fragment": "describe('replay gateway', () => {\n  beforeEach(() => vi.useFakeTimers());\n  afterEach(() => vi.useRealTimers());\n\n  it('lists only recorded scenarios, applicable only to the configuration they were recorded on', async () => {",
+      "fragment": "  it('accepts a valid proof once and rejects the same proof as replay', async () => {\n    const { holder, verifier, credentialId, challenge } = await setup();\n    const proof = await proveFor({ holder, credentialId, challenge });\n    if (!proof.ok) throw new Error('proof failed');\n    const input = { proof: proof.value, verifierId: 'verifier-a', requiredThreshold: 350 };",
       "isNew": false,
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 81,
+        "end": 57,
         "endLoc": {
-          "column": 5,
-          "line": 81,
-          "position": 3511
+          "column": 9,
+          "line": 57,
+          "position": 2490
         },
-        "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 77,
+        "name": "apps\\web\\tests\\mock-manual-flow.test.ts",
+        "start": 53,
         "startLoc": {
-          "column": 51,
-          "line": 77,
-          "position": 3416
+          "column": 70,
+          "line": 53,
+          "position": 2269
         }
       },
-      "tokens": 31
+      "tokens": 52
     },
     {
       "firstFile": {
-        "end": 66,
+        "end": 21,
+        "endLoc": {
+          "column": 10,
+          "line": 21,
+          "position": 737
+        },
+        "name": "apps\\web\\tests\\playback.test.ts",
+        "start": 19,
+        "startLoc": {
+          "column": 47,
+          "line": 19,
+          "position": 653
+        }
+      },
+      "format": "typescript",
+      "fragment": "    const state = playbackOf([event(1), event(0)], 'auto');\n    expect(state.applied.map((e) => e.seq)).toEqual([0, 1]);\n    expect(state.pending).toEqual([]);",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 3,
+      "secondFile": {
+        "end": 35,
+        "endLoc": {
+          "column": 3,
+          "line": 35,
+          "position": 1273
+        },
+        "name": "apps\\web\\tests\\playback.test.ts",
+        "start": 33,
+        "startLoc": {
+          "column": 57,
+          "line": 33,
+          "position": 1196
+        }
+      },
+      "tokens": 33
+    },
+    {
+      "firstFile": {
+        "end": 71,
         "endLoc": {
           "column": 27,
-          "line": 66,
-          "position": 3050
+          "line": 71,
+          "position": 3190
         },
         "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 63,
+        "start": 68,
         "startLoc": {
           "column": 84,
-          "line": 63,
-          "position": 2911
+          "line": 68,
+          "position": 3051
         }
       },
       "format": "typescript",
@@ -1010,18 +288,18 @@
       "kind": "exact",
       "lines": 4,
       "secondFile": {
-        "end": 100,
+        "end": 104,
         "endLoc": {
           "column": 27,
-          "line": 100,
-          "position": 4560
+          "line": 104,
+          "position": 4640
         },
         "name": "apps\\web\\tests\\replay-runs.test.ts",
-        "start": 97,
+        "start": 101,
         "startLoc": {
           "column": 80,
-          "line": 97,
-          "position": 4421
+          "line": 101,
+          "position": 4501
         }
       },
       "tokens": 32
@@ -1052,14 +330,14 @@
         "endLoc": {
           "column": 7,
           "line": 206,
-          "position": 7134
+          "position": 7139
         },
         "name": "experiments\\benchmarks\\run.ts",
         "start": 200,
         "startLoc": {
           "column": 58,
           "line": 200,
-          "position": 7039
+          "position": 7044
         }
       },
       "tokens": 30
@@ -1104,554 +382,22 @@
     },
     {
       "firstFile": {
-        "end": 35,
+        "end": 267,
         "endLoc": {
-          "column": 18,
-          "line": 35,
-          "position": 1691
+          "column": 83,
+          "line": 267,
+          "position": 9684
         },
-        "name": "experiments\\benchmarks\\gas.ts",
-        "start": 26,
-        "startLoc": {
-          "column": 41,
-          "line": 26,
-          "position": 1313
-        }
-      },
-      "format": "typescript",
-      "fragment": "      const [owner] = chain.accounts as [Address];\n      const deployed = await deployCredentialVerifierStack({\n        publicClient: chain.publicClient,\n        walletClient: chain.walletFor(owner),\n      });\n      const registry = createOnChainIssuerRegistry({\n        publicClient: chain.publicClient,\n        walletClient: chain.walletFor(owner),\n        contractAddress: deployed.issuerRegistry,\n        issuers: [ctx.issuer],",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 10,
-      "secondFile": {
-        "end": 83,
-        "endLoc": {
-          "column": 14,
-          "line": 83,
-          "position": 3229
-        },
-        "name": "tests\\chain\\credential-verifier.test.ts",
-        "start": 74,
-        "startLoc": {
-          "column": 56,
-          "line": 74,
-          "position": 2887
-        }
-      },
-      "tokens": 58
-    },
-    {
-      "firstFile": {
-        "end": 35,
-        "endLoc": {
-          "column": 7,
-          "line": 35,
-          "position": 1354
-        },
-        "name": "experiments\\privacy\\leakage.ts",
-        "start": 31,
-        "startLoc": {
-          "column": 32,
-          "line": 31,
-          "position": 1220
-        }
-      },
-      "format": "typescript",
-      "fragment": "export const bisectionAdversary = (gpa: number, rules: Rules): AdversaryRun => {\n  let knowledge = INITIAL_GPA_KNOWLEDGE;\n  let answered = 0;\n  while (true) {\n    let bestThreshold: number | undefined;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 60,
-        "endLoc": {
-          "column": 7,
-          "line": 60,
-          "position": 2415
-        },
-        "name": "experiments\\privacy\\leakage.ts",
-        "start": 56,
-        "startLoc": {
-          "column": 34,
-          "line": 56,
-          "position": 2281
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 62,
-        "endLoc": {
-          "column": 11,
-          "line": 62,
-          "position": 2533
-        },
-        "name": "experiments\\privacy\\leakage.ts",
-        "start": 58,
+        "name": "experiments\\scenarios\\catalog.ts",
+        "start": 265,
         "startLoc": {
           "column": 18,
-          "line": 58,
-          "position": 2389
+          "line": 265,
+          "position": 9544
         }
       },
       "format": "typescript",
-      "fragment": "  let answered = 0;\n  while (true) {\n    let best: GpaKnowledge | undefined;\n    for (let threshold = GPA_MIN; threshold <= GPA_MAX; threshold += 1) {\n      if (!allowed(rules, knowledge, threshold)) continue;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 44,
-        "endLoc": {
-          "column": 11,
-          "line": 44,
-          "position": 1752
-        },
-        "name": "tests\\unit\\domain\\disclosure.test.ts",
-        "start": 40,
-        "startLoc": {
-          "column": 53,
-          "line": 40,
-          "position": 1608
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 66,
-        "endLoc": {
-          "column": 21,
-          "line": 66,
-          "position": 2769
-        },
-        "name": "experiments\\privacy\\leakage.ts",
-        "start": 62,
-        "startLoc": {
-          "column": 47,
-          "line": 62,
-          "position": 2569
-        }
-      },
-      "format": "typescript",
-      "fragment": "      if (!allowed(rules, knowledge, threshold)) continue;\n      const next = narrowKnowledge(knowledge, threshold, gpa >= threshold);\n      if (anonymitySetSize(next) < anonymitySetSize(best ?? knowledge)) best = next;\n    }\n    if (!best) return { gpa, answered, knowledge };",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 48,
-        "endLoc": {
-          "column": 21,
-          "line": 48,
-          "position": 2014
-        },
-        "name": "tests\\unit\\domain\\disclosure.test.ts",
-        "start": 44,
-        "startLoc": {
-          "column": 73,
-          "line": 44,
-          "position": 1814
-        }
-      },
-      "tokens": 42
-    },
-    {
-      "firstFile": {
-        "end": 51,
-        "endLoc": {
-          "column": 17,
-          "line": 51,
-          "position": 2018
-        },
-        "name": "experiments\\results-utils.ts",
-        "start": 48,
-        "startLoc": {
-          "column": 91,
-          "line": 48,
-          "position": 1922
-        }
-      },
-      "format": "typescript",
-      "fragment": "      .filter((entry) => entry.isDirectory() && /^\\d{4}-\\d{2}-\\d{2}-\\d{6}$/.test(entry.name))\n      .map((entry) => entry.name)\n      .sort((a, b) => a.localeCompare(b))\n      .reverse();",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 36,
-        "endLoc": {
-          "column": 15,
-          "line": 36,
-          "position": 1656
-        },
-        "name": "packages\\dashboard\\src\\benchmark-results\\p6-gas-reference.ts",
-        "start": 33,
-        "startLoc": {
-          "column": 41,
-          "line": 33,
-          "position": 1566
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 27,
-        "endLoc": {
-          "column": 8,
-          "line": 27,
-          "position": 1192
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 24,
-        "startLoc": {
-          "column": 0,
-          "line": 24,
-          "position": 1020
-        }
-      },
-      "format": "typescript",
-      "fragment": "const editPayload = (proof: Proof, edit: (payload: PayloadShape) => void): Proof => {\n  const payload = JSON.parse(proof.payload) as PayloadShape;\n  edit(payload);\n  return { ...proof, payload: asProofPayload(JSON.stringify(payload)) };",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 18,
-        "endLoc": {
-          "column": 8,
-          "line": 18,
-          "position": 802
-        },
-        "name": "packages\\core\\src\\application\\simulation\\proof-tampering.ts",
-        "start": 15,
-        "startLoc": {
-          "column": 0,
-          "line": 15,
-          "position": 630
-        }
-      },
-      "tokens": 42
-    },
-    {
-      "firstFile": {
-        "end": 140,
-        "endLoc": {
-          "column": 50,
-          "line": 140,
-          "position": 5036
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 136,
-        "startLoc": {
-          "column": 67,
-          "line": 136,
-          "position": 4886
-        }
-      },
-      "format": "typescript",
-      "fragment": "    title: 'Copy of the credential presented with the attacker key',\n    category: 'holder',\n    openIn: ['threshold', 'issuer'],\n    fullReason: PROVE_FAILED.reason,\n    run: (ctx) => attempt(ctx, { holderPrivateKey: ctx.attacker.privateKey }),",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 148,
-        "endLoc": {
-          "column": 50,
-          "line": 148,
-          "position": 5323
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 144,
-        "startLoc": {
-          "column": 58,
-          "line": 144,
-          "position": 5173
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 140,
-        "endLoc": {
-          "column": 50,
-          "line": 140,
-          "position": 5036
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 136,
-        "startLoc": {
-          "column": 67,
-          "line": 136,
-          "position": 4886
-        }
-      },
-      "format": "typescript",
-      "fragment": "    title: 'Copy of the credential presented with the attacker key',\n    category: 'holder',\n    openIn: ['threshold', 'issuer'],\n    fullReason: PROVE_FAILED.reason,\n    run: (ctx) => attempt(ctx, { holderPrivateKey: ctx.attacker.privateKey }),",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 158,
-        "endLoc": {
-          "column": 25,
-          "line": 158,
-          "position": 5657
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 152,
-        "startLoc": {
-          "column": 70,
-          "line": 152,
-          "position": 5493
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 148,
-        "endLoc": {
-          "column": 70,
-          "line": 148,
-          "position": 5343
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 145,
-        "startLoc": {
-          "column": 14,
-          "line": 145,
-          "position": 5189
-        }
-      },
-      "format": "typescript",
-      "fragment": "    category: 'holder',\n    openIn: ['threshold', 'issuer'],\n    fullReason: PROVE_FAILED.reason,\n    run: (ctx) => attempt(ctx, { holderPrivateKey: asHolderPrivateKey(ctx.owner.publicKey) }),",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 158,
-        "endLoc": {
-          "column": 45,
-          "line": 158,
-          "position": 5677
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 153,
-        "startLoc": {
-          "column": 14,
-          "line": 153,
-          "position": 5509
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 246,
-        "endLoc": {
-          "column": 64,
-          "line": 246,
-          "position": 8550
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 241,
-        "startLoc": {
-          "column": 38,
-          "line": 241,
-          "position": 8352
-        }
-      },
-      "format": "typescript",
-      "fragment": "    title: 'Proof payload is not JSON',\n    category: 'malformed',\n    fullReason: PROOF_INVALID.reason,\n    run: async (ctx) =>\n      present(await prepareAttempt(ctx), {\n        tamper: (proof) => ({ ...proof, payload: asProofPayload('not-json') }),",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 258,
-        "endLoc": {
-          "column": 34,
-          "line": 258,
-          "position": 8890
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 251,
-        "startLoc": {
-          "column": 50,
-          "line": 251,
-          "position": 8672
-        }
-      },
-      "tokens": 42
-    },
-    {
-      "firstFile": {
-        "end": 270,
-        "endLoc": {
-          "column": 18,
-          "line": 270,
-          "position": 9246
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 264,
-        "startLoc": {
-          "column": 37,
-          "line": 264,
-          "position": 9049
-        }
-      },
-      "format": "typescript",
-      "fragment": "    title: 'Proof point pi_a changed',\n    category: 'malformed',\n    fullReason: PROOF_INVALID.reason,\n    run: async (ctx) =>\n      present(await prepareAttempt(ctx), {\n        tamper: tamperPayload((payload) => {\n          payload.proof.pi_a[0] = '1';",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 282,
-        "endLoc": {
-          "column": 18,
-          "line": 282,
-          "position": 9588
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 276,
-        "startLoc": {
-          "column": 56,
-          "line": 276,
-          "position": 9391
-        }
-      },
-      "tokens": 38
-    },
-    {
-      "firstFile": {
-        "end": 270,
-        "endLoc": {
-          "column": 18,
-          "line": 270,
-          "position": 9246
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 264,
-        "startLoc": {
-          "column": 37,
-          "line": 264,
-          "position": 9049
-        }
-      },
-      "format": "typescript",
-      "fragment": "    title: 'Proof point pi_a changed',\n    category: 'malformed',\n    fullReason: PROOF_INVALID.reason,\n    run: async (ctx) =>\n      present(await prepareAttempt(ctx), {\n        tamper: tamperPayload((payload) => {\n          payload.proof.pi_a[0] = '1';",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 294,
-        "endLoc": {
-          "column": 18,
-          "line": 294,
-          "position": 9926
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 288,
-        "startLoc": {
-          "column": 50,
-          "line": 288,
-          "position": 9729
-        }
-      },
-      "tokens": 38
-    },
-    {
-      "firstFile": {
-        "end": 269,
-        "endLoc": {
-          "column": 44,
-          "line": 269,
-          "position": 9227
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 264,
-        "startLoc": {
-          "column": 37,
-          "line": 264,
-          "position": 9049
-        }
-      },
-      "format": "typescript",
-      "fragment": "    title: 'Proof point pi_a changed',\n    category: 'malformed',\n    fullReason: PROOF_INVALID.reason,\n    run: async (ctx) =>\n      present(await prepareAttempt(ctx), {\n        tamper: tamperPayload((payload) => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 305,
-        "endLoc": {
-          "column": 44,
-          "line": 305,
-          "position": 10271
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 300,
-        "startLoc": {
-          "column": 69,
-          "line": 300,
-          "position": 10093
-        }
-      },
-      "tokens": 36
-    },
-    {
-      "firstFile": {
-        "end": 282,
-        "endLoc": {
-          "column": 31,
-          "line": 282,
-          "position": 9601
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 278,
-        "startLoc": {
-          "column": 30,
-          "line": 278,
-          "position": 9450
-        }
-      },
-      "format": "typescript",
-      "fragment": "    fullReason: PROOF_INVALID.reason,\n    run: async (ctx) =>\n      present(await prepareAttempt(ctx), {\n        tamper: tamperPayload((payload) => {\n          payload.publicSignals.pop();",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 294,
-        "endLoc": {
-          "column": 31,
-          "line": 294,
-          "position": 9939
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 290,
-        "startLoc": {
-          "column": 30,
-          "line": 290,
-          "position": 9788
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 307,
-        "endLoc": {
-          "column": 87,
-          "line": 307,
-          "position": 10403
-        },
-        "name": "experiments\\scenarios\\catalog.ts",
-        "start": 305,
-        "startLoc": {
-          "column": 30,
-          "line": 305,
-          "position": 10257
-        }
-      },
-      "format": "typescript",
-      "fragment": "        tamper: tamperPayload((payload) => {\n          const index = lastIndex(payload);\n          payload.publicSignals[index] = (BigInt(payload.publicSignals[index] ?? '0') + BN254_FIELD_ORDER).toString();",
+      "fragment": "    tamperPayload((payload) => {\n      const index = lastIndex(payload);\n      payload.publicSignals[index] = (BigInt(payload.publicSignals[index] ?? '0') + BN254_FIELD_ORDER).toString();",
       "isNew": false,
       "kind": "exact",
       "lines": 3,
@@ -1660,14 +406,14 @@
         "endLoc": {
           "column": 81,
           "line": 45,
-          "position": 1776
+          "position": 1834
         },
         "name": "packages\\core\\src\\application\\simulation\\proof-tampering.ts",
         "start": 43,
         "startLoc": {
           "column": 21,
           "line": 43,
-          "position": 1642
+          "position": 1698
         }
       },
       "tokens": 33
@@ -1788,44 +534,6 @@
     },
     {
       "firstFile": {
-        "end": 36,
-        "endLoc": {
-          "column": 40,
-          "line": 36,
-          "position": 1583
-        },
-        "name": "packages\\core\\src\\application\\identity\\change-password.ts",
-        "start": 32,
-        "startLoc": {
-          "column": 58,
-          "line": 32,
-          "position": 1440
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const evaluated = evaluatePassword(input.newPassword, user.username);\n    if (!evaluated.ok) return err(evaluated.error);\n\n    const now = deps.clock.now();\n    await deps.users.updatePasswordHash(user.id, await deps.hasher.hash(evaluated.value), now);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 28,
-        "endLoc": {
-          "column": 40,
-          "line": 28,
-          "position": 1330
-        },
-        "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
-        "start": 24,
-        "startLoc": {
-          "column": 67,
-          "line": 24,
-          "position": 1187
-        }
-      },
-      "tokens": 38
-    },
-    {
-      "firstFile": {
         "end": 24,
         "endLoc": {
           "column": 1,
@@ -1902,136 +610,22 @@
     },
     {
       "firstFile": {
-        "end": 22,
-        "endLoc": {
-          "column": 33,
-          "line": 22,
-          "position": 1118
-        },
-        "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
-        "start": 19,
-        "startLoc": {
-          "column": 99,
-          "line": 19,
-          "position": 940
-        }
-      },
-      "format": "typescript",
-      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');\n    if (!found.ok) return err(found.error);\n    const existing = found.value;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 20,
-        "endLoc": {
-          "column": 33,
-          "line": 20,
-          "position": 895
-        },
-        "name": "packages\\core\\src\\application\\identity\\revoke-sessions.ts",
-        "start": 17,
-        "startLoc": {
-          "column": 79,
-          "line": 17,
-          "position": 717
-        }
-      },
-      "tokens": 43
-    },
-    {
-      "firstFile": {
-        "end": 24,
-        "endLoc": {
-          "column": 9,
-          "line": 24,
-          "position": 1129
-        },
-        "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
-        "start": 19,
-        "startLoc": {
-          "column": 99,
-          "line": 19,
-          "position": 940
-        }
-      },
-      "format": "typescript",
-      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');\n    if (!found.ok) return err(found.error);\n    const existing = found.value;\n\n    const evaluated = evaluatePassword(input.newPassword, existing.user.username);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 23,
-        "endLoc": {
-          "column": 9,
-          "line": 23,
-          "position": 1018
-        },
-        "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
-        "start": 18,
-        "startLoc": {
-          "column": 88,
-          "line": 18,
-          "position": 829
-        }
-      },
-      "tokens": 44
-    },
-    {
-      "firstFile": {
-        "end": 24,
-        "endLoc": {
-          "column": 9,
-          "line": 24,
-          "position": 1129
-        },
-        "name": "packages\\core\\src\\application\\identity\\reset-password.ts",
-        "start": 19,
-        "startLoc": {
-          "column": 99,
-          "line": 19,
-          "position": 940
-        }
-      },
-      "format": "typescript",
-      "fragment": "  async (input: { username: string; newPassword: string }): Promise<Result<void, ResetPasswordError>> => {\n    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');\n    if (!found.ok) return err(found.error);\n    const existing = found.value;\n\n    const evaluated = evaluatePassword(input.newPassword, existing.user.username);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 23,
-        "endLoc": {
-          "column": 9,
-          "line": 23,
-          "position": 1000
-        },
-        "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
-        "start": 18,
-        "startLoc": {
-          "column": 98,
-          "line": 18,
-          "position": 811
-        }
-      },
-      "tokens": 44
-    },
-    {
-      "firstFile": {
         "end": 7,
         "endLoc": {
           "column": 11,
           "line": 7,
-          "position": 322
+          "position": 317
         },
         "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
         "start": 2,
         "startLoc": {
           "column": 25,
           "line": 2,
-          "position": 100
+          "position": 95
         }
       },
       "format": "typescript",
-      "fragment": "import type { Role, User } from '../../domain/index.js';\nimport type { Clock } from '../ports/index.js';\nimport { findAccountByUsername } from './account-lookup.js';\nimport type { RefreshTokenStore, UserRepository } from './ports.js';\n\nexport type SetUserRoleError = 'USER_NOT_FOUND';",
+      "fragment": "import type { Role, User } from '../../domain/index.js';\nimport type { Clock } from '../ports/index.js';\nimport { withAccountByUsername } from './account-lookup.js';\nimport type { RefreshTokenStore, UserRepository } from './ports.js';\n\nexport type SetUserRoleError = 'USER_NOT_FOUND';",
       "isNew": false,
       "kind": "exact",
       "lines": 6,
@@ -2040,131 +634,55 @@
         "endLoc": {
           "column": 11,
           "line": 7,
-          "position": 328
+          "position": 323
         },
         "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
         "start": 2,
         "startLoc": {
           "column": 31,
           "line": 2,
-          "position": 106
+          "position": 101
         }
       },
       "tokens": 31
     },
     {
       "firstFile": {
-        "end": 24,
+        "end": 21,
         "endLoc": {
-          "column": 21,
-          "line": 24,
-          "position": 1064
+          "column": 23,
+          "line": 21,
+          "position": 965
         },
         "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
         "start": 18,
         "startLoc": {
           "column": 88,
           "line": 18,
-          "position": 829
+          "position": 824
         }
       },
       "format": "typescript",
-      "fragment": "  async (input: { username: string; role: Role }): Promise<Result<User, SetUserRoleError>> => {\n    const found = await findAccountByUsername(deps.users, input.username, 'USER_NOT_FOUND');\n    if (!found.ok) return err(found.error);\n    const existing = found.value;\n\n    const now = deps.clock.now();\n    await deps.users.updateRole(existing.user.id, input.role, now);",
+      "fragment": "  async (input: { username: string; role: Role }): Promise<Result<User, SetUserRoleError>> =>\n    withAccountByUsername(deps.users, input.username, async (existing) => {\n      const now = deps.clock.now();\n      await deps.users.updateRole(existing.user.id, input.role, now);",
       "isNew": false,
       "kind": "exact",
-      "lines": 7,
+      "lines": 4,
       "secondFile": {
-        "end": 24,
+        "end": 21,
         "endLoc": {
-          "column": 21,
-          "line": 24,
-          "position": 1046
+          "column": 23,
+          "line": 21,
+          "position": 947
         },
         "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
         "start": 18,
         "startLoc": {
           "column": 98,
           "line": 18,
-          "position": 811
+          "position": 806
         }
       },
-      "tokens": 59
-    },
-    {
-      "firstFile": {
-        "end": 28,
-        "endLoc": {
-          "column": 8,
-          "line": 28,
-          "position": 1210
-        },
-        "name": "packages\\core\\src\\application\\use-cases\\issue-diploma.ts",
-        "start": 24,
-        "startLoc": {
-          "column": 51,
-          "line": 24,
-          "position": 1056
-        }
-      },
-      "format": "typescript",
-      "fragment": "    if (!signed) return err('CREDENTIAL_NOT_FOUND');\n    const checked = await checkIssuerSignature(deps, signed);\n    if (!checked.ok) return err(checked.error);\n    const issuer = checked.value;\n    if (deps.documents.certificateIssuerKey !== issuer.publicKey) return err('CERTIFICATE_ISSUER_MISMATCH');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 28,
-        "endLoc": {
-          "column": 8,
-          "line": 28,
-          "position": 1208
-        },
-        "name": "packages\\core\\src\\application\\use-cases\\verify-diploma.ts",
-        "start": 24,
-        "startLoc": {
-          "column": 60,
-          "line": 24,
-          "position": 1054
-        }
-      },
-      "tokens": 36
-    },
-    {
-      "firstFile": {
-        "end": 4,
-        "endLoc": {
-          "column": 42,
-          "line": 4,
-          "position": 241
-        },
-        "name": "packages\\core\\src\\application\\use-cases\\verify-diploma.ts",
-        "start": 1,
-        "startLoc": {
-          "column": 0,
-          "line": 1,
-          "position": 0
-        }
-      },
-      "format": "typescript",
-      "fragment": "import type { Result } from '@zk-credential/shared/src/index.js';\nimport { err, ok } from '@zk-credential/shared/src/index.js';\nimport type { Issuer, SignedCredential } from '../../domain/index.js';\nimport type { CredentialSignatureVerifier, DiplomaDocument, DiplomaDocumentError, IssuerRegistry } from '../ports/index.js';",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 4,
-        "endLoc": {
-          "column": 42,
-          "line": 4,
-          "position": 241
-        },
-        "name": "packages\\core\\src\\application\\use-cases\\verify-issuer-signature.ts",
-        "start": 1,
-        "startLoc": {
-          "column": 0,
-          "line": 1,
-          "position": 0
-        }
-      },
-      "tokens": 32
+      "tokens": 35
     },
     {
       "firstFile": {
@@ -2476,14 +994,14 @@
         "endLoc": {
           "column": 3,
           "line": 36,
-          "position": 1332
+          "position": 1414
         },
         "name": "tests\\chain\\credential-verifier.test.ts",
         "start": 23,
         "startLoc": {
           "column": 75,
           "line": 23,
-          "position": 836
+          "position": 905
         }
       },
       "format": "typescript",
@@ -2514,14 +1032,14 @@
         "endLoc": {
           "column": 3,
           "line": 35,
-          "position": 1305
+          "position": 1386
         },
         "name": "tests\\chain\\credential-verifier.test.ts",
         "start": 30,
         "startLoc": {
           "column": 72,
           "line": 30,
-          "position": 1119
+          "position": 1195
         }
       },
       "format": "typescript",
@@ -2548,18 +1066,18 @@
     },
     {
       "firstFile": {
-        "end": 144,
+        "end": 134,
         "endLoc": {
           "column": 67,
-          "line": 144,
-          "position": 5502
+          "line": 134,
+          "position": 5378
         },
         "name": "tests\\chain\\credential-verifier.test.ts",
-        "start": 140,
+        "start": 130,
         "startLoc": {
           "column": 58,
-          "line": 140,
-          "position": 5274
+          "line": 130,
+          "position": 5146
         }
       },
       "format": "typescript",
@@ -2568,18 +1086,18 @@
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 161,
+        "end": 151,
         "endLoc": {
           "column": 67,
-          "line": 161,
-          "position": 6238
+          "line": 151,
+          "position": 6131
         },
         "name": "tests\\chain\\credential-verifier.test.ts",
-        "start": 157,
+        "start": 147,
         "startLoc": {
           "column": 59,
-          "line": 157,
-          "position": 6010
+          "line": 147,
+          "position": 5899
         }
       },
       "tokens": 55
@@ -5474,32 +3992,32 @@
     }
   ],
   "statistics": {
-    "detectionDate": "2026-12-23T13:11:54.828Z",
+    "detectionDate": "2026-12-24T01:23:22.434Z",
     "formats": {
       "typescript": {
-        "clones": 144,
-        "duplicatedLines": 880,
-        "duplicatedTokens": 5674,
-        "lines": 24732,
+        "clones": 105,
+        "duplicatedLines": 598,
+        "duplicatedTokens": 4117,
+        "lines": 24760,
         "newClones": 0,
         "newDuplicatedLines": 0,
-        "percentage": 3.5581432961345625,
-        "percentageTokens": 3.233748617934368,
-        "sources": 383,
-        "tokens": 175462
+        "percentage": 2.4151857835218093,
+        "percentageTokens": 2.346657850787444,
+        "sources": 393,
+        "tokens": 175441
       }
     },
     "total": {
-      "clones": 144,
-      "duplicatedLines": 880,
-      "duplicatedTokens": 5674,
-      "lines": 24732,
+      "clones": 105,
+      "duplicatedLines": 598,
+      "duplicatedTokens": 4117,
+      "lines": 24760,
       "newClones": 0,
       "newDuplicatedLines": 0,
-      "percentage": 3.5581432961345625,
-      "percentageTokens": 3.233748617934368,
-      "sources": 383,
-      "tokens": 175462
+      "percentage": 2.4151857835218093,
+      "percentageTokens": 2.346657850787444,
+      "sources": 393,
+      "tokens": 175441
     }
   }
 }
