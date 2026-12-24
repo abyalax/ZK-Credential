@@ -2,25 +2,23 @@ import {
   asChallengeValue,
   asHolderPrivateKey,
   asVerifierId,
-  type Credential,
-  createCredential,
   type HolderPrivateKey,
   type Issuer,
   type SignedCredential,
   toGpa,
 } from '@zk-credential/core/src/domain/index.js';
 import {
-  createEddsaCredentialSigner,
-  createSnarkjsProofEngine,
+  type createEddsaCredentialSigner,
+  type createSnarkjsProofEngine,
   generateHolderKeyPair,
   type HolderKeyPair,
   holderVariant,
   issuerVariant,
 } from '@zk-credential/server/src/infrastructure.js';
 import { InfrastructureError } from '@zk-credential/shared/src/index.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TestLifecycle } from '../support/lifecycle.js';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { deterministic } from '../support/zk-fixtures.js';
+import { createTestCredential, createTestIssuer, createTrackedZkEngine, useZkLifecycle } from '../support/zk-suite.js';
 
 /**
  * Real Groth16 proofs for the "holder" circuit variant (P2). Needs `pnpm setup:zk` (run by
@@ -33,40 +31,27 @@ let holderEngine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let issuerEngine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let owner: HolderKeyPair;
 let attacker: HolderKeyPair;
-const lifecycle = new TestLifecycle();
+const lifecycle = useZkLifecycle();
 
 beforeAll(async () => {
-  signer = await createEddsaCredentialSigner('11'.repeat(32));
-  issuer = { id: 'issuer-p2' as Issuer['id'], name: 'P2 test issuer', publicKey: signer.publicKey };
+  ({ signer, issuer } = await createTestIssuer('issuer-p2', 'P2 test issuer', '11'.repeat(32)));
   const issuers = { list: async () => [issuer] };
   [holderEngine, issuerEngine, owner, attacker] = await Promise.all([
-    createSnarkjsProofEngine({ variant: holderVariant, issuers }),
-    createSnarkjsProofEngine({ variant: issuerVariant, issuers }),
+    createTrackedZkEngine(lifecycle, { variant: holderVariant, issuers }),
+    createTrackedZkEngine(lifecycle, { variant: issuerVariant, issuers }),
     generateHolderKeyPair(deterministic(0x11)),
     generateHolderKeyPair(deterministic(0x22)),
   ]);
-  lifecycle.track(holderEngine);
-  lifecycle.track(issuerEngine);
-});
-
-afterAll(async () => {
-  await lifecycle.close();
 });
 
 const issue = async (holder: HolderKeyPair): Promise<SignedCredential> => {
-  const created = createCredential({
+  const credential = createTestCredential({
     id: 'p2-credential',
     issuerId: issuer.id,
     holderPublicKey: holder.publicKey,
-    studentNumber: '2210001',
     fullName: 'P2 Test Student',
-    degree: 'S.Kom.',
-    graduationDate: '2026-08-20',
     gpa: 375,
-    issuedAt: 1_700_000_000_000,
   });
-  if (!created.ok) throw new Error('invalid P2 test credential');
-  const credential: Credential = created.value;
   return { credential, signature: await signer.sign(credential) };
 };
 

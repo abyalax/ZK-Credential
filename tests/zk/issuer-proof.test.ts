@@ -2,18 +2,17 @@ import {
   asChallengeValue,
   asVerifierId,
   type Credential,
-  createCredential,
   type Issuer,
   type SignedCredential,
 } from '@zk-credential/core/src/domain/index.js';
 import {
   createEddsaCredentialSigner,
-  createSnarkjsProofEngine,
+  type createSnarkjsProofEngine,
   issuerVariant,
 } from '@zk-credential/server/src/infrastructure.js';
 import { InfrastructureError } from '@zk-credential/shared/src/index.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TestLifecycle } from '../support/lifecycle.js';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { createTestCredential, createTestIssuer, createTrackedZkEngine, useZkLifecycle } from '../support/zk-suite.js';
 
 const ISSUER_SECRET = '11'.repeat(32);
 const OTHER_ISSUER_SECRET = '22'.repeat(32);
@@ -23,37 +22,21 @@ let issuer: Issuer;
 let signer: Awaited<ReturnType<typeof createEddsaCredentialSigner>>;
 let engine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let credential: Credential;
-const lifecycle = new TestLifecycle();
+const lifecycle = useZkLifecycle();
 
 beforeAll(async () => {
-  signer = await createEddsaCredentialSigner(ISSUER_SECRET);
-  issuer = {
-    id: 'issuer-p1' as Issuer['id'],
-    name: 'P1 test issuer',
-    publicKey: signer.publicKey,
-  };
-  const created = createCredential({
+  ({ signer, issuer } = await createTestIssuer('issuer-p1', 'P1 test issuer', ISSUER_SECRET));
+  credential = createTestCredential({
     id: 'p1-credential',
     issuerId: issuer.id,
     holderPublicKey: holderPrivateKey,
-    studentNumber: '2210001',
     fullName: 'P1 Test Student',
-    degree: 'S.Kom.',
-    graduationDate: '2026-08-20',
     gpa: 375,
-    issuedAt: 1_700_000_000_000,
   });
-  if (!created.ok) throw new Error('invalid P1 test credential');
-  credential = created.value;
-  engine = await createSnarkjsProofEngine({
+  engine = await createTrackedZkEngine(lifecycle, {
     variant: issuerVariant,
     issuers: { list: async () => [issuer] },
   });
-  lifecycle.track(engine);
-});
-
-afterAll(async () => {
-  await lifecycle.close();
 });
 
 const prove = (signedCredential: SignedCredential) =>

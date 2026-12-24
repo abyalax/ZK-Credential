@@ -1,261 +1,32 @@
 {
-  "duplicates": [
-    {
-      "firstFile": {
-        "end": 22,
-        "endLoc": {
-          "column": 56,
-          "line": 22,
-          "position": 631
-        },
-        "name": "tests\\zk\\holder-proof.test.ts",
-        "start": 17,
-        "startLoc": {
-          "column": 15,
-          "line": 17,
-          "position": 360
-        }
-      },
-      "format": "typescript",
-      "fragment": "  holderVariant,\n  issuerVariant,\n} from '@zk-credential/server/src/infrastructure.js';\nimport { InfrastructureError } from '@zk-credential/shared/src/index.js';\nimport { afterAll, beforeAll, describe, expect, it } from 'vitest';\nimport { TestLifecycle } from '../support/lifecycle.js';",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 16,
-        "endLoc": {
-          "column": 56,
-          "line": 16,
-          "position": 511
-        },
-        "name": "tests\\zk\\issuer-proof.test.ts",
-        "start": 11,
-        "startLoc": {
-          "column": 26,
-          "line": 11,
-          "position": 240
-        }
-      },
-      "tokens": 36
-    },
-    {
-      "firstFile": {
-        "end": 40,
-        "endLoc": {
-          "column": 16,
-          "line": 40,
-          "position": 1297
-        },
-        "name": "tests\\zk\\holder-proof.test.ts",
-        "start": 35,
-        "startLoc": {
-          "column": 27,
-          "line": 35,
-          "position": 1152
-        }
-      },
-      "format": "typescript",
-      "fragment": "let attacker: HolderKeyPair;\nconst lifecycle = new TestLifecycle();\n\nbeforeAll(async () => {\n  signer = await createEddsaCredentialSigner('11'.repeat(32));\n  issuer = { id: 'issuer-p2' as Issuer['id'], name: 'P2 test issuer', publicKey: signer.publicKey };",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 35,
-        "endLoc": {
-          "column": 16,
-          "line": 35,
-          "position": 1398
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 30,
-        "startLoc": {
-          "column": 36,
-          "line": 30,
-          "position": 1248
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 68,
-        "endLoc": {
-          "column": 35,
-          "line": 68,
-          "position": 2273
-        },
-        "name": "tests\\zk\\holder-proof.test.ts",
-        "start": 62,
-        "startLoc": {
-          "column": 31,
-          "line": 62,
-          "position": 2127
-        }
-      },
-      "format": "typescript",
-      "fragment": "    fullName: 'P2 Test Student',\n    degree: 'S.Kom.',\n    graduationDate: '2026-08-20',\n    gpa: 375,\n    issuedAt: 1_700_000_000_000,\n  });\n  if (!created.ok) throw new Error('invalid P2 test credential');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 46,
-        "endLoc": {
-          "column": 35,
-          "line": 46,
-          "position": 1387
-        },
-        "name": "tests\\zk\\issuer-proof.test.ts",
-        "start": 40,
-        "startLoc": {
-          "column": 31,
-          "line": 40,
-          "position": 1241
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 59,
-        "endLoc": {
-          "column": 5,
-          "line": 59,
-          "position": 1663
-        },
-        "name": "tests\\zk\\issuer-proof.test.ts",
-        "start": 50,
-        "startLoc": {
-          "column": 43,
-          "line": 50,
-          "position": 1563
-        }
-      },
-      "format": "typescript",
-      "fragment": "    issuers: { list: async () => [issuer] },\n  });\n  lifecycle.track(engine);\n});\n\nafterAll(async () => {\n  await lifecycle.close();\n});\n\nconst prove = (signedCredential: SignedCredential) =>",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 10,
-      "secondFile": {
-        "end": 43,
-        "endLoc": {
-          "column": 5,
-          "line": 43,
-          "position": 1377
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 34,
-        "startLoc": {
-          "column": 53,
-          "line": 34,
-          "position": 1268
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 106,
-        "endLoc": {
-          "column": 7,
-          "line": 106,
-          "position": 3721
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 99,
-        "startLoc": {
-          "column": 70,
-          "line": 99,
-          "position": 3481
-        }
-      },
-      "format": "typescript",
-      "fragment": "      publicSignals: { ...proof.publicSignals, gpaThreshold: gpa(300) },\n    };\n\n    // The domain preconditions pass (claims 300 >= 300); only the engine can catch this.\n    expect(await h.verifyCredential({ proof: relabelled, policy })).toEqual({\n      ok: false,\n      error: 'PROOF_INVALID',\n    });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 8,
-      "secondFile": {
-        "end": 157,
-        "endLoc": {
-          "column": 7,
-          "line": 157,
-          "position": 6571
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 150,
-        "startLoc": {
-          "column": 71,
-          "line": 150,
-          "position": 6323
-        }
-      },
-      "tokens": 35
-    },
-    {
-      "firstFile": {
-        "end": 178,
-        "endLoc": {
-          "column": 46,
-          "line": 178,
-          "position": 6215
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 174,
-        "startLoc": {
-          "column": 58,
-          "line": 174,
-          "position": 6056
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('still verifies after the challenge claim is swapped', async () => {\n    const { h, proof } = await presentGpa375();\n    const swapped: Proof = {\n      ...proof,\n      publicSignals: { ...proof.publicSignals, challenge: asChallengeValue('another-challenge') },",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 189,
-        "endLoc": {
-          "column": 31,
-          "line": 189,
-          "position": 6580
-        },
-        "name": "tests\\zk\\proof-engine.test.ts",
-        "start": 184,
-        "startLoc": {
-          "column": 70,
-          "line": 184,
-          "position": 6412
-        }
-      },
-      "tokens": 35
-    }
-  ],
+  "duplicates": [],
   "statistics": {
-    "detectionDate": "2026-12-24T15:18:55.114Z",
+    "detectionDate": "2026-12-24T15:52:32.098Z",
     "formats": {
       "typescript": {
-        "clones": 6,
-        "duplicatedLines": 42,
-        "duplicatedTokens": 203,
-        "lines": 24864,
+        "clones": 0,
+        "duplicatedLines": 0,
+        "duplicatedTokens": 0,
+        "lines": 24847,
         "newClones": 0,
         "newDuplicatedLines": 0,
-        "percentage": 0.16891891891891891,
-        "percentageTokens": 0.11609486609057687,
-        "sources": 403,
-        "tokens": 174857
+        "percentage": 0.0,
+        "percentageTokens": 0.0,
+        "sources": 404,
+        "tokens": 174852
       }
     },
     "total": {
-      "clones": 6,
-      "duplicatedLines": 42,
-      "duplicatedTokens": 203,
-      "lines": 24864,
+      "clones": 0,
+      "duplicatedLines": 0,
+      "duplicatedTokens": 0,
+      "lines": 24847,
       "newClones": 0,
       "newDuplicatedLines": 0,
-      "percentage": 0.16891891891891891,
-      "percentageTokens": 0.11609486609057687,
-      "sources": 403,
-      "tokens": 174857
+      "percentage": 0.0,
+      "percentageTokens": 0.0,
+      "sources": 404,
+      "tokens": 174852
     }
   }
 }

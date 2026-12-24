@@ -19,3 +19,12 @@ export const withZkPayload = (proof: Proof, change: (payload: ZkPayload) => void
   change(payload);
   return { ...proof, payload: JSON.stringify(payload) as Proof['payload'] };
 };
+
+/** Returns a copy of the proof with some public claims replaced, leaving the payload untouched. */
+export const withClaims = (proof: Proof, claims: Partial<Proof['publicSignals']>): Proof => ({
+  ...proof,
+  publicSignals: { ...proof.publicSignals, ...claims },
+});
+
+/** The domain's verdict when the circuit rejects a presentation's proof. */
+export const PROOF_INVALID_RESULT = { ok: false, error: 'PROOF_INVALID' } as const;
