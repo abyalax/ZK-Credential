@@ -1,3 +1,4 @@
+import type { ScenarioCategory, ScenarioInfo, ScenarioKind } from '@zk-credential/shared/src/types/scenario.js';
 import type { ScenarioContext } from './context.js';
 
 /** Circuit variants of the ablation ladder. Each one is a "configuration" in the P5/P6 results. */
@@ -8,9 +9,7 @@ export type VariantName = (typeof VARIANT_NAMES)[number];
 export const SCENARIO_CONFIGURATIONS = [...VARIANT_NAMES, 'SD'] as const;
 export type ScenarioConfiguration = (typeof SCENARIO_CONFIGURATIONS)[number];
 
-export type ScenarioKind = 'honest' | 'attack';
-
-export type ScenarioCategory = 'baseline' | 'threshold' | 'issuer' | 'holder' | 'replay' | 'malformed';
+export type { ScenarioCategory, ScenarioKind } from '@zk-credential/shared/src/types/scenario.js';
 
 /** Where an attempt ended: the holder could not build a proof, or the verifier decided. */
 export type OutcomeStage = 'prove' | 'verify';
@@ -26,16 +25,7 @@ export const ACCEPTED: Outcome = { accepted: true, stage: 'verify', reason: 'ACC
 export const PROVE_FAILED: Outcome = { accepted: false, stage: 'prove', reason: 'PROVE_FAILED' };
 export const PROOF_INVALID: Outcome = { accepted: false, stage: 'verify', reason: 'PROOF_INVALID' };
 
-export interface Scenario {
-  readonly id: string;
-  readonly title: string;
-  readonly kind: ScenarioKind;
-  readonly category: ScenarioCategory;
-  /**
-   * Variants whose circuit leaves this attack open. The attack is expected to be accepted there
-   * (a documented gap of that ablation step) and rejected everywhere else.
-   */
-  readonly openIn: readonly VariantName[];
+export interface Scenario extends ScenarioInfo {
   /** Expected outcome reason in the `full` variant (the proposed model). */
   readonly fullReason: string;
   readonly run: (ctx: ScenarioContext) => Promise<Outcome>;

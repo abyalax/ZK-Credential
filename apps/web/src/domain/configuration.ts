@@ -1,10 +1,10 @@
 /** Mirrors `experiments/configurations` (P6): baseline A, ablation ladder B1-B4, SD-JWT baseline. */
 import type { ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
+import type { VariantName } from '@zk-credential/shared/src/types/scenario.js';
 
 export { CONFIGURATION_IDS, type ConfigurationId } from '@zk-credential/shared/src/types/configuration.js';
 
-/** Circuit variants of the ablation ladder (`circuits/src/variants/`). */
-export type VariantName = 'threshold' | 'issuer' | 'holder' | 'full';
+export type { VariantName } from '@zk-credential/shared/src/types/scenario.js';
 
 export const ABLATION_IDS = ['B1', 'B2', 'B3', 'B4'] as const satisfies readonly ConfigurationId[];
 export type AblationId = (typeof ABLATION_IDS)[number];

@@ -1,20 +1,8 @@
+import type { ScenarioCategory, ScenarioInfo, VariantName } from '@zk-credential/shared/src/types/scenario.js';
 import type { ConfigurationId } from './run-event.js';
 
-export type ScenarioKind = 'honest' | 'attack';
-export type ScenarioCategory = 'baseline' | 'threshold' | 'issuer' | 'holder' | 'replay' | 'malformed';
-export type VariantName = 'threshold' | 'issuer' | 'holder' | 'full';
-
 /** Metadata of one scenario, the same fields as `experiments/scenarios/types.ts` (a test keeps them in sync). */
-export interface ScenarioInfo {
-  readonly id: string;
-  readonly title: string;
-  readonly kind: ScenarioKind;
-  readonly category: ScenarioCategory;
-  /** Variants whose circuit leaves the attack open; it is accepted there and rejected elsewhere. */
-  readonly openIn: readonly VariantName[];
-  /** Expected reason in the `full` variant (B4). */
-  readonly fullReason: string;
-}
+export type { ScenarioCategory, ScenarioInfo, ScenarioKind, VariantName } from '@zk-credential/shared/src/types/scenario.js';
 
 export interface ScenarioView extends ScenarioInfo {
   /** Configurations this server can run the scenario on. */

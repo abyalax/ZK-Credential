@@ -1,3 +1,4 @@
+import type { CredentialAttributes } from '@zk-credential/shared/src/types/credential-fields.js';
 export interface PublicSignalsView {
   readonly issuerPublicKey: string;
   /** Scaled by 100. */
@@ -14,14 +15,7 @@ export interface ProofView {
   readonly durationMs: number;
 }
 
-export interface IssueCredentialInput {
-  readonly studentNumber: string;
-  readonly fullName: string;
-  readonly degree: string;
-  readonly graduationDate: string;
-  /** Scaled by 100. */
-  readonly gpa: number;
-}
+export type IssueCredentialInput = CredentialAttributes;
 
 export type IssueCredentialError =
   | 'REQUIRED_FIELD_EMPTY'

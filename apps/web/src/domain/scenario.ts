@@ -1,19 +1,11 @@
-import type { ConfigurationId, VariantName } from './configuration';
+import type { ScenarioInfo } from '@zk-credential/shared/src/types/scenario.js';
+import type { ConfigurationId } from './configuration';
 import { findConfiguration } from './configuration';
 
-export type ScenarioKind = 'honest' | 'attack';
-export type ScenarioCategory = 'baseline' | 'threshold' | 'issuer' | 'holder' | 'replay' | 'malformed';
+export type { ScenarioCategory, ScenarioKind } from '@zk-credential/shared/src/types/scenario.js';
 
 /** One entry of `GET /api/scenarios`, mirroring `experiments/scenarios/types.ts`. */
-export interface Scenario {
-  readonly id: string;
-  readonly title: string;
-  readonly kind: ScenarioKind;
-  readonly category: ScenarioCategory;
-  /** Circuit variants where the attack is a documented gap and goes through. */
-  readonly openIn: readonly VariantName[];
-  /** Expected reason in the `full` variant (B4). */
-  readonly fullReason: string;
+export interface Scenario extends ScenarioInfo {
   /** Configurations the server can run this scenario on (A and SD depend on the SD-JWT equivalents). */
   readonly applicableConfigurations: readonly ConfigurationId[];
 }

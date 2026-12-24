@@ -1,4 +1,9 @@
-import type { EventData, NodeId, StepStatus } from '@zk-credential/core/src/application/simulation/run-event.js';
+import type {
+  RunEvent as CoreRunEvent,
+  EventData,
+  NodeId,
+  StepStatus,
+} from '@zk-credential/core/src/application/simulation/run-event.js';
 import type { ConfigurationId } from './configuration';
 import type { Outcome } from './verification';
 
@@ -20,19 +25,9 @@ export const KNOWN_STEPS = [
 ] as const;
 export type KnownStep = (typeof KNOWN_STEPS)[number];
 
-export interface RunEvent {
-  readonly runId: string;
-  /** Order of emission, used by the client to restore order. */
-  readonly seq: number;
-  readonly node: NodeId;
+/** The core event with `step` widened to the known steps, for autocomplete; other fields are shared. */
+export interface RunEvent extends Omit<CoreRunEvent, 'step'> {
   readonly step: KnownStep | (string & {});
-  readonly status: StepStatus;
-  /** Epoch milliseconds from the server `Clock` port. */
-  readonly at: number;
-  readonly durationMs?: number;
-  readonly data?: EventData;
-  /** Rejection reason, the same value as in the P5 results. */
-  readonly reason?: string;
 }
 
 /** The only keys an event may carry. Private keys, credential attributes and secrets are never sent. */

@@ -1,5 +1,6 @@
 import type { Result } from '@zk-credential/shared/src/index.js';
 import { err, ok } from '@zk-credential/shared/src/index.js';
+import type { CredentialAttributes } from '@zk-credential/shared/src/types/credential-fields.js';
 import type { CredentialError, IssuerId, SignedCredential } from '../../domain/index.js';
 import { createCredential } from '../../domain/index.js';
 import type { Clock, CredentialRepository, CredentialSigner, IssuerRegistry, Randomness } from '../ports/index.js';
@@ -12,15 +13,9 @@ export interface IssueCredentialDeps {
   readonly randomness: Randomness;
 }
 
-export interface IssueCredentialInput {
+export interface IssueCredentialInput extends CredentialAttributes {
   readonly issuerId: IssuerId;
   readonly holderPublicKey: string;
-  readonly studentNumber: string;
-  readonly fullName: string;
-  readonly degree: string;
-  readonly graduationDate: string;
-  /** GPA multiplied by 100 (3.75 -> 375). */
-  readonly gpa: number;
 }
 
 export type IssueCredentialError = CredentialError | 'ISSUER_NOT_REGISTERED' | 'SIGNER_KEY_MISMATCH';
