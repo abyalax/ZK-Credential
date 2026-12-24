@@ -1,32 +1,32 @@
 {
   "duplicates": [],
   "statistics": {
-    "detectionDate": "2026-12-24T15:52:32.098Z",
+    "detectionDate": "2026-12-24T16:07:44.845Z",
     "formats": {
       "typescript": {
         "clones": 0,
         "duplicatedLines": 0,
         "duplicatedTokens": 0,
-        "lines": 24847,
+        "lines": 24845,
         "newClones": 0,
         "newDuplicatedLines": 0,
         "percentage": 0.0,
         "percentageTokens": 0.0,
         "sources": 404,
-        "tokens": 174852
+        "tokens": 174851
       }
     },
     "total": {
       "clones": 0,
       "duplicatedLines": 0,
       "duplicatedTokens": 0,
-      "lines": 24847,
+      "lines": 24845,
       "newClones": 0,
       "newDuplicatedLines": 0,
       "percentage": 0.0,
       "percentageTokens": 0.0,
       "sources": 404,
-      "tokens": 174852
+      "tokens": 174851
     }
   }
 }
