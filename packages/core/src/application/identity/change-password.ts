@@ -1,6 +1,7 @@
-import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
-import { evaluatePassword, normalizeUsername, type PasswordRejection, type UserId } from '../../domain/index.js';
+import { err, type Result } from '@zk-credential/shared/src/index.js';
+import { normalizeUsername, type PasswordRejection, type UserId } from '../../domain/index.js';
 import type { Clock } from '../ports/index.js';
+import { applyNewPassword } from './password-update.js';
 import type { PasswordHasher, RefreshTokenStore, UserRepository } from './ports.js';
 
 export type ChangePasswordError = 'INVALID_CREDENTIALS' | PasswordRejection;
@@ -29,11 +30,5 @@ export const makeChangePassword =
     const verified = await deps.hasher.verify(input.currentPassword, credentials?.passwordHash);
     if (!verified) return err('INVALID_CREDENTIALS');
 
-    const evaluated = evaluatePassword(input.newPassword, user.username);
-    if (!evaluated.ok) return err(evaluated.error);
-
-    const now = deps.clock.now();
-    await deps.users.updatePasswordHash(user.id, await deps.hasher.hash(evaluated.value), now);
-    await deps.refreshTokens.revokeAllForUser(user.id, now);
-    return ok(undefined);
+    return applyNewPassword(deps, user, input.newPassword);
   };

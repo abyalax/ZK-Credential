@@ -1,8 +1,7 @@
-import type { Result } from '@zk-credential/shared/src/index.js';
-import { err, ok } from '@zk-credential/shared/src/index.js';
+import { err, ok, type Result } from '@zk-credential/shared/src/index.js';
 import type { Issuer, SignedCredential } from '../../domain/index.js';
 import type { CredentialSignatureVerifier, DiplomaDocument, DiplomaDocumentError, IssuerRegistry } from '../ports/index.js';
-import { checkIssuerSignature } from './verify-issuer-signature.js';
+import { checkCertificateIssuer } from './verify-issuer-signature.js';
 
 export interface VerifyDiplomaDeps {
   readonly issuers: IssuerRegistry;
@@ -22,9 +21,8 @@ export const makeVerifyDiploma =
     const inspected = await deps.documents.inspect(pdf);
     if (!inspected.ok) return inspected;
     const { signed, certificateIssuerKey } = inspected.value;
-    const checked = await checkIssuerSignature(deps, signed);
+    const checked = await checkCertificateIssuer(deps, signed, certificateIssuerKey);
     if (!checked.ok) return err(checked.error);
     const issuer = checked.value;
-    if (certificateIssuerKey !== issuer.publicKey) return err('CERTIFICATE_ISSUER_MISMATCH');
     return ok({ issuer, signed });
   };
