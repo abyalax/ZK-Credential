@@ -10,15 +10,19 @@ const event = (seq: number): RunEvent => ({
   at: 0,
 });
 
+/** Replays the events in arrival order through the playback reducer. */
+const playbackOf = (events: readonly RunEvent[], mode: Parameters<typeof emptyPlayback>[0] = 'auto') =>
+  events.reduce(receive, emptyPlayback(mode));
+
 describe('playback', () => {
   it('shows events at once in auto mode, ordered by seq', () => {
-    const state = [event(1), event(0)].reduce(receive, emptyPlayback('auto'));
+    const state = playbackOf([event(1), event(0)], 'auto');
     expect(state.applied.map((e) => e.seq)).toEqual([0, 1]);
     expect(state.pending).toEqual([]);
   });
 
   it('holds events in step mode until advance', () => {
-    let state = [event(0), event(1)].reduce(receive, emptyPlayback('step'));
+    let state = playbackOf([event(0), event(1)], 'step');
     expect(state.applied).toEqual([]);
     state = advance(state);
     expect(state.applied.map((e) => e.seq)).toEqual([0]);
@@ -26,7 +30,7 @@ describe('playback', () => {
   });
 
   it('drops an event whose seq was already received', () => {
-    const state = [event(0), event(0), event(1)].reduce(receive, emptyPlayback('auto'));
+    const state = playbackOf([event(0), event(0), event(1)], 'auto');
     expect(state.applied.map((e) => e.seq)).toEqual([0, 1]);
   });
 
@@ -36,13 +40,13 @@ describe('playback', () => {
   });
 
   it('flushes pending events when switching to auto', () => {
-    const state = setMode([event(0), event(1)].reduce(receive, emptyPlayback('step')), 'auto');
+    const state = setMode(playbackOf([event(0), event(1)], 'step'), 'auto');
     expect(state.mode).toBe('auto');
     expect(state.applied).toHaveLength(2);
     expect(state.pending).toEqual([]);
   });
 
   it('flush applies everything that is pending', () => {
-    expect(flush([event(0)].reduce(receive, emptyPlayback('step'))).applied).toHaveLength(1);
+    expect(flush(playbackOf([event(0)], 'step')).applied).toHaveLength(1);
   });
 });

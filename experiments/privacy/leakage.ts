@@ -21,6 +21,18 @@ export interface AdversaryRun {
 const allowed = (rules: Rules, knowledge: GpaKnowledge, threshold: number): boolean =>
   rules === undefined || evaluateDisclosure({ policy: rules, knowledge, threshold }).ok;
 
+/** Repeats one adversary step until it has no allowed question left, counting the answers it gets. */
+const adaptiveRun = (gpa: number, nextKnowledge: (knowledge: GpaKnowledge) => GpaKnowledge | undefined): AdversaryRun => {
+  let knowledge = INITIAL_GPA_KNOWLEDGE;
+  let answered = 0;
+  for (;;) {
+    const next = nextKnowledge(knowledge);
+    if (!next) return { gpa, answered, knowledge };
+    knowledge = next;
+    answered += 1;
+  }
+};
+
 /**
  * Realistic adaptive adversary: it does not know the GPA. At every step it asks the allowed
  * threshold that splits the remaining range most evenly (the best strategy against an unknown GPA)
@@ -28,10 +40,8 @@ const allowed = (rules: Rules, knowledge: GpaKnowledge, threshold: number): bool
  * bisection and needs `ceil(log2(401)) = 9` requests. Verifiers that pool transcripts are the same
  * adversary, because the model counts answers per credential, not per verifier.
  */
-export const bisectionAdversary = (gpa: number, rules: Rules): AdversaryRun => {
-  let knowledge = INITIAL_GPA_KNOWLEDGE;
-  let answered = 0;
-  while (true) {
+export const bisectionAdversary = (gpa: number, rules: Rules): AdversaryRun =>
+  adaptiveRun(gpa, (knowledge) => {
     let bestThreshold: number | undefined;
     let bestWorstCase = anonymitySetSize(knowledge);
     for (let threshold = knowledge.lo + 1; threshold <= knowledge.hi; threshold += 1) {
@@ -42,32 +52,24 @@ export const bisectionAdversary = (gpa: number, rules: Rules): AdversaryRun => {
         bestThreshold = threshold;
       }
     }
-    if (bestThreshold === undefined) return { gpa, answered, knowledge };
-    knowledge = narrowKnowledge(knowledge, bestThreshold, gpa >= bestThreshold);
-    answered += 1;
-  }
-};
+    return bestThreshold === undefined ? undefined : narrowKnowledge(knowledge, bestThreshold, gpa >= bestThreshold);
+  });
 
 /**
  * Upper bound on leakage: a clairvoyant adversary that knows the GPA and so always asks the single
  * most informative allowed threshold. No real verifier can do better, so a minimum anonymity set that
  * holds against it holds against every adversary.
  */
-export const clairvoyantAdversary = (gpa: number, rules: Rules): AdversaryRun => {
-  let knowledge = INITIAL_GPA_KNOWLEDGE;
-  let answered = 0;
-  while (true) {
+export const clairvoyantAdversary = (gpa: number, rules: Rules): AdversaryRun =>
+  adaptiveRun(gpa, (knowledge) => {
     let best: GpaKnowledge | undefined;
     for (let threshold = GPA_MIN; threshold <= GPA_MAX; threshold += 1) {
       if (!allowed(rules, knowledge, threshold)) continue;
       const next = narrowKnowledge(knowledge, threshold, gpa >= threshold);
       if (anonymitySetSize(next) < anonymitySetSize(best ?? knowledge)) best = next;
     }
-    if (!best) return { gpa, answered, knowledge };
-    knowledge = best;
-    answered += 1;
-  }
-};
+    return best;
+  });
 
 export interface LeakageRow {
   readonly thresholdStep: number | 'none';

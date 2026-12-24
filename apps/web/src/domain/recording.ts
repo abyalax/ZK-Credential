@@ -1,11 +1,16 @@
-import type { Recording as SharedRecording } from '@zk-credential/shared/src/types/recording.js';
+/** One real run captured by `pnpm record:simulation` (docs/ui/contract.md, "Format rekaman"). */
+import {
+  RECORDING_VERSION,
+  type RecordingIndex,
+  type RecordingIndexEntry,
+  type Recording as SharedRecording,
+} from '@zk-credential/core/src/domain/shared-types.js';
 import { err, ok, type Result } from '@/shared';
 import { CONFIGURATION_IDS, type ConfigurationId } from './configuration';
 import { hasOnlyPublicData, NODE_IDS, type RunEvent, type RunSummary } from './run-event';
 import type { Scenario } from './scenario';
 
-/** One real run captured by `pnpm record:simulation` (docs/ui/contract.md, "Format rekaman"). */
-export { RECORDING_VERSION, type RecordingIndex, type RecordingIndexEntry } from '@zk-credential/shared/src/types/recording.js';
+export { RECORDING_VERSION, type RecordingIndex, type RecordingIndexEntry };
 
 export type Recording = SharedRecording<Scenario, RunEvent, RunSummary>;
 
@@ -23,6 +28,7 @@ const eventProblem = (value: unknown, index: number): string | undefined => {
     typeof value.runId === 'string' &&
     typeof value.step === 'string' &&
     (NODE_IDS as readonly unknown[]).includes(value.node) &&
+    typeof value.status === 'string' &&
     STATUSES.has(value.status);
   if (!valid) return `events[${index}] is missing seq, at, runId, node, step or status`;
   return hasOnlyPublicData(value as unknown as RunEvent) ? undefined : `events[${index}] carries non-public data keys`;

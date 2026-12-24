@@ -1,4 +1,4 @@
-import type { CredentialAttributes } from '@zk-credential/shared/src/types/credential-fields.js';
+import type { CredentialAttributes } from '@zk-credential/core/src/domain/shared-types.js';
 export interface PublicSignalsView {
   readonly issuerPublicKey: string;
   /** Scaled by 100. */

@@ -1,4 +1,4 @@
-import type { CredentialFields } from '@zk-credential/shared/src/types/credential-fields.js';
+import type { CredentialFields } from '@zk-credential/core/src/domain/shared-types.js';
 import type { ConfigurationId } from './configuration';
 
 /** The 8 attributes counted by `attributesRevealed` in `experiments/configurations`. */

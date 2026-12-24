@@ -9,6 +9,12 @@ import { makeRecording } from './support/recordings';
 
 const recordings = [makeRecording('valid-accepted'), makeRecording('replay-same-proof')];
 
+/** Runs each test of the enclosing describe with fake timers, restored afterwards. */
+const useFakeTimers = () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+};
+
 const collect = () => {
   const events: RunEvent[] = [];
   const completed: RunSummary[] = [];
@@ -26,8 +32,7 @@ const startValidRun = (runs: ReturnType<typeof createReplayRuns>) =>
   runs.start({ configuration: 'B4', scenarioId: 'valid-accepted' });
 
 describe('replay gateway', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  useFakeTimers();
 
   it('lists only recorded scenarios, applicable only to the configuration they were recorded on', async () => {
     const scenarios = await createReplayRuns(recordings).scenarios();
@@ -75,8 +80,7 @@ describe('replay gateway', () => {
 });
 
 describe('replay gateway run slot and cancellation', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  useFakeTimers();
 
   it('allows one run at a time, like the server, and a new run after the last one completed', async () => {
     const runs = createReplayRuns(recordings);

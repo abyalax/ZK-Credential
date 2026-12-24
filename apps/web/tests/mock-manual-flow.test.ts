@@ -21,12 +21,17 @@ describe('mock role-page flow', () => {
     return { holder, verifier, credentialId: issued.value.id, challenge };
   };
 
+  /** Proves the credential against the challenge, with the threshold every test uses. */
+  const proveFor = ({
+    holder,
+    credentialId,
+    challenge,
+  }: Pick<Awaited<ReturnType<typeof setup>>, 'holder' | 'credentialId' | 'challenge'>) =>
+    settle(holder.createProof({ credentialId, challenge: challenge.value, verifierId: 'verifier-a', threshold: 350 }), 1000);
+
   it('accepts a valid proof once and rejects the same proof as replay', async () => {
     const { holder, verifier, credentialId, challenge } = await setup();
-    const proof = await settle(
-      holder.createProof({ credentialId, challenge: challenge.value, verifierId: 'verifier-a', threshold: 350 }),
-      1000,
-    );
+    const proof = await proveFor({ holder, credentialId, challenge });
     if (!proof.ok) throw new Error('proof failed');
     const input = { proof: proof.value, verifierId: 'verifier-a', requiredThreshold: 350 };
 
@@ -47,10 +52,7 @@ describe('mock role-page flow', () => {
 
   it('rejects a proof for a verifier that did not issue the challenge', async () => {
     const { holder, verifier, credentialId, challenge } = await setup();
-    const proof = await settle(
-      holder.createProof({ credentialId, challenge: challenge.value, verifierId: 'verifier-a', threshold: 350 }),
-      1000,
-    );
+    const proof = await proveFor({ holder, credentialId, challenge });
     if (!proof.ok) throw new Error('proof failed');
     const outcome = await settle(verifier.verify({ proof: proof.value, verifierId: 'verifier-b', requiredThreshold: 350 }), 100);
     expect(outcome.reason).toBe('CHALLENGE_VERIFIER_MISMATCH');

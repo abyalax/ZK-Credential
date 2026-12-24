@@ -11,6 +11,7 @@ import {
   narrowKnowledge,
 } from '@zk-credential/core/src/domain/index.js';
 import { describe, expect, it } from 'vitest';
+import { clairvoyantAdversary } from '../../../experiments/privacy/leakage.js';
 
 const policy = (thresholdStep: number, minAnonymitySet: number): DisclosurePolicy => {
   const result = createDisclosurePolicy({ thresholdStep, minAnonymitySet });
@@ -36,19 +37,7 @@ const bisect = (gpa: number, rules?: DisclosurePolicy) => {
  * Clairvoyant upper bound: it knows the GPA and applies the most informative allowed threshold each
  * step, so a guarantee that holds against it holds against every real adversary.
  */
-const exhaust = (gpa: number, rules: DisclosurePolicy): GpaKnowledge => {
-  let knowledge: GpaKnowledge = INITIAL_GPA_KNOWLEDGE;
-  while (true) {
-    let best: GpaKnowledge | undefined;
-    for (let threshold = GPA_MIN; threshold <= GPA_MAX; threshold += 1) {
-      if (!evaluateDisclosure({ policy: rules, knowledge, threshold }).ok) continue;
-      const next = narrowKnowledge(knowledge, threshold, gpa >= threshold);
-      if (anonymitySetSize(next) < anonymitySetSize(best ?? knowledge)) best = next;
-    }
-    if (!best) return knowledge;
-    knowledge = best;
-  }
-};
+const exhaust = (gpa: number, rules: DisclosurePolicy): GpaKnowledge => clairvoyantAdversary(gpa, rules).knowledge;
 
 describe('threshold-oracle leakage (the gap)', () => {
   it('lets a bisecting verifier recover every GPA exactly in at most 9 requests when nothing limits it', () => {

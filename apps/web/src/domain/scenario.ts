@@ -1,8 +1,8 @@
-import type { ScenarioInfo } from '@zk-credential/shared/src/types/scenario.js';
+import type { ScenarioCategory, ScenarioInfo, ScenarioKind } from '@zk-credential/core/src/domain/shared-types.js';
 import type { ConfigurationId } from './configuration';
 import { findConfiguration } from './configuration';
 
-export type { ScenarioCategory, ScenarioKind } from '@zk-credential/shared/src/types/scenario.js';
+export type { ScenarioCategory, ScenarioKind };
 
 /** One entry of `GET /api/scenarios`, mirroring `experiments/scenarios/types.ts`. */
 export interface Scenario extends ScenarioInfo {
