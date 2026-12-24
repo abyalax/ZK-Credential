@@ -2,44 +2,6 @@
   "duplicates": [
     {
       "firstFile": {
-        "end": 70,
-        "endLoc": {
-          "column": 6,
-          "line": 70,
-          "position": 2333
-        },
-        "name": "apps\\server\\src\\http\\identity\\auth-routes.ts",
-        "start": 68,
-        "startLoc": {
-          "column": 20,
-          "line": 68,
-          "position": 2181
-        }
-      },
-      "format": "typescript",
-      "fragment": "const handleRefresh = (services: AuthServices, cookieConfig: CookieConfig) => async (req: Request, res: Response) => {\n  const refreshToken = readRefreshCookie(req);\n  if (!refreshToken) {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 85,
-        "endLoc": {
-          "column": 6,
-          "line": 85,
-          "position": 2827
-        },
-        "name": "apps\\server\\src\\http\\identity\\auth-routes.ts",
-        "start": 83,
-        "startLoc": {
-          "column": 19,
-          "line": 83,
-          "position": 2675
-        }
-      },
-      "tokens": 33
-    },
-    {
-      "firstFile": {
         "end": 50,
         "endLoc": {
           "column": 58,
@@ -82,14 +44,14 @@
         "endLoc": {
           "column": 19,
           "line": 21,
-          "position": 1005
+          "position": 1007
         },
         "name": "apps\\web\\src\\infrastructure\\mock\\mock-run-gateway.ts",
         "start": 18,
         "startLoc": {
           "column": 107,
           "line": 18,
-          "position": 884
+          "position": 883
         }
       },
       "format": "typescript",
@@ -102,55 +64,55 @@
         "endLoc": {
           "column": 19,
           "line": 42,
-          "position": 1891
+          "position": 1914
         },
         "name": "apps\\web\\src\\infrastructure\\recorded\\replay-runs.ts",
         "start": 39,
         "startLoc": {
           "column": 75,
           "line": 39,
-          "position": 1770
+          "position": 1790
         }
       },
       "tokens": 31
     },
     {
       "firstFile": {
-        "end": 60,
+        "end": 53,
         "endLoc": {
           "column": 2,
-          "line": 60,
-          "position": 2216
+          "line": 53,
+          "position": 2086
         },
         "name": "apps\\web\\src\\infrastructure\\mock\\mock-run-gateway.ts",
-        "start": 49,
+        "start": 45,
         "startLoc": {
-          "column": 10,
-          "line": 49,
-          "position": 2047
+          "column": 8,
+          "line": 45,
+          "position": 1973
         }
       },
       "format": "typescript",
-      "fragment": "          });\n        },\n        timers,\n      );\n      return () => {\n        cancelTimers(timers);\n        slot.release();\n        pending.delete(runId);\n      };\n    },\n  };\n};",
+      "fragment": "        });\n      });\n      return () => {\n        stop();\n        pending.delete(runId);\n      };\n    },\n  };\n};",
       "isNew": false,
       "kind": "exact",
-      "lines": 12,
+      "lines": 9,
       "secondFile": {
-        "end": 74,
+        "end": 67,
         "endLoc": {
           "column": 2,
-          "line": 74,
-          "position": 2785
+          "line": 67,
+          "position": 2681
         },
         "name": "apps\\web\\src\\infrastructure\\recorded\\replay-runs.ts",
-        "start": 63,
+        "start": 59,
         "startLoc": {
-          "column": 61,
-          "line": 63,
-          "position": 2616
+          "column": 59,
+          "line": 59,
+          "position": 2568
         }
       },
-      "tokens": 40
+      "tokens": 30
     },
     {
       "firstFile": {
@@ -288,18 +250,18 @@
       "kind": "exact",
       "lines": 6,
       "secondFile": {
-        "end": 256,
+        "end": 266,
         "endLoc": {
           "column": 7,
-          "line": 256,
-          "position": 9299
+          "line": 266,
+          "position": 9657
         },
         "name": "scripts\\zk-setup.ts",
-        "start": 251,
+        "start": 261,
         "startLoc": {
           "column": 53,
-          "line": 251,
-          "position": 9205
+          "line": 261,
+          "position": 9563
         }
       },
       "tokens": 30
@@ -364,74 +326,36 @@
       "kind": "exact",
       "lines": 6,
       "secondFile": {
-        "end": 285,
+        "end": 295,
         "endLoc": {
           "column": 16,
-          "line": 285,
-          "position": 10425
+          "line": 295,
+          "position": 10783
         },
         "name": "scripts\\zk-setup.ts",
-        "start": 280,
+        "start": 290,
         "startLoc": {
           "column": 3,
-          "line": 280,
-          "position": 10235
+          "line": 290,
+          "position": 10593
         }
       },
       "tokens": 44
     },
     {
       "firstFile": {
-        "end": 7,
-        "endLoc": {
-          "column": 11,
-          "line": 7,
-          "position": 317
-        },
-        "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
-        "start": 2,
-        "startLoc": {
-          "column": 25,
-          "line": 2,
-          "position": 95
-        }
-      },
-      "format": "typescript",
-      "fragment": "import type { Role, User } from '../../domain/index.js';\nimport type { Clock } from '../ports/index.js';\nimport { withAccountByUsername } from './account-lookup.js';\nimport type { RefreshTokenStore, UserRepository } from './ports.js';\n\nexport type SetUserRoleError = 'USER_NOT_FOUND';",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 7,
-        "endLoc": {
-          "column": 11,
-          "line": 7,
-          "position": 323
-        },
-        "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
-        "start": 2,
-        "startLoc": {
-          "column": 31,
-          "line": 2,
-          "position": 101
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 21,
+        "end": 15,
         "endLoc": {
           "column": 23,
-          "line": 21,
-          "position": 965
+          "line": 15,
+          "position": 792
         },
         "name": "packages\\core\\src\\application\\identity\\set-user-role.ts",
-        "start": 18,
+        "start": 12,
         "startLoc": {
           "column": 88,
-          "line": 18,
-          "position": 824
+          "line": 12,
+          "position": 648
         }
       },
       "format": "typescript",
@@ -440,18 +364,18 @@
       "kind": "exact",
       "lines": 4,
       "secondFile": {
-        "end": 21,
+        "end": 15,
         "endLoc": {
           "column": 23,
-          "line": 21,
-          "position": 947
+          "line": 15,
+          "position": 774
         },
         "name": "packages\\core\\src\\application\\identity\\set-user-status.ts",
-        "start": 18,
+        "start": 12,
         "startLoc": {
           "column": 98,
-          "line": 18,
-          "position": 806
+          "line": 12,
+          "position": 630
         }
       },
       "tokens": 35
@@ -574,16 +498,16 @@
       "firstFile": {
         "end": 11,
         "endLoc": {
-          "column": 56,
+          "column": 8,
           "line": 11,
-          "position": 794
+          "position": 756
         },
         "name": "tests\\e2e\\cli-flow.test.ts",
         "start": 7,
         "startLoc": {
           "column": 66,
           "line": 7,
-          "position": 477
+          "position": 483
         }
       },
       "format": "typescript",
@@ -594,34 +518,34 @@
       "secondFile": {
         "end": 18,
         "endLoc": {
-          "column": 56,
+          "column": 8,
           "line": 18,
-          "position": 883
+          "position": 852
         },
         "name": "tests\\e2e\\http-flow.test.ts",
         "start": 14,
         "startLoc": {
           "column": 44,
           "line": 14,
-          "position": 566
+          "position": 579
         }
       },
-      "tokens": 40
+      "tokens": 35
     },
     {
       "firstFile": {
-        "end": 34,
+        "end": 46,
         "endLoc": {
           "column": 67,
-          "line": 34,
-          "position": 1607
+          "line": 46,
+          "position": 2083
         },
         "name": "tests\\e2e\\cli-flow.test.ts",
-        "start": 30,
+        "start": 42,
         "startLoc": {
           "column": 1,
-          "line": 30,
-          "position": 1455
+          "line": 42,
+          "position": 1927
         }
       },
       "format": "typescript",
@@ -630,173 +554,59 @@
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 33,
+        "end": 34,
         "endLoc": {
           "column": 67,
-          "line": 33,
-          "position": 1462
+          "line": 34,
+          "position": 1570
         },
         "name": "tests\\e2e\\http-flow.test.ts",
-        "start": 29,
+        "start": 30,
         "startLoc": {
           "column": 37,
-          "line": 29,
-          "position": 1310
+          "line": 30,
+          "position": 1414
         }
       },
       "tokens": 34
     },
     {
       "firstFile": {
-        "end": 87,
+        "end": 70,
         "endLoc": {
-          "column": 34,
-          "line": 87,
-          "position": 3378
-        },
-        "name": "tests\\e2e\\cli-flow.test.ts",
-        "start": 81,
-        "startLoc": {
-          "column": 84,
-          "line": 81,
-          "position": 3117
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('challenge -> prove -> verify accepts, and never prints the holder private key', async () => {\n    const { json: challenge } = await run('challenge', `--verifier-id=${VERIFIER}`);\n    const proved = await run(\n      'prove',\n      `--credential-id=${credentialId}`,\n      `--challenge=${challenge.value}`,\n      `--verifier-id=${VERIFIER}`,",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 113,
-        "endLoc": {
-          "column": 34,
-          "line": 113,
-          "position": 4492
-        },
-        "name": "tests\\e2e\\cli-flow.test.ts",
-        "start": 107,
-        "startLoc": {
-          "column": 49,
-          "line": 107,
-          "position": 4231
-        }
-      },
-      "tokens": 45
-    },
-    {
-      "firstFile": {
-        "end": 64,
-        "endLoc": {
-          "column": 70,
-          "line": 64,
-          "position": 2486
+          "column": 5,
+          "line": 70,
+          "position": 2692
         },
         "name": "tests\\e2e\\http-flow.test.ts",
-        "start": 58,
-        "startLoc": {
-          "column": 4,
-          "line": 58,
-          "position": 2244
-        }
-      },
-      "format": "typescript",
-      "fragment": "  });\n  server = lifecycle.trackServer(\n    await new Promise<Server>((resolve) => {\n      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));\n    }),\n  );\n  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 7,
-      "secondFile": {
-        "end": 73,
-        "endLoc": {
-          "column": 70,
-          "line": 73,
-          "position": 2947
-        },
-        "name": "tests\\integration\\cli-http-parity.test.ts",
         "start": 67,
         "startLoc": {
-          "column": 17,
+          "column": 15,
           "line": 67,
-          "position": 2705
-        }
-      },
-      "tokens": 60
-    },
-    {
-      "firstFile": {
-        "end": 63,
-        "endLoc": {
-          "column": 4,
-          "line": 63,
-          "position": 2415
-        },
-        "name": "tests\\e2e\\http-flow.test.ts",
-        "start": 60,
-        "startLoc": {
-          "column": 28,
-          "line": 60,
-          "position": 2308
+          "position": 2528
         }
       },
       "format": "typescript",
-      "fragment": "    await new Promise<Server>((resolve) => {\n      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));\n    }),\n  );",
+      "fragment": "const call = <T>(method: string, path: string, body?: unknown): Promise<T> => httpJson<T>(base, method, path, body);\n\n/** Starts a run and reads its stream to the end. */\nconst runScenario = async (scenarioId: string): Promise<RunSummary> => {",
       "isNew": false,
       "kind": "exact",
       "lines": 4,
       "secondFile": {
-        "end": 30,
-        "endLoc": {
-          "column": 4,
-          "line": 30,
-          "position": 1379
-        },
-        "name": "tests\\unit\\interfaces\\http-features.test.ts",
-        "start": 27,
-        "startLoc": {
-          "column": 51,
-          "line": 27,
-          "position": 1272
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 81,
+        "end": 43,
         "endLoc": {
           "column": 5,
-          "line": 81,
-          "position": 2923
-        },
-        "name": "tests\\e2e\\http-flow.test.ts",
-        "start": 71,
-        "startLoc": {
-          "column": 21,
-          "line": 71,
-          "position": 2568
-        }
-      },
-      "format": "typescript",
-      "fragment": "const call = async <T>(method: string, path: string, body?: unknown): Promise<T> => {\n  const response = await fetch(`${base}${path}`, {\n    method,\n    headers: { 'Content-Type': 'application/json' },\n    ...(body === undefined ? {} : { body: JSON.stringify(body) }),\n  });\n  return (await response.json()) as T;\n};\n\n/** Starts a run and reads its stream to the end. */\nconst runScenario = async (scenarioId: string): Promise<RunSummary> => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 11,
-      "secondFile": {
-        "end": 49,
-        "endLoc": {
-          "column": 5,
-          "line": 49,
-          "position": 2024
+          "line": 43,
+          "position": 1941
         },
         "name": "tests\\integration\\cli-http-parity.test.ts",
-        "start": 40,
+        "start": 41,
         "startLoc": {
-          "column": 31,
-          "line": 40,
-          "position": 1722
+          "column": 25,
+          "line": 41,
+          "position": 1831
         }
       },
-      "tokens": 84
+      "tokens": 36
     },
     {
       "firstFile": {
@@ -820,112 +630,36 @@
       "kind": "exact",
       "lines": 6,
       "secondFile": {
-        "end": 69,
+        "end": 70,
         "endLoc": {
           "column": 59,
-          "line": 69,
-          "position": 2600
+          "line": 70,
+          "position": 2743
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 67,
+        "start": 68,
         "startLoc": {
           "column": 35,
-          "line": 67,
-          "position": 2463
+          "line": 68,
+          "position": 2604
         }
       },
       "tokens": 32
     },
     {
       "firstFile": {
-        "end": 25,
-        "endLoc": {
-          "column": 13,
-          "line": 25,
-          "position": 954
-        },
-        "name": "tests\\security\\replay-protection.test.ts",
-        "start": 15,
-        "startLoc": {
-          "column": 44,
-          "line": 15,
-          "position": 646
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const { h, proof } = await presentFresh();\n\n    expect((await h.verifyCredential({ proof, policy })).ok).toBe(true);\n    expect(await h.verifyCredential({ proof, policy })).toEqual({\n      ok: false,\n      error: 'CHALLENGE_ALREADY_USED',\n    });\n  });\n\n  it('rejects a proof replayed at a different verifier', async () => {\n    const h = createHarness();",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 11,
-      "secondFile": {
-        "end": 208,
-        "endLoc": {
-          "column": 13,
-          "line": 208,
-          "position": 8084
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 198,
-        "startLoc": {
-          "column": 68,
-          "line": 198,
-          "position": 7786
-        }
-      },
-      "tokens": 70
-    },
-    {
-      "firstFile": {
-        "end": 45,
-        "endLoc": {
-          "column": 5,
-          "line": 45,
-          "position": 1570
-        },
-        "name": "tests\\security\\replay-protection.test.ts",
-        "start": 37,
-        "startLoc": {
-          "column": 44,
-          "line": 37,
-          "position": 1391
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const { h, proof } = await presentFresh();\n\n    h.clock.advance(5 * 60 * 1000);\n\n    expect(await h.verifyCredential({ proof, policy })).toEqual({\n      ok: false,\n      error: 'CHALLENGE_EXPIRED',\n    });\n  });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 9,
-      "secondFile": {
-        "end": 229,
-        "endLoc": {
-          "column": 5,
-          "line": 229,
-          "position": 8714
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 221,
-        "startLoc": {
-          "column": 68,
-          "line": 221,
-          "position": 8543
-        }
-      },
-      "tokens": 47
-    },
-    {
-      "firstFile": {
-        "end": 61,
+        "end": 31,
         "endLoc": {
           "column": 9,
-          "line": 61,
-          "position": 2066
+          "line": 31,
+          "position": 1191
         },
         "name": "tests\\security\\replay-protection.test.ts",
-        "start": 51,
+        "start": 21,
         "startLoc": {
           "column": 77,
-          "line": 51,
-          "position": 1820
+          "line": 21,
+          "position": 945
         }
       },
       "format": "typescript",
@@ -934,36 +668,36 @@
       "kind": "exact",
       "lines": 11,
       "secondFile": {
-        "end": 248,
+        "end": 214,
         "endLoc": {
           "column": 9,
-          "line": 248,
-          "position": 9347
+          "line": 214,
+          "position": 8581
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 238,
+        "start": 204,
         "startLoc": {
           "column": 91,
-          "line": 238,
-          "position": 9111
+          "line": 204,
+          "position": 8335
         }
       },
       "tokens": 48
     },
     {
       "firstFile": {
-        "end": 67,
+        "end": 37,
         "endLoc": {
           "column": 7,
-          "line": 67,
-          "position": 2297
+          "line": 37,
+          "position": 1422
         },
         "name": "tests\\security\\replay-protection.test.ts",
-        "start": 64,
+        "start": 34,
         "startLoc": {
           "column": 4,
-          "line": 64,
-          "position": 2170
+          "line": 34,
+          "position": 1295
         }
       },
       "format": "typescript",
@@ -972,135 +706,59 @@
       "kind": "exact",
       "lines": 4,
       "secondFile": {
-        "end": 259,
+        "end": 225,
         "endLoc": {
           "column": 9,
-          "line": 259,
-          "position": 9842
+          "line": 225,
+          "position": 9087
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 256,
+        "start": 222,
         "startLoc": {
           "column": 6,
-          "line": 256,
-          "position": 9712
+          "line": 222,
+          "position": 8954
         }
       },
       "tokens": 31
     },
     {
       "firstFile": {
-        "end": 33,
-        "endLoc": {
-          "column": 55,
-          "line": 33,
-          "position": 1558
-        },
-        "name": "tests\\support\\identity-harness.ts",
-        "start": 30,
-        "startLoc": {
-          "column": 35,
-          "line": 30,
-          "position": 1339
-        }
-      },
-      "format": "typescript",
-      "fragment": "export const createLoggedInAlice = async () => {\n  const harness = await createHarnessWithAlice();\n  const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });\n  if (!login.ok) throw new Error('setup login failed');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 84,
-        "endLoc": {
-          "column": 57,
-          "line": 84,
-          "position": 3495
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 81,
-        "startLoc": {
-          "column": 60,
-          "line": 81,
-          "position": 3270
-        }
-      },
-      "tokens": 47
-    },
-    {
-      "firstFile": {
-        "end": 33,
-        "endLoc": {
-          "column": 55,
-          "line": 33,
-          "position": 1558
-        },
-        "name": "tests\\support\\identity-harness.ts",
-        "start": 31,
-        "startLoc": {
-          "column": 47,
-          "line": 31,
-          "position": 1400
-        }
-      },
-      "format": "typescript",
-      "fragment": "  const harness = await createHarnessWithAlice();\n  const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });\n  if (!login.ok) throw new Error('setup login failed');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
         "end": 19,
         "endLoc": {
-          "column": 57,
+          "column": 13,
           "line": 19,
-          "position": 768
+          "position": 752
         },
-        "name": "tests\\unit\\application\\identity-authenticate.test.ts",
-        "start": 17,
+        "name": "tests\\support\\replay-contract.ts",
+        "start": 15,
         "startLoc": {
-          "column": 108,
-          "line": 17,
-          "position": 606
-        }
-      },
-      "tokens": 36
-    },
-    {
-      "firstFile": {
-        "end": 33,
-        "endLoc": {
-          "column": 55,
-          "line": 33,
-          "position": 1558
-        },
-        "name": "tests\\support\\identity-harness.ts",
-        "start": 31,
-        "startLoc": {
-          "column": 8,
-          "line": 31,
-          "position": 1361
+          "column": 57,
+          "line": 15,
+          "position": 592
         }
       },
       "format": "typescript",
-      "fragment": "  const harness = await createHarnessWithAlice();\n  const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });\n  if (!login.ok) throw new Error('setup login failed');",
+      "fragment": "    it('allows a valid proof once and rejects its replay', async () => {\n      const harness = createReplayHarness();\n      const proof = await harness.presentProof(await harness.issueTestCredential());\n\n      expect((await harness.verifyCredential({ proof, policy })).ok).toBe(true);",
       "isNew": false,
       "kind": "exact",
-      "lines": 3,
+      "lines": 5,
       "secondFile": {
-        "end": 46,
+        "end": 30,
         "endLoc": {
-          "column": 57,
-          "line": 46,
-          "position": 1796
+          "column": 13,
+          "line": 30,
+          "position": 1200
         },
-        "name": "tests\\unit\\application\\identity-authenticate.test.ts",
-        "start": 44,
+        "name": "tests\\support\\replay-contract.ts",
+        "start": 26,
         "startLoc": {
-          "column": 4,
-          "line": 44,
-          "position": 1595
+          "column": 67,
+          "line": 26,
+          "position": 1040
         }
       },
-      "tokens": 41
+      "tokens": 31
     },
     {
       "firstFile": {
@@ -1180,94 +838,18 @@
     },
     {
       "firstFile": {
-        "end": 55,
-        "endLoc": {
-          "column": 5,
-          "line": 55,
-          "position": 2109
-        },
-        "name": "tests\\unit\\application\\identity-authenticate.test.ts",
-        "start": 51,
-        "startLoc": {
-          "column": 46,
-          "line": 51,
-          "position": 1980
-        }
-      },
-      "format": "typescript",
-      "fragment": "    await makeLogout(harness)({ refreshToken });\n    expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({ ok: false, error: 'REFRESH_INVALID' });\n  });\n\n  it('is idempotent for a missing token', async () => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 56,
-        "endLoc": {
-          "column": 5,
-          "line": 56,
-          "position": 2266
-        },
-        "name": "tests\\unit\\application\\identity-refresh-session.test.ts",
-        "start": 52,
-        "startLoc": {
-          "column": 86,
-          "line": 52,
-          "position": 2137
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 55,
-        "endLoc": {
-          "column": 5,
-          "line": 55,
-          "position": 2109
-        },
-        "name": "tests\\unit\\application\\identity-authenticate.test.ts",
-        "start": 51,
-        "startLoc": {
-          "column": 46,
-          "line": 51,
-          "position": 1980
-        }
-      },
-      "format": "typescript",
-      "fragment": "    await makeLogout(harness)({ refreshToken });\n    expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({ ok: false, error: 'REFRESH_INVALID' });\n  });\n\n  it('is idempotent for a missing token', async () => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 61,
-        "endLoc": {
-          "column": 5,
-          "line": 61,
-          "position": 2487
-        },
-        "name": "tests\\unit\\application\\identity-refresh-session.test.ts",
-        "start": 57,
-        "startLoc": {
-          "column": 50,
-          "line": 57,
-          "position": 2358
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
         "end": 13,
         "endLoc": {
           "column": 5,
           "line": 13,
-          "position": 489
+          "position": 511
         },
         "name": "tests\\unit\\application\\identity-login.test.ts",
         "start": 6,
         "startLoc": {
           "column": 20,
           "line": 6,
-          "position": 336
+          "position": 351
         }
       },
       "format": "typescript",
@@ -1276,18 +858,18 @@
       "kind": "exact",
       "lines": 8,
       "secondFile": {
-        "end": 18,
+        "end": 24,
         "endLoc": {
           "column": 5,
-          "line": 18,
-          "position": 526
+          "line": 24,
+          "position": 587
         },
         "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 11,
+        "start": 17,
         "startLoc": {
           "column": 29,
-          "line": 11,
-          "position": 373
+          "line": 17,
+          "position": 427
         }
       },
       "tokens": 33
@@ -1298,14 +880,14 @@
         "endLoc": {
           "column": 5,
           "line": 13,
-          "position": 489
+          "position": 511
         },
         "name": "tests\\unit\\application\\identity-login.test.ts",
         "start": 6,
         "startLoc": {
           "column": 20,
           "line": 6,
-          "position": 336
+          "position": 351
         }
       },
       "format": "typescript",
@@ -1314,18 +896,18 @@
       "kind": "exact",
       "lines": 8,
       "secondFile": {
-        "end": 12,
+        "end": 17,
         "endLoc": {
           "column": 5,
-          "line": 12,
-          "position": 473
+          "line": 17,
+          "position": 504
         },
         "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 5,
+        "start": 10,
         "startLoc": {
           "column": 26,
-          "line": 5,
-          "position": 320
+          "line": 10,
+          "position": 344
         }
       },
       "tokens": 33
@@ -1336,14 +918,14 @@
         "endLoc": {
           "column": 5,
           "line": 13,
-          "position": 489
+          "position": 511
         },
         "name": "tests\\unit\\application\\identity-login.test.ts",
         "start": 6,
         "startLoc": {
           "column": 20,
           "line": 6,
-          "position": 336
+          "position": 351
         }
       },
       "format": "typescript",
@@ -1352,18 +934,18 @@
       "kind": "exact",
       "lines": 8,
       "secondFile": {
-        "end": 42,
+        "end": 43,
         "endLoc": {
           "column": 5,
-          "line": 42,
-          "position": 1543
+          "line": 43,
+          "position": 1392
         },
         "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 35,
+        "start": 36,
         "startLoc": {
           "column": 28,
-          "line": 35,
-          "position": 1390
+          "line": 36,
+          "position": 1232
         }
       },
       "tokens": 33
@@ -1372,472 +954,92 @@
       "firstFile": {
         "end": 39,
         "endLoc": {
-          "column": 86,
+          "column": 78,
           "line": 39,
-          "position": 1726
+          "position": 1733
         },
         "name": "tests\\unit\\application\\identity-login.test.ts",
         "start": 37,
         "startLoc": {
           "column": 63,
           "line": 37,
-          "position": 1547
+          "position": 1593
         }
       },
       "format": "typescript",
-      "fragment": "  it('rejects a disabled account even with correct credentials', async () => {\n    const findUser = await harness.users.findCredentialsByUsername('alice');\n    if (findUser === undefined) throw new Error('User with Username alice not found');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 20,
-        "endLoc": {
-          "column": 86,
-          "line": 20,
-          "position": 761
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 18,
-        "startLoc": {
-          "column": 61,
-          "line": 18,
-          "position": 582
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 39,
-        "endLoc": {
-          "column": 86,
-          "line": 39,
-          "position": 1726
-        },
-        "name": "tests\\unit\\application\\identity-login.test.ts",
-        "start": 37,
-        "startLoc": {
-          "column": 63,
-          "line": 37,
-          "position": 1547
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a disabled account even with correct credentials', async () => {\n    const findUser = await harness.users.findCredentialsByUsername('alice');\n    if (findUser === undefined) throw new Error('User with Username alice not found');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 32,
-        "endLoc": {
-          "column": 86,
-          "line": 32,
-          "position": 1324
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 30,
-        "startLoc": {
-          "column": 39,
-          "line": 30,
-          "position": 1145
-        }
-      },
-      "tokens": 32
-    },
-    {
-      "firstFile": {
-        "end": 40,
-        "endLoc": {
-          "column": 88,
-          "line": 40,
-          "position": 1815
-        },
-        "name": "tests\\unit\\application\\identity-login.test.ts",
-        "start": 37,
-        "startLoc": {
-          "column": 63,
-          "line": 37,
-          "position": 1547
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a disabled account even with correct credentials', async () => {\n    const findUser = await harness.users.findCredentialsByUsername('alice');\n    if (findUser === undefined) throw new Error('User with Username alice not found');\n    await harness.users.updateStatus(findUser.user.id, 'disabled', harness.clock.now());",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 52,
-        "endLoc": {
-          "column": 88,
-          "line": 52,
-          "position": 2139
-        },
-        "name": "tests\\unit\\application\\identity-refresh-session.test.ts",
-        "start": 49,
-        "startLoc": {
-          "column": 58,
-          "line": 49,
-          "position": 1871
-        }
-      },
-      "tokens": 56
-    },
-    {
-      "firstFile": {
-        "end": 23,
-        "endLoc": {
-          "column": 22,
-          "line": 23,
-          "position": 871
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 18,
-        "startLoc": {
-          "column": 61,
-          "line": 18,
-          "position": 582
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('changes the password and allows login with the new one', async () => {\n    const findUser = await harness.users.findCredentialsByUsername('alice');\n    if (findUser === undefined) throw new Error('User with Username alice not found');\n    const result = await makeChangePassword(harness)({\n      userId: findUser.user.id,\n      currentPassword: 'correct-horse-battery',",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 35,
-        "endLoc": {
-          "column": 22,
-          "line": 35,
-          "position": 1434
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 30,
-        "startLoc": {
-          "column": 39,
-          "line": 30,
-          "position": 1145
-        }
-      },
-      "tokens": 52
-    },
-    {
-      "firstFile": {
-        "end": 43,
-        "endLoc": {
-          "column": 57,
-          "line": 43,
-          "position": 1796
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 41,
-        "startLoc": {
-          "column": 39,
-          "line": 41,
-          "position": 1621
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('revokes other sessions on change', async () => {\n    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });\n    if (!login.ok) throw new Error('setup login failed');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 26,
-        "endLoc": {
-          "column": 57,
-          "line": 26,
-          "position": 1118
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 24,
-        "startLoc": {
-          "column": 74,
-          "line": 24,
-          "position": 943
-        }
-      },
-      "tokens": 40
-    },
-    {
-      "firstFile": {
-        "end": 44,
-        "endLoc": {
-          "column": 9,
-          "line": 44,
-          "position": 1806
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 41,
-        "startLoc": {
-          "column": 39,
-          "line": 41,
-          "position": 1621
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('revokes other sessions on change', async () => {\n    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });\n    if (!login.ok) throw new Error('setup login failed');\n    const findUser = await harness.users.findCredentialsByUsername('alice');",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 46,
-        "endLoc": {
-          "column": 9,
-          "line": 46,
-          "position": 1776
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 42,
-        "startLoc": {
-          "column": 52,
-          "line": 42,
-          "position": 1590
-        }
-      },
-      "tokens": 41
-    },
-    {
-      "firstFile": {
-        "end": 43,
-        "endLoc": {
-          "column": 57,
-          "line": 43,
-          "position": 1796
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 41,
-        "startLoc": {
-          "column": 39,
-          "line": 41,
-          "position": 1621
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('revokes other sessions on change', async () => {\n    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });\n    if (!login.ok) throw new Error('setup login failed');",
+      "fragment": "  it('rejects a disabled account even with correct credentials', async () => {\n    const userId = await userIdOf(harness);\n    await harness.users.updateStatus(userId, 'disabled', harness.clock.now());",
       "isNew": false,
       "kind": "exact",
       "lines": 3,
       "secondFile": {
         "end": 56,
         "endLoc": {
-          "column": 57,
+          "column": 78,
           "line": 56,
-          "position": 2343
+          "position": 2106
         },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
+        "name": "tests\\unit\\application\\identity-refresh-session.test.ts",
         "start": 54,
         "startLoc": {
-          "column": 78,
+          "column": 58,
           "line": 54,
-          "position": 2168
+          "position": 1966
         }
       },
-      "tokens": 40
+      "tokens": 35
     },
     {
       "firstFile": {
-        "end": 54,
+        "end": 28,
         "endLoc": {
-          "column": 7,
-          "line": 54,
-          "position": 2285
+          "column": 22,
+          "line": 28,
+          "position": 806
         },
         "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 50,
+        "start": 24,
         "startLoc": {
-          "column": 4,
-          "line": 50,
-          "position": 2125
+          "column": 61,
+          "line": 24,
+          "position": 643
         }
       },
       "format": "typescript",
-      "fragment": "    });\n    expect(await makeRefreshSession(harness)({ refreshToken: login.value.refreshToken })).toEqual({\n      ok: false,\n      error: 'REFRESH_INVALID',\n    });",
+      "fragment": "  it('changes the password and allows login with the new one', async () => {\n    const userId = await userIdOf(harness);\n    const result = await makeChangePassword(harness)({\n      userId: userId,\n      currentPassword: 'correct-horse-battery',",
       "isNew": false,
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 90,
+        "end": 39,
         "endLoc": {
-          "column": 7,
-          "line": 90,
-          "position": 3715
+          "column": 22,
+          "line": 39,
+          "position": 1250
         },
         "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 86,
+        "start": 35,
         "startLoc": {
-          "column": 58,
-          "line": 86,
-          "position": 3555
-        }
-      },
-      "tokens": 37
-    },
-    {
-      "firstFile": {
-        "end": 58,
-        "endLoc": {
-          "column": 9,
-          "line": 58,
-          "position": 2306
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 50,
-        "startLoc": {
-          "column": 4,
-          "line": 50,
-          "position": 2125
-        }
-      },
-      "format": "typescript",
-      "fragment": "    });\n    expect(await makeRefreshSession(harness)({ refreshToken: login.value.refreshToken })).toEqual({\n      ok: false,\n      error: 'REFRESH_INVALID',\n    });\n  });\n});\n\ndescribe('makeResetPassword', () => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 9,
-      "secondFile": {
-        "end": 35,
-        "endLoc": {
-          "column": 9,
+          "column": 39,
           "line": 35,
-          "position": 1371
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 27,
-        "startLoc": {
-          "column": 71,
-          "line": 27,
-          "position": 1190
+          "position": 1087
         }
       },
-      "tokens": 45
+      "tokens": 31
     },
     {
       "firstFile": {
-        "end": 55,
+        "end": 69,
         "endLoc": {
-          "column": 5,
-          "line": 55,
-          "position": 2291
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 50,
-        "startLoc": {
-          "column": 5,
-          "line": 50,
-          "position": 2126
-        }
-      },
-      "format": "typescript",
-      "fragment": "    });\n    expect(await makeRefreshSession(harness)({ refreshToken: login.value.refreshToken })).toEqual({\n      ok: false,\n      error: 'REFRESH_INVALID',\n    });\n  });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 52,
-        "endLoc": {
-          "column": 5,
-          "line": 52,
-          "position": 2088
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 47,
-        "startLoc": {
-          "column": 60,
-          "line": 47,
-          "position": 1923
-        }
-      },
-      "tokens": 39
-    },
-    {
-      "firstFile": {
-        "end": 55,
-        "endLoc": {
-          "column": 5,
-          "line": 55,
-          "position": 2291
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 50,
-        "startLoc": {
-          "column": 4,
-          "line": 50,
-          "position": 2125
-        }
-      },
-      "format": "typescript",
-      "fragment": "    });\n    expect(await makeRefreshSession(harness)({ refreshToken: login.value.refreshToken })).toEqual({\n      ok: false,\n      error: 'REFRESH_INVALID',\n    });\n  });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 6,
-      "secondFile": {
-        "end": 63,
-        "endLoc": {
-          "column": 5,
-          "line": 63,
-          "position": 2666
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 58,
-        "startLoc": {
-          "column": 75,
-          "line": 58,
-          "position": 2500
-        }
-      },
-      "tokens": 40
-    },
-    {
-      "firstFile": {
-        "end": 68,
-        "endLoc": {
-          "column": 66,
-          "line": 68,
-          "position": 2833
+          "column": 16,
+          "line": 69,
+          "position": 2439
         },
         "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
         "start": 64,
         "startLoc": {
-          "column": 47,
-          "line": 64,
-          "position": 2683
-        }
-      },
-      "format": "typescript",
-      "fragment": "    expect(await makeRefreshSession(harness)({ refreshToken })).toEqual({\n      ok: false,\n      error: 'REFRESH_INVALID',\n    });\n    expect(await makeLogin(harness)({ username: 'alice', password: 'brand-new-password' })).toMatchObject({ ok: true });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 5,
-      "secondFile": {
-        "end": 91,
-        "endLoc": {
-          "column": 66,
-          "line": 91,
-          "position": 3782
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 87,
-        "startLoc": {
-          "column": 73,
-          "line": 87,
-          "position": 3632
-        }
-      },
-      "tokens": 34
-    },
-    {
-      "firstFile": {
-        "end": 73,
-        "endLoc": {
-          "column": 16,
-          "line": 73,
-          "position": 3006
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 68,
-        "startLoc": {
           "column": 88,
-          "line": 68,
-          "position": 2855
+          "line": 64,
+          "position": 2283
         }
       },
       "format": "typescript",
@@ -1846,135 +1048,21 @@
       "kind": "exact",
       "lines": 6,
       "secondFile": {
-        "end": 96,
+        "end": 88,
         "endLoc": {
           "column": 16,
-          "line": 96,
-          "position": 3958
+          "line": 88,
+          "position": 3202
         },
         "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 91,
+        "start": 83,
         "startLoc": {
           "column": 91,
-          "line": 91,
-          "position": 3807
+          "line": 83,
+          "position": 3046
         }
       },
       "tokens": 35
-    },
-    {
-      "firstFile": {
-        "end": 86,
-        "endLoc": {
-          "column": 9,
-          "line": 86,
-          "position": 3506
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 83,
-        "startLoc": {
-          "column": 33,
-          "line": 83,
-          "position": 3369
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });\n    if (!login.ok) throw new Error('setup login failed');\n\n    await makeRevokeSessions(harness)({ username: 'alice' });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 27,
-        "endLoc": {
-          "column": 9,
-          "line": 27,
-          "position": 1128
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 25,
-        "startLoc": {
-          "column": 33,
-          "line": 25,
-          "position": 992
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 86,
-        "endLoc": {
-          "column": 9,
-          "line": 86,
-          "position": 3506
-        },
-        "name": "tests\\unit\\application\\identity-password-and-sessions.test.ts",
-        "start": 83,
-        "startLoc": {
-          "column": 33,
-          "line": 83,
-          "position": 3369
-        }
-      },
-      "format": "typescript",
-      "fragment": "    const login = await makeLogin(harness)({ username: 'alice', password: 'correct-horse-battery' });\n    if (!login.ok) throw new Error('setup login failed');\n\n    await makeRevokeSessions(harness)({ username: 'alice' });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 57,
-        "endLoc": {
-          "column": 9,
-          "line": 57,
-          "position": 2353
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 55,
-        "startLoc": {
-          "column": 33,
-          "line": 55,
-          "position": 2217
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 54,
-        "endLoc": {
-          "column": 5,
-          "line": 54,
-          "position": 2095
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 47,
-        "startLoc": {
-          "column": 60,
-          "line": 47,
-          "position": 1923
-        }
-      },
-      "format": "typescript",
-      "fragment": "    expect(result.ok && result.value.status).toBe('disabled');\n    expect(await makeRefreshSession(harness)({ refreshToken: login.value.refreshToken })).toEqual({\n      ok: false,\n      error: 'REFRESH_INVALID',\n    });\n  });\n\n  it('re-enabling does not resurrect a session revoked by the earlier disable', async () => {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 8,
-      "secondFile": {
-        "end": 65,
-        "endLoc": {
-          "column": 5,
-          "line": 65,
-          "position": 2673
-        },
-        "name": "tests\\unit\\application\\identity-set-user.test.ts",
-        "start": 58,
-        "startLoc": {
-          "column": 76,
-          "line": 58,
-          "position": 2501
-        }
-      },
-      "tokens": 41
     },
     {
       "firstFile": {
@@ -2568,18 +1656,18 @@
       "kind": "exact",
       "lines": 6,
       "secondFile": {
-        "end": 34,
+        "end": 35,
         "endLoc": {
           "column": 16,
-          "line": 34,
-          "position": 1259
+          "line": 35,
+          "position": 1367
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 29,
+        "start": 30,
         "startLoc": {
           "column": 36,
-          "line": 29,
-          "position": 1114
+          "line": 30,
+          "position": 1217
         }
       },
       "tokens": 34
@@ -2682,18 +1770,18 @@
       "kind": "exact",
       "lines": 9,
       "secondFile": {
-        "end": 60,
+        "end": 61,
         "endLoc": {
           "column": 2,
-          "line": 60,
-          "position": 2197
+          "line": 61,
+          "position": 2331
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 52,
+        "start": 53,
         "startLoc": {
           "column": 16,
-          "line": 52,
-          "position": 1928
+          "line": 53,
+          "position": 2054
         }
       },
       "tokens": 71
@@ -2872,18 +1960,18 @@
       "kind": "exact",
       "lines": 8,
       "secondFile": {
-        "end": 154,
+        "end": 155,
         "endLoc": {
           "column": 7,
-          "line": 154,
-          "position": 6058
+          "line": 155,
+          "position": 6286
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 147,
+        "start": 148,
         "startLoc": {
           "column": 71,
-          "line": 147,
-          "position": 5817
+          "line": 148,
+          "position": 6038
         }
       },
       "tokens": 35
@@ -3004,170 +2092,170 @@
     },
     {
       "firstFile": {
-        "end": 86,
+        "end": 87,
         "endLoc": {
           "column": 9,
-          "line": 86,
-          "position": 3446
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 83,
-        "startLoc": {
-          "column": 84,
-          "line": 83,
-          "position": 3325
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential());\n    const relabelled: Proof = {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 98,
-        "endLoc": {
-          "column": 9,
-          "line": 98,
-          "position": 3915
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 95,
-        "startLoc": {
-          "column": 84,
-          "line": 95,
-          "position": 3794
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 86,
-        "endLoc": {
-          "column": 9,
-          "line": 86,
-          "position": 3446
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 83,
-        "startLoc": {
-          "column": 84,
-          "line": 83,
-          "position": 3325
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential());\n    const relabelled: Proof = {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 132,
-        "endLoc": {
-          "column": 9,
-          "line": 132,
-          "position": 5180
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 129,
-        "startLoc": {
-          "column": 73,
-          "line": 129,
-          "position": 5059
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 86,
-        "endLoc": {
-          "column": 9,
-          "line": 86,
-          "position": 3446
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 83,
-        "startLoc": {
-          "column": 84,
-          "line": 83,
-          "position": 3325
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential());\n    const relabelled: Proof = {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 236,
-        "endLoc": {
-          "column": 9,
-          "line": 236,
-          "position": 8985
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 233,
-        "startLoc": {
-          "column": 65,
-          "line": 233,
-          "position": 8864
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 86,
-        "endLoc": {
-          "column": 9,
-          "line": 86,
-          "position": 3446
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 83,
-        "startLoc": {
-          "column": 84,
-          "line": 83,
-          "position": 3325
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential());\n    const relabelled: Proof = {",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 269,
-        "endLoc": {
-          "column": 9,
-          "line": 269,
-          "position": 10205
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 265,
-        "startLoc": {
-          "column": 80,
-          "line": 265,
-          "position": 10083
-        }
-      },
-      "tokens": 30
-    },
-    {
-      "firstFile": {
-        "end": 91,
-        "endLoc": {
-          "column": 16,
-          "line": 91,
-          "position": 3603
+          "line": 87,
+          "position": 3606
         },
         "name": "tests\\zk\\replay-proof.test.ts",
         "start": 84,
         "startLoc": {
-          "column": 22,
+          "column": 84,
           "line": 84,
-          "position": 3363
+          "position": 3482
+        }
+      },
+      "format": "typescript",
+      "fragment": "  it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential());\n    const relabelled: Proof = {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 4,
+      "secondFile": {
+        "end": 99,
+        "endLoc": {
+          "column": 9,
+          "line": 99,
+          "position": 4087
+        },
+        "name": "tests\\zk\\replay-proof.test.ts",
+        "start": 96,
+        "startLoc": {
+          "column": 84,
+          "line": 96,
+          "position": 3963
+        }
+      },
+      "tokens": 30
+    },
+    {
+      "firstFile": {
+        "end": 87,
+        "endLoc": {
+          "column": 9,
+          "line": 87,
+          "position": 3606
+        },
+        "name": "tests\\zk\\replay-proof.test.ts",
+        "start": 84,
+        "startLoc": {
+          "column": 84,
+          "line": 84,
+          "position": 3482
+        }
+      },
+      "format": "typescript",
+      "fragment": "  it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential());\n    const relabelled: Proof = {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 4,
+      "secondFile": {
+        "end": 133,
+        "endLoc": {
+          "column": 9,
+          "line": 133,
+          "position": 5386
+        },
+        "name": "tests\\zk\\replay-proof.test.ts",
+        "start": 130,
+        "startLoc": {
+          "column": 73,
+          "line": 130,
+          "position": 5262
+        }
+      },
+      "tokens": 30
+    },
+    {
+      "firstFile": {
+        "end": 87,
+        "endLoc": {
+          "column": 9,
+          "line": 87,
+          "position": 3606
+        },
+        "name": "tests\\zk\\replay-proof.test.ts",
+        "start": 84,
+        "startLoc": {
+          "column": 84,
+          "line": 84,
+          "position": 3482
+        }
+      },
+      "format": "typescript",
+      "fragment": "  it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential());\n    const relabelled: Proof = {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 4,
+      "secondFile": {
+        "end": 202,
+        "endLoc": {
+          "column": 9,
+          "line": 202,
+          "position": 8207
+        },
+        "name": "tests\\zk\\replay-proof.test.ts",
+        "start": 199,
+        "startLoc": {
+          "column": 65,
+          "line": 199,
+          "position": 8083
+        }
+      },
+      "tokens": 30
+    },
+    {
+      "firstFile": {
+        "end": 87,
+        "endLoc": {
+          "column": 9,
+          "line": 87,
+          "position": 3606
+        },
+        "name": "tests\\zk\\replay-proof.test.ts",
+        "start": 84,
+        "startLoc": {
+          "column": 84,
+          "line": 84,
+          "position": 3482
+        }
+      },
+      "format": "typescript",
+      "fragment": "  it('rejects a challenge relabelled in the claims (engine level, no domain checks)', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential());\n    const relabelled: Proof = {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 4,
+      "secondFile": {
+        "end": 235,
+        "endLoc": {
+          "column": 9,
+          "line": 235,
+          "position": 9460
+        },
+        "name": "tests\\zk\\replay-proof.test.ts",
+        "start": 231,
+        "startLoc": {
+          "column": 80,
+          "line": 231,
+          "position": 9334
+        }
+      },
+      "tokens": 30
+    },
+    {
+      "firstFile": {
+        "end": 92,
+        "endLoc": {
+          "column": 16,
+          "line": 92,
+          "position": 3768
+        },
+        "name": "tests\\zk\\replay-proof.test.ts",
+        "start": 85,
+        "startLoc": {
+          "column": 22,
+          "line": 85,
+          "position": 3521
         }
       },
       "format": "typescript",
@@ -3176,36 +2264,36 @@
       "kind": "exact",
       "lines": 8,
       "secondFile": {
-        "end": 191,
+        "end": 192,
         "endLoc": {
           "column": 16,
-          "line": 191,
-          "position": 7498
+          "line": 192,
+          "position": 7763
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 184,
+        "start": 185,
         "startLoc": {
           "column": 34,
-          "line": 184,
-          "position": 7258
+          "line": 185,
+          "position": 7516
         }
       },
       "tokens": 48
     },
     {
       "firstFile": {
-        "end": 98,
+        "end": 99,
         "endLoc": {
           "column": 16,
-          "line": 98,
-          "position": 3922
+          "line": 99,
+          "position": 4094
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 95,
+        "start": 96,
         "startLoc": {
           "column": 86,
-          "line": 95,
-          "position": 3796
+          "line": 96,
+          "position": 3965
         }
       },
       "format": "typescript",
@@ -3214,36 +2302,36 @@
       "kind": "exact",
       "lines": 4,
       "secondFile": {
-        "end": 236,
+        "end": 202,
         "endLoc": {
           "column": 16,
-          "line": 236,
-          "position": 8992
+          "line": 202,
+          "position": 8214
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 233,
+        "start": 199,
         "startLoc": {
           "column": 67,
-          "line": 233,
-          "position": 8866
+          "line": 199,
+          "position": 8085
         }
       },
       "tokens": 30
     },
     {
       "firstFile": {
-        "end": 115,
+        "end": 116,
         "endLoc": {
           "column": 9,
-          "line": 115,
-          "position": 4529
+          "line": 116,
+          "position": 4718
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 112,
+        "start": 113,
         "startLoc": {
           "column": 70,
-          "line": 112,
-          "position": 4397
+          "line": 113,
+          "position": 4583
         }
       },
       "format": "typescript",
@@ -3252,74 +2340,36 @@
       "kind": "exact",
       "lines": 4,
       "secondFile": {
-        "end": 167,
+        "end": 168,
         "endLoc": {
           "column": 9,
-          "line": 167,
-          "position": 6643
+          "line": 168,
+          "position": 6884
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 164,
+        "start": 165,
         "startLoc": {
           "column": 92,
-          "line": 164,
-          "position": 6511
+          "line": 165,
+          "position": 6749
         }
       },
       "tokens": 32
     },
     {
       "firstFile": {
-        "end": 114,
-        "endLoc": {
-          "column": 81,
-          "line": 114,
-          "position": 4519
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 112,
-        "startLoc": {
-          "column": 70,
-          "line": 112,
-          "position": 4397
-        }
-      },
-      "format": "typescript",
-      "fragment": "  it('rejects a changed verifier id, in the claims and in the payload', async () => {\n    const h = harness();\n    const proof = await h.presentProof(await h.issueTestCredential(), verifierA);",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 3,
-      "secondFile": {
-        "end": 209,
-        "endLoc": {
-          "column": 81,
-          "line": 209,
-          "position": 8177
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 207,
-        "startLoc": {
-          "column": 55,
-          "line": 207,
-          "position": 8055
-        }
-      },
-      "tokens": 31
-    },
-    {
-      "firstFile": {
-        "end": 144,
+        "end": 145,
         "endLoc": {
           "column": 9,
-          "line": 144,
-          "position": 5637
+          "line": 145,
+          "position": 5855
         },
         "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 140,
+        "start": 141,
         "startLoc": {
           "column": 95,
-          "line": 140,
-          "position": 5477
+          "line": 141,
+          "position": 5691
         }
       },
       "format": "typescript",
@@ -3328,88 +2378,50 @@
       "kind": "exact",
       "lines": 5,
       "secondFile": {
-        "end": 251,
+        "end": 217,
         "endLoc": {
           "column": 9,
-          "line": 251,
-          "position": 9482
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 247,
-        "startLoc": {
-          "column": 60,
-          "line": 247,
-          "position": 9322
-        }
-      },
-      "tokens": 35
-    },
-    {
-      "firstFile": {
-        "end": 178,
-        "endLoc": {
-          "column": 33,
-          "line": 178,
-          "position": 7043
-        },
-        "name": "tests\\zk\\replay-proof.test.ts",
-        "start": 175,
-        "startLoc": {
-          "column": 25,
-          "line": 175,
-          "position": 6923
-        }
-      },
-      "format": "typescript",
-      "fragment": "        proof: relabelled,\n        policy: { verifierId: verifierB, requiredGpaThreshold: gpa(300) },\n      }),\n    ).toEqual({ ok: false, error: 'PROOF_INVALID' });",
-      "isNew": false,
-      "kind": "exact",
-      "lines": 4,
-      "secondFile": {
-        "end": 216,
-        "endLoc": {
-          "column": 33,
-          "line": 216,
-          "position": 8357
+          "line": 217,
+          "position": 8719
         },
         "name": "tests\\zk\\replay-proof.test.ts",
         "start": 213,
         "startLoc": {
-          "column": 13,
+          "column": 60,
           "line": 213,
-          "position": 8237
+          "position": 8555
         }
       },
-      "tokens": 30
+      "tokens": 35
     }
   ],
   "statistics": {
-    "detectionDate": "2026-12-24T02:22:02.565Z",
+    "detectionDate": "2026-12-24T04:16:33.752Z",
     "formats": {
       "typescript": {
-        "clones": 89,
-        "duplicatedLines": 484,
-        "duplicatedTokens": 3423,
-        "lines": 24768,
+        "clones": 63,
+        "duplicatedLines": 340,
+        "duplicatedTokens": 2297,
+        "lines": 24744,
         "newClones": 0,
         "newDuplicatedLines": 0,
-        "percentage": 1.9541343669250648,
-        "percentageTokens": 1.951194486721275,
-        "sources": 395,
-        "tokens": 175431
+        "percentage": 1.3740704817329454,
+        "percentageTokens": 1.313427032466864,
+        "sources": 396,
+        "tokens": 174886
       }
     },
     "total": {
-      "clones": 89,
-      "duplicatedLines": 484,
-      "duplicatedTokens": 3423,
-      "lines": 24768,
+      "clones": 63,
+      "duplicatedLines": 340,
+      "duplicatedTokens": 2297,
+      "lines": 24744,
       "newClones": 0,
       "newDuplicatedLines": 0,
-      "percentage": 1.9541343669250648,
-      "percentageTokens": 1.951194486721275,
-      "sources": 395,
-      "tokens": 175431
+      "percentage": 1.3740704817329454,
+      "percentageTokens": 1.313427032466864,
+      "sources": 396,
+      "tokens": 174886
     }
   }
 }
