@@ -5,24 +5,23 @@ import {
   type Issuer,
   type SignedCredential,
 } from '@zk-credential/core/src/domain/index.js';
-import {
-  createEddsaCredentialSigner,
-  type createSnarkjsProofEngine,
-  issuerVariant,
-} from '@zk-credential/server/src/infrastructure.js';
+import { type createSnarkjsProofEngine, issuerVariant } from '@zk-credential/server/src/infrastructure.js';
+// jscpd:ignore-start
 import { InfrastructureError } from '@zk-credential/shared/src/index.js';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createTestCredential, createTestIssuer, createTrackedZkEngine, useZkLifecycle } from '../support/zk-suite.js';
+import { createTestCredential, createTestIssuer, startEngine, zkLifecycle } from '../support/zk-fixtures.js';
+
+// jscpd:ignore-end
 
 const ISSUER_SECRET = '11'.repeat(32);
 const OTHER_ISSUER_SECRET = '22'.repeat(32);
 const holderPrivateKey = '123';
 
 let issuer: Issuer;
-let signer: Awaited<ReturnType<typeof createEddsaCredentialSigner>>;
+let signer: Awaited<ReturnType<typeof createTestIssuer>>['signer'];
 let engine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let credential: Credential;
-const lifecycle = useZkLifecycle();
+const lifecycle = zkLifecycle();
 
 beforeAll(async () => {
   ({ signer, issuer } = await createTestIssuer('issuer-p1', 'P1 test issuer', ISSUER_SECRET));
@@ -31,12 +30,8 @@ beforeAll(async () => {
     issuerId: issuer.id,
     holderPublicKey: holderPrivateKey,
     fullName: 'P1 Test Student',
-    gpa: 375,
   });
-  engine = await createTrackedZkEngine(lifecycle, {
-    variant: issuerVariant,
-    issuers: { list: async () => [issuer] },
-  });
+  engine = await startEngine(lifecycle, issuerVariant, { list: async () => [issuer] });
 });
 
 const prove = (signedCredential: SignedCredential) =>
@@ -66,7 +61,7 @@ describe('issuer circuit variant', () => {
   });
 
   it('rejects a signature made by a different issuer', async () => {
-    const otherSigner = await createEddsaCredentialSigner(OTHER_ISSUER_SECRET);
+    const { signer: otherSigner } = await createTestIssuer('issuer-other', 'Other test issuer', OTHER_ISSUER_SECRET);
     const signature = await otherSigner.sign(credential);
     await expect(prove({ credential, signature })).rejects.toBeInstanceOf(InfrastructureError);
   });

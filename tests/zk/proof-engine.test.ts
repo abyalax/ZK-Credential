@@ -14,8 +14,15 @@ import { InfrastructureError } from '@zk-credential/shared/src/index.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { testHolderPrivateKey, testHolderPublicKey, testIssuer } from '../support/fakes.js';
 import { createHarness, gpa, verifierA } from '../support/harness.js';
-import { PROOF_INVALID_RESULT, withClaims, withZkPayload, type ZkPayload } from '../support/zk-fixtures.js';
-import { createTrackedZkEngine, useZkLifecycle } from '../support/zk-suite.js';
+import {
+  expectProofInvalid,
+  PROOF_INVALID_RESULT,
+  relabelClaims,
+  startEngine,
+  withZkPayload,
+  type ZkPayload,
+  zkLifecycle,
+} from '../support/zk-fixtures.js';
 
 /**
  * Real Groth16 proofs for the "threshold" circuit variant, driven through the same use cases as the
@@ -25,13 +32,10 @@ import { createTrackedZkEngine, useZkLifecycle } from '../support/zk-suite.js';
 const policy = { verifierId: verifierA, requiredGpaThreshold: gpa(300) };
 
 let engine: SnarkjsProofEngine;
-const lifecycle = useZkLifecycle();
+const lifecycle = zkLifecycle();
 
 beforeAll(async () => {
-  engine = await createTrackedZkEngine(lifecycle, {
-    variant: thresholdVariant,
-    issuers: createStaticIssuerRegistry([testIssuer]),
-  });
+  engine = await startEngine(lifecycle, thresholdVariant, createStaticIssuerRegistry([testIssuer]));
 });
 
 const harness = () => createHarness({ proofEngine: engine });
@@ -88,16 +92,16 @@ describe('forged claims and proofs', () => {
   it('rejects a proof for a lower threshold relabelled as the required one', async () => {
     const h = harness();
     const proof = await h.presentProof(await h.issueTestCredential(300), verifierA, gpa(100));
-    const relabelled = withClaims(proof, { gpaThreshold: gpa(300) });
+    const relabelled = relabelClaims(proof, { gpaThreshold: gpa(300) });
 
     // The domain preconditions pass (claims 300 >= 300); only the engine can catch this.
-    expect(await h.verifyCredential({ proof: relabelled, policy })).toEqual(PROOF_INVALID_RESULT);
+    await expectProofInvalid(h, relabelled);
   });
 
   it('rejects a relabelled proof even when the payload signals are edited to match', async () => {
     const h = harness();
     const proof = await h.presentProof(await h.issueTestCredential(375), verifierA, gpa(100));
-    const forged = withZkPayload(withClaims(proof, { gpaThreshold: gpa(300) }), (payload) => {
+    const forged = withZkPayload({ ...proof, publicSignals: { ...proof.publicSignals, gpaThreshold: gpa(300) } }, (payload) => {
       payload.publicSignals = ['300'];
     });
 
@@ -162,23 +166,19 @@ const expectStillVerifies = async (mutate: (proof: Proof) => Proof) => {
  */
 describe('known gap: claims the threshold circuit does not bind', () => {
   it('still verifies after the challenge claim is swapped', async () => {
-    await expectStillVerifies((proof) => ({
-      ...proof,
-      publicSignals: {
-        ...proof.publicSignals,
+    await expectStillVerifies((proof) =>
+      relabelClaims(proof, {
         challenge: asChallengeValue('another-challenge'),
-      },
-    }));
+      }),
+    );
   });
 
   it('still verifies after the verifier and issuer claims are swapped', async () => {
-    await expectStillVerifies((proof) => ({
-      ...proof,
-      publicSignals: {
-        ...proof.publicSignals,
+    await expectStillVerifies((proof) =>
+      relabelClaims(proof, {
         verifierId: asVerifierId('someone-else'),
         issuerPublicKey: asIssuerPublicKey('rogue-issuer-key'),
-      },
-    }));
+      }),
+    );
   });
 });

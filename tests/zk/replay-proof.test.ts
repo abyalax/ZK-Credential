@@ -15,14 +15,17 @@ import { FORGED_PAYLOAD } from '../support/fakes.js';
 import { createHarness, gpa, verifierA, verifierB } from '../support/harness.js';
 import { describeReplayRejections } from '../support/replay-contract.js';
 import {
+  createTestIssuer,
+  createTrackedZkEngine,
   deterministic,
+  expectProofInvalid,
   PROOF_INVALID_RESULT,
   zkPolicy as policy,
-  withClaims,
+  relabelClaims,
   withZkPayload,
   type ZkPayload,
+  zkLifecycle,
 } from '../support/zk-fixtures.js';
-import { createTestIssuer, createTrackedZkEngine, useZkLifecycle } from '../support/zk-suite.js';
 
 /**
  * Real Groth16 proofs for the "full" circuit variant (P3). Needs `pnpm setup:zk` (run by
@@ -34,7 +37,7 @@ let signer: Awaited<ReturnType<typeof createEddsaCredentialSigner>>;
 let holder: HolderKeyPair;
 let fullEngine: SnarkjsProofEngine;
 let holderEngine: SnarkjsProofEngine;
-const lifecycle = useZkLifecycle();
+const lifecycle = zkLifecycle();
 
 beforeAll(async () => {
   ({ signer, issuer } = await createTestIssuer('issuer-p3', 'P3 test issuer', '11'.repeat(32)));
@@ -44,6 +47,8 @@ beforeAll(async () => {
     createTrackedZkEngine(lifecycle, { variant: holderVariant, issuers }),
     generateHolderKeyPair(deterministic(0x11)),
   ]);
+  lifecycle.track(fullEngine);
+  lifecycle.track(holderEngine);
 });
 
 const harness = (proofEngine: SnarkjsProofEngine = fullEngine) => createHarness({ proofEngine, signer, issuer, holder });
@@ -61,7 +66,7 @@ const otherChallenge = `${'00'.repeat(30)}ab`;
 
 /** Returns the proof with its challenge claim replaced, leaving the payload untouched. */
 const relabelChallenge = (proof: Proof, challenge: string): Proof =>
-  withClaims(proof, { challenge: asChallengeValue(challenge) });
+  relabelClaims(proof, { challenge: asChallengeValue(challenge) });
 
 /** A harness with one credential presented under its own fresh challenge. */
 const presentWithId = async () => {
@@ -99,9 +104,15 @@ describe('full circuit variant: challenge binding is cryptographic', () => {
 
   it('rejects a changed challenge even when the payload signals are edited to match', async () => {
     const { proof } = await presentFresh();
-    const forged = withZkPayload(withClaims(proof, { challenge: asChallengeValue(otherChallenge) }), (payload) => {
-      payload.publicSignals[2] = encodeChallenge(otherChallenge).toString();
-    });
+    const forged = withZkPayload(
+      {
+        ...proof,
+        publicSignals: { ...proof.publicSignals, challenge: asChallengeValue(otherChallenge) },
+      },
+      (payload) => {
+        payload.publicSignals[2] = encodeChallenge(otherChallenge).toString();
+      },
+    );
 
     // Claims and payload now agree, so only the Groth16 check can catch it.
     expect(await fullEngine.verify(forged)).toBe(false);
@@ -109,7 +120,10 @@ describe('full circuit variant: challenge binding is cryptographic', () => {
 
   it('rejects a changed verifier id, in the claims and in the payload', async () => {
     const { proof } = await presentFresh(verifierA);
-    const claimsOnly = withClaims(proof, { verifierId: verifierB });
+    const claimsOnly: Proof = {
+      ...proof,
+      publicSignals: { ...proof.publicSignals, verifierId: verifierB },
+    };
     const consistent = withZkPayload(claimsOnly, (payload) => {
       payload.publicSignals[3] = encodeVerifierId(verifierB).toString();
     });
@@ -122,7 +136,7 @@ describe('full circuit variant: challenge binding is cryptographic', () => {
 describe('full circuit variant: relabelling attacks', () => {
   it('returns false, not an exception, for claims that cannot be encoded', async () => {
     const { proof } = await presentFresh();
-    const malformed = withClaims(proof, { challenge: asChallengeValue('unknown') });
+    const malformed = relabelClaims(proof, { challenge: asChallengeValue('unknown') });
 
     expect(await fullEngine.verify(malformed)).toBe(false);
   });
@@ -130,10 +144,10 @@ describe('full circuit variant: relabelling attacks', () => {
   it('rejects a proof relabelled onto another fresh challenge, and keeps that challenge usable', async () => {
     const { h, credentialId, proof } = await presentWithId();
     const second = await h.issueChallenge({ verifierId: verifierA });
-    const relabelled = withClaims(proof, { challenge: second.value });
+    const relabelled = relabelClaims(proof, { challenge: second.value });
 
     // Domain preconditions pass (registered, unused, unexpired); the circuit binding rejects it.
-    expect(await h.verifyCredential({ proof: relabelled, policy })).toEqual(PROOF_INVALID_RESULT);
+    await expectProofInvalid(h, relabelled);
     const fresh = await h.generateProof({
       credentialId,
       holderPrivateKey: holder.privateKey,
@@ -146,7 +160,7 @@ describe('full circuit variant: relabelling attacks', () => {
   it("rejects a proof for verifier A relabelled for verifier B, even with B's own challenge", async () => {
     const { h, proof } = await presentFresh(verifierA);
     const forB = await h.issueChallenge({ verifierId: verifierB });
-    const relabelled = withClaims(proof, { verifierId: verifierB, challenge: forB.value });
+    const relabelled = relabelClaims(proof, { verifierId: verifierB, challenge: forB.value });
 
     expect(
       await h.verifyCredential({

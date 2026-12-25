@@ -1,3 +1,13 @@
+echo "Hold on checking duplicated codes..."
+if ! pnpm test:duplicates --all; then
+  printf '\n'
+  printf '[HINT] Intentional duplicate imports?\n'
+  printf '       Wrap the repeated import block with:\n'
+  printf '       // jscpd:ignore-start\n'
+  printf '       // jscpd:ignore-end\n'
+  exit 1
+fi
+
 echo "Running unit and integration tests..."
 pnpm test
 

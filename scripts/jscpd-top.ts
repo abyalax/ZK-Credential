@@ -138,8 +138,8 @@ function main(): void {
 
   // Preserve jscpd's exit status, including threshold failures.
   // uncomment this if want to integrate to pre-commit hooks, and remove hardcoded exitCode 0
-  // process.exitCode = scanStatus;
-  process.exitCode = 0;
+  process.exitCode = scanStatus;
+  // process.exitCode = 0;
 }
 
 main();

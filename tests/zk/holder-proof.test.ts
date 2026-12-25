@@ -15,10 +15,18 @@ import {
   holderVariant,
   issuerVariant,
 } from '@zk-credential/server/src/infrastructure.js';
+// jscpd:ignore-start
 import { InfrastructureError } from '@zk-credential/shared/src/index.js';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { deterministic } from '../support/zk-fixtures.js';
-import { createTestCredential, createTestIssuer, createTrackedZkEngine, useZkLifecycle } from '../support/zk-suite.js';
+import {
+  createTestCredential,
+  createTestIssuer,
+  createTrackedZkEngine,
+  deterministic,
+  zkLifecycle,
+} from '../support/zk-fixtures.js';
+
+// jscpd:ignore-end
 
 /**
  * Real Groth16 proofs for the "holder" circuit variant (P2). Needs `pnpm setup:zk` (run by
@@ -31,7 +39,7 @@ let holderEngine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let issuerEngine: Awaited<ReturnType<typeof createSnarkjsProofEngine>>;
 let owner: HolderKeyPair;
 let attacker: HolderKeyPair;
-const lifecycle = useZkLifecycle();
+const lifecycle = zkLifecycle();
 
 beforeAll(async () => {
   ({ signer, issuer } = await createTestIssuer('issuer-p2', 'P2 test issuer', '11'.repeat(32)));
@@ -42,6 +50,8 @@ beforeAll(async () => {
     generateHolderKeyPair(deterministic(0x11)),
     generateHolderKeyPair(deterministic(0x22)),
   ]);
+  lifecycle.track(holderEngine);
+  lifecycle.track(issuerEngine);
 });
 
 const issue = async (holder: HolderKeyPair): Promise<SignedCredential> => {
@@ -50,7 +60,6 @@ const issue = async (holder: HolderKeyPair): Promise<SignedCredential> => {
     issuerId: issuer.id,
     holderPublicKey: holder.publicKey,
     fullName: 'P2 Test Student',
-    gpa: 375,
   });
   return { credential, signature: await signer.sign(credential) };
 };
