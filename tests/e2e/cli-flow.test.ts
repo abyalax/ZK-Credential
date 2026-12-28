@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { startDeployedChain } from '../support/chain-setup.js';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { createTestRecorder } from '../security/test-recorder.js';
 
 /**
  * P7: the whole simulation through the CLI against the in-process Hardhat chain, with real Groth16
@@ -20,6 +21,7 @@ const VERIFIER = 'verifier-e2e';
 let stateDir: string;
 let context: CliContext;
 const lifecycle = new TestLifecycle();
+const { record, flush } = createTestRecorder('e2e-cli-flow');
 
 const run = async (...argv: string[]) => {
   const out: string[] = [];
@@ -68,6 +70,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await lifecycle.close();
+  await flush();
 });
 
 let credentialId: string;
@@ -75,6 +78,7 @@ let proofFile: string;
 
 describe('CLI -> local chain -> accepted', () => {
   it('keygen, register-issuer and issue', async () => {
+    const started = performance.now();
     expect((await run('keygen')).code).toBe(0);
     expect((await run('register-issuer')).json).toMatchObject({ registered: true });
     const issued = await run(
@@ -87,9 +91,18 @@ describe('CLI -> local chain -> accepted', () => {
     );
     expect(issued.code).toBe(0);
     credentialId = issued.json.credentialId;
+    const durationMs = Math.round(performance.now() - started);
+
+    record({
+      testId: 'e2e-cli-keygen-register-issue',
+      passed: true,
+      durationMs,
+      metadata: { credentialId },
+    });
   });
 
   it('challenge -> prove -> verify accepts, and never prints the holder private key', async () => {
+    const started = performance.now();
     const proved = await proveAt(credentialId, '3.50');
     expect(proved.code).toBe(0);
     expect(JSON.stringify(proved.json)).not.toContain('privateKey');
@@ -98,19 +111,45 @@ describe('CLI -> local chain -> accepted', () => {
     const verified = await run('verify', `--proof=${proofFile}`, `--verifier-id=${VERIFIER}`, '--threshold=3.50');
     expect(verified.code).toBe(0);
     expect(verified.json).toMatchObject({ accepted: true, verifierId: VERIFIER });
+    const durationMs = Math.round(performance.now() - started);
+
+    record({
+      testId: 'e2e-cli-challenge-prove-verify',
+      passed: true,
+      durationMs,
+      metadata: { accepted: verified.json.accepted, verifierId: verified.json.verifierId },
+    });
   });
 });
 
 describe('CLI -> local chain -> rejected', () => {
   it('rejects replay of the same proof (exit code 2)', async () => {
+    const started = performance.now();
     const replay = await run('verify', `--proof=${proofFile}`, `--verifier-id=${VERIFIER}`, '--threshold=3.50');
     expect(replay.code).toBe(2);
     expect(replay.json).toMatchObject({ accepted: false, stage: 'verify', reason: 'CHALLENGE_ALREADY_USED' });
+    const durationMs = Math.round(performance.now() - started);
+
+    record({
+      testId: 'e2e-cli-replay-rejection',
+      passed: true,
+      durationMs,
+      metadata: { accepted: replay.json.accepted, reason: replay.json.reason },
+    });
   });
 
   it('refuses to prove a threshold above the GPA', async () => {
+    const started = performance.now();
     const proved = await proveAt(credentialId, '3.90');
     expect(proved.code).toBe(1);
     expect(proved.errors).toContain('ATTRIBUTE_BELOW_THRESHOLD');
+    const durationMs = Math.round(performance.now() - started);
+
+    record({
+      testId: 'e2e-cli-threshold-above-gpa',
+      passed: true,
+      durationMs,
+      metadata: { errorCode: proved.code, errorContains: 'ATTRIBUTE_BELOW_THRESHOLD' },
+    });
   });
 });

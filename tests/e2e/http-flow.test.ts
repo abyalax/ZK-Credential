@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startDeployedChain } from '../support/chain-setup.js';
 import { httpJson, startLoopbackServer } from '../support/http-client.js';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { createTestRecorder } from '../security/test-recorder.js';
 
 /**
  * U1: the simulation server end to end, with real Groth16 proofs and the in-process Hardhat chain, as
@@ -24,6 +25,7 @@ import { TestLifecycle } from '../support/lifecycle.js';
 let container: Container;
 let base: string;
 const lifecycle = new TestLifecycle();
+const { record, flush } = createTestRecorder('e2e-http-flow');
 
 beforeAll(async () => {
   const { chain, walletClient, deployed } = await startDeployedChain(lifecycle);
@@ -57,6 +59,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await lifecycle.close();
+  await flush();
 });
 
 function call<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -76,6 +79,7 @@ type Envelope<T> = { ok: true; value: T } | { ok: false; error: string };
 
 describe('role endpoints with real proofs', () => {
   it('issues, challenges, proves and verifies; the replay is rejected', async () => {
+    const started = performance.now();
     expect(await call('GET', '/api/issuer')).toMatchObject({ registered: true });
     const issued = await call<Envelope<{ id: string }>>('POST', '/api/issuer/credentials', {
       studentNumber: '2210001',
@@ -98,10 +102,23 @@ describe('role endpoints with real proofs', () => {
     if (!proof.ok) throw new Error(proof.error);
 
     const body = { proof: proof.value, verifierId: 'verifier-e2e', requiredThreshold: 300 };
-    expect(await call('POST', '/api/verifier/verifications', body)).toMatchObject({ accepted: true, reason: 'ACCEPTED' });
-    expect(await call('POST', '/api/verifier/verifications', body)).toMatchObject({
+    const firstVerify = await call('POST', '/api/verifier/verifications', body);
+    expect(firstVerify).toMatchObject({ accepted: true, reason: 'ACCEPTED' });
+    const secondVerify = await call('POST', '/api/verifier/verifications', body);
+    expect(secondVerify).toMatchObject({
       accepted: false,
       reason: 'CHALLENGE_ALREADY_USED',
+    });
+    const durationMs = Math.round(performance.now() - started);
+
+    record({
+      testId: 'e2e-http-role-endpoints',
+      passed: true,
+      durationMs,
+      metadata: {
+        firstVerification: firstVerify,
+        secondVerification: secondVerify,
+      },
     });
   });
 });
@@ -116,6 +133,16 @@ describe('simulation runs with real proofs: same outcome as P5 on B4', () => {
     ['proof-bytes-tampered', 'PROOF_INVALID'],
     ['challenge-expired', 'CHALLENGE_EXPIRED'],
   ])('%s -> %s', async (scenarioId, reason) => {
-    expect((await runScenario(scenarioId)).outcome.reason).toBe(reason);
+    const started = performance.now();
+    const result = await runScenario(scenarioId);
+    expect(result.outcome.reason).toBe(reason);
+    const durationMs = Math.round(performance.now() - started);
+
+    record({
+      testId: `e2e-http-simulation-${scenarioId}`,
+      passed: true,
+      durationMs,
+      metadata: { scenarioId, expectedReason: reason, actualReason: result.outcome.reason },
+    });
   });
 });

@@ -1,0 +1,52 @@
+{
+  "testSuite": "e2e-cli-flow",
+  "generatedAt": "2026-12-28T13:54:23.444Z",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "testId": "e2e-cli-keygen-register-issue",
+      "status": "passed",
+      "durationMs": 3971,
+      "metadata": {
+        "credentialId": "515c776ac8b068b6550b9e3c6bb77107"
+      }
+    },
+    {
+      "testId": "e2e-cli-challenge-prove-verify",
+      "status": "passed",
+      "durationMs": 5771,
+      "metadata": {
+        "accepted": true,
+        "verifierId": "verifier-e2e"
+      }
+    },
+    {
+      "testId": "e2e-cli-replay-rejection",
+      "status": "passed",
+      "durationMs": 1561,
+      "metadata": {
+        "accepted": false,
+        "reason": "CHALLENGE_ALREADY_USED"
+      }
+    },
+    {
+      "testId": "e2e-cli-threshold-above-gpa",
+      "status": "passed",
+      "durationMs": 3401,
+      "metadata": {
+        "errorCode": 1,
+        "errorContains": "ATTRIBUTE_BELOW_THRESHOLD"
+      }
+    }
+  ]
+}

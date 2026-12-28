@@ -19,7 +19,7 @@ import type { Address } from 'viem';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createHarness } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
-import { type TestResult, writeTestResults } from '../support/report/index.js';
+import { createTestRecorder } from '../security/test-recorder.js';
 import { deterministic, zkPolicy as policy } from '../support/zk-fixtures.js';
 import { deployVerifierWithRegistry } from './support/deploy-verifier.js';
 import { type LocalChain, startLocalChain } from './support/local-chain.js';
@@ -36,7 +36,7 @@ let snarkjsEngine: SnarkjsProofEngine;
 let proof: Proof;
 let args: VerifyCredentialArgs;
 const lifecycle = new TestLifecycle();
-const testResults: TestResult[] = [];
+const { record, flush } = createTestRecorder('chain-credential-verifier');
 
 beforeAll(async () => {
   signer = await createEddsaCredentialSigner('22'.repeat(32));
@@ -55,8 +55,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await lifecycle.close();
-  // Write test results to files
-  await writeTestResults('chain-credential-verifier', testResults);
+  await flush();
 });
 
 interface Setup {
@@ -122,9 +121,9 @@ describe('CredentialVerifier: honest flow - basic verification', () => {
     const durationMs = Math.round(performance.now() - started);
     const passed = result === true;
 
-    testResults.push({
+    record({
       testId: 'chain-valid-proof-registered-issuer',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Expected true, got ${result}`,
       metadata: { result },
@@ -151,9 +150,9 @@ describe('CredentialVerifier: honest flow - public signal order', () => {
       positions.length === expectedPositions.length && positions.every((p, i) => (p as bigint) === expectedPositions[i]);
     const passed = positionsMatch && args.pubSignals[0] === issuerHash && gpaThreshold === 300n;
 
-    testResults.push({
+    record({
       testId: 'chain-public-signal-order',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : 'Public signal order mismatch',
       metadata: {
@@ -179,9 +178,9 @@ describe('CredentialVerifier: honest flow - domain integration', () => {
     const durationMs = Math.round(performance.now() - started);
     const passed = result.ok === true;
 
-    testResults.push({
+    record({
       testId: 'chain-domain-flow',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : result.error,
       metadata: { result },
@@ -206,9 +205,9 @@ describe('CredentialVerifier: rejections - unregistered issuer', () => {
     const durationMs = Math.round(performance.now() - started);
     const passed = reverted && engineResult === false;
 
-    testResults.push({
+    record({
       testId: 'chain-unregistered-issuer-revert',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Reverted: ${reverted}, Engine verify: ${engineResult}`,
       metadata: { reverted, engineResult },
@@ -226,9 +225,9 @@ describe('CredentialVerifier: rejections - unregistered issuer', () => {
     const durationMs = Math.round(performance.now() - started);
     const passed = result.ok === false && (!result.ok ? result.error === 'PROOF_INVALID' : false);
 
-    testResults.push({
+    record({
       testId: 'chain-unregistered-issuer-domain-flow',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : !result.ok ? result.error : 'Expected error',
       metadata: { result },
@@ -249,9 +248,9 @@ describe('CredentialVerifier: rejections - tampered proofs', () => {
     const durationMs = Math.round(performance.now() - started);
     const passed = result === false;
 
-    testResults.push({
+    record({
       testId: 'chain-tampered-proof-point',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Expected false, got ${result}`,
       metadata: { result },
@@ -272,9 +271,9 @@ describe('CredentialVerifier: rejections - tampered signals', () => {
     const result = await callVerify(withSignal(index, value));
     const durationMs = Math.round(performance.now() - started);
     const passed = result === false;
-    testResults.push({
+    record({
       testId: `chain-tampered-signal-${_name}`,
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Expected false, got ${result}`,
       metadata: { signalName: _name, index, value, result },
@@ -290,9 +289,9 @@ describe('CredentialVerifier: rejections - tampered signals', () => {
     const result = await callVerify(withSignal(0, await issuerKeyHash(otherKey)));
     const durationMs = Math.round(performance.now() - started);
     const passed = result === false;
-    testResults.push({
+    record({
       testId: 'chain-swapped-issuer-signal',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Expected false, got ${result}`,
       metadata: { result },
@@ -306,9 +305,9 @@ describe('CredentialVerifier: rejections - tampered signals', () => {
     const result = await callVerify(withSignal(3, args.pubSignals[3] + BN254_FIELD_ORDER));
     const durationMs = Math.round(performance.now() - started);
     const passed = result === false;
-    testResults.push({
+    record({
       testId: 'chain-signal-outside-field',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Expected false, got ${result}`,
       metadata: { result },
@@ -352,9 +351,9 @@ describe('IssuerRegistry - owner access control', () => {
     const durationMs = Math.round(performance.now() - started);
     const passed = reverted && isTrusted === false && contractOwner === owner;
 
-    testResults.push({
+    record({
       testId: 'chain-registry-owner-only',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Reverted: ${reverted}, isTrusted: ${isTrusted}, owner: ${contractOwner}`,
       metadata: { reverted, isTrusted, contractOwner: (contractOwner as bigint).toString() },
@@ -398,9 +397,9 @@ describe('IssuerRegistry - duplicate prevention', () => {
     const durationMs = Math.round(performance.now() - started);
     const passed = rejected && logs.length === 1 && logArgs?.publicKeyHash === expectedHash;
 
-    testResults.push({
+    record({
       testId: 'chain-registry-duplicate-rejection',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Rejected: ${rejected}, logs: ${logs.length}`,
       metadata: {
@@ -424,9 +423,9 @@ describe('IssuerRegistry - trust reporting', () => {
     const durationMs = Math.round(performance.now() - started);
     const passed = result.length === 1 && result[0]?.id === issuer.id && result[0]?.name === issuer.name;
 
-    testResults.push({
+    record({
       testId: 'chain-registry-list',
-      status: passed ? 'passed' : 'failed',
+      passed,
       durationMs,
       error: passed ? undefined : `Expected [issuer], got ${JSON.stringify(result)}`,
       metadata: { result: result.map((r) => ({ id: r.id, name: r.name })) },
