@@ -91,7 +91,7 @@ interface ExecutePlanParams {
   plan: InterleavedPlan;
   warmup: number;
   log: (message: string) => void;
-  run?: (id: string, runs: number, warmup: number, allowFeatures: boolean) => Promise<WorkerResult>,
+  run?: (id: string, runs: number, warmup: number, allowFeatures: boolean) => Promise<WorkerResult>;
   allowFeatures?: boolean;
 }
 

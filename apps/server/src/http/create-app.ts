@@ -68,9 +68,7 @@ export const createApp = async ({ services, features, logger = consoleLogger, id
 
     // Auth public routes (login, refresh, logout) - no authentication required
     const identity = services.identity;
-    const authRouter = await gate(features, 'auth', () =>
-      authRoutes({ ...services, identity }, cookieConfig, csrfConfig),
-    );
+    const authRouter = await gate(features, 'auth', () => authRoutes({ ...services, identity }, cookieConfig, csrfConfig));
     api.use('/auth', authRouter);
 
     // CSRF guard for unsafe methods

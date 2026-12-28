@@ -11,10 +11,10 @@ import {
 import { createApp } from '@zk-credential/server/src/http/index.js';
 import { createInMemoryCredentialRepository } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createTestRecorder } from '../security/test-recorder.js';
 import { startDeployedChain } from '../support/chain-setup.js';
 import { httpJson, startLoopbackServer } from '../support/http-client.js';
 import { TestLifecycle } from '../support/lifecycle.js';
-import { createTestRecorder } from '../security/test-recorder.js';
 
 /**
  * U1: the simulation server end to end, with real Groth16 proofs and the in-process Hardhat chain, as

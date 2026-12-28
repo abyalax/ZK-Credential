@@ -17,9 +17,9 @@ import {
 } from '@zk-credential/server/src/infrastructure.js';
 import type { Address } from 'viem';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createTestRecorder } from '../security/test-recorder.js';
 import { createHarness } from '../support/harness.js';
 import { TestLifecycle } from '../support/lifecycle.js';
-import { createTestRecorder } from '../security/test-recorder.js';
 import { deterministic, zkPolicy as policy } from '../support/zk-fixtures.js';
 import { deployVerifierWithRegistry } from './support/deploy-verifier.js';
 import { type LocalChain, startLocalChain } from './support/local-chain.js';

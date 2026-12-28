@@ -225,7 +225,7 @@ const main = async (): Promise<void> => {
   const ids = resolveConfigurations(options.requested);
 
   const plan = planRounds(ids, options.runs, options.rounds, options.seed);
-  const results = await executePlan({plan, warmup: options.warmup, log, allowFeatures: options.allowFeatures});
+  const results = await executePlan({ plan, warmup: options.warmup, log, allowFeatures: options.allowFeatures });
 
   const { gas, mode } = await resolveGasReport(process.argv.slice(2));
   const summary = buildSummary(results, gas);

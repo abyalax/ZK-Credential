@@ -208,9 +208,7 @@ function setupProofFixture(reporter: Reporter): ProofFixture {
 
 function itAcceptsTheHonestProof(fixture: ProofFixture, reporter: Reporter): void {
   it('accepts the unmodified proof (the mutants are not rejected for an unrelated reason)', async () => {
-    const { result, durationMs } = await measureExecution(() =>
-      verifyHonestProof(fixture.ctx, fixture.honest),
-    );
+    const { result, durationMs } = await measureExecution(() => verifyHonestProof(fixture.ctx, fixture.honest));
 
     reporter.record({
       testId: 'honest-proof-accepted',
@@ -227,9 +225,7 @@ function itAcceptsTheHonestProof(fixture: ProofFixture, reporter: Reporter): voi
 function itRejectsEveryMutant(fixture: ProofFixture, reporter: Reporter): void {
   it('rejects every single-element mutant of the proof and its public signals', async () => {
     const all = mutants(fixture.honest);
-    const { result: accepted, durationMs } = await measureExecution(() =>
-      verifyMutants(fixture.ctx, fixture.honest, all),
-    );
+    const { result: accepted, durationMs } = await measureExecution(() => verifyMutants(fixture.ctx, fixture.honest, all));
 
     reporter.record({
       testId: 'all-mutants-rejected',
@@ -251,9 +247,7 @@ function itRejectsEveryMutant(fixture: ProofFixture, reporter: Reporter): void {
 
 function itRejectsWrongClaims(fixture: ProofFixture, reporter: Reporter): void {
   it('rejects the same proof presented with a different claim', async () => {
-    const { result: allRejected, durationMs } = await measureExecution(() =>
-      verifyWrongClaims(fixture.ctx, fixture.honest),
-    );
+    const { result: allRejected, durationMs } = await measureExecution(() => verifyWrongClaims(fixture.ctx, fixture.honest));
 
     reporter.record({
       testId: 'wrong-claims-rejected',

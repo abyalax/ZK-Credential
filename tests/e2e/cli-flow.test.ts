@@ -6,10 +6,9 @@ import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.
 import { createContainer, loadConfig } from '@zk-credential/server/src/composition/index.js';
 import { createFileChallengeStore, createFileCredentialRepository } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { createTestRecorder } from '../security/test-recorder.js';
 import { startDeployedChain } from '../support/chain-setup.js';
 import { TestLifecycle } from '../support/lifecycle.js';
-import { createTestRecorder } from '../security/test-recorder.js';
 
 /**
  * P7: the whole simulation through the CLI against the in-process Hardhat chain, with real Groth16

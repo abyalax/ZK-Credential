@@ -13,12 +13,13 @@
  *
  * All credentials are automatically written to .env
  */
+
+import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile, unlink } from 'node:fs/promises';
 import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
 import { PID_FILE, startChainNode } from './utils/chain-node.js';
 import { runMain } from './utils/run-main.js';
-import { spawn, type ChildProcess } from 'node:child_process';
 
 /**
  * Run a command and wait for it to complete
@@ -81,23 +82,23 @@ async function stopNode(): Promise<void> {
 }
 
 async function startHardHatNodeInBackground(nodeChild: ReturnType<typeof spawn> | null = null) {
-    console.log('Step 1: Starting Hardhat node...');
-    nodeChild = await startChainNode();
-    console.log(`Hardhat node started with PID ${nodeChild.pid}`);
-    // Wait for node to be ready
-    console.log('Waiting for node to start...');
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+  console.log('Step 1: Starting Hardhat node...');
+  nodeChild = await startChainNode();
+  console.log(`Hardhat node started with PID ${nodeChild.pid}`);
+  // Wait for node to be ready
+  console.log('Waiting for node to start...');
+  await new Promise((resolve) => setTimeout(resolve, 5000));
 }
 
 const main = async (): Promise<void> => {
   console.log(' Full Automated Setup \n');
 
-  const nodeChild: ChildProcess  | null = null;
+  const nodeChild: ChildProcess | null = null;
 
   try {
     await stopNode();
     // Step 1: Start Hardhat node in background (non-detached to show logs)
-    await startHardHatNodeInBackground(nodeChild)
+    await startHardHatNodeInBackground(nodeChild);
 
     // Step 2: ZK setup
     console.log('\nStep 2: Running ZK setup...');
