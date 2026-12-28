@@ -1,9 +1,0 @@
-test_id,status,duration_ms,error,metadata
-e2e-http-role-endpoints,passed,1219,,{"firstVerification":{"accepted":true,"stage":"verify","reason":"ACCEPTED","durationMs":6},"secondVerification":{"accepted":false,"stage":"verify","reason":"CHALLENGE_ALREADY_USED","durationMs":0}}
-e2e-http-simulation-valid-accepted,passed,579,,{"scenarioId":"valid-accepted","expectedReason":"ACCEPTED","actualReason":"ACCEPTED"}
-e2e-http-simulation-holder-without-key,passed,92,,{"scenarioId":"holder-without-key","expectedReason":"PROVE_FAILED","actualReason":"PROVE_FAILED"}
-e2e-http-simulation-gpa-below-threshold,passed,27,,{"scenarioId":"gpa-below-threshold","expectedReason":"PROVE_FAILED","actualReason":"PROVE_FAILED"}
-e2e-http-simulation-replay-same-proof,passed,556,,{"scenarioId":"replay-same-proof","expectedReason":"CHALLENGE_ALREADY_USED","actualReason":"CHALLENGE_ALREADY_USED"}
-e2e-http-simulation-replay-relabelled-challenge,passed,559,,{"scenarioId":"replay-relabelled-challenge","expectedReason":"PROOF_INVALID","actualReason":"PROOF_INVALID"}
-e2e-http-simulation-proof-bytes-tampered,passed,607,,{"scenarioId":"proof-bytes-tampered","expectedReason":"PROOF_INVALID","actualReason":"PROOF_INVALID"}
-e2e-http-simulation-challenge-expired,passed,596,,{"scenarioId":"challenge-expired","expectedReason":"CHALLENGE_EXPIRED","actualReason":"CHALLENGE_EXPIRED"}

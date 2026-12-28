@@ -3,6 +3,9 @@
  * proofs, then writes structured results to experiments/results/.
  *
  * Usage: pnpm experiment:p5 [variant ...]   (needs `pnpm setup:zk`; the script runs it first)
+ *
+ * Valid variants: threshold, issuer, holder, full, SD
+ * If no variant is specified, runs all configurations.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

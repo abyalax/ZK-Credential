@@ -1,0 +1,17 @@
+test_id,status,duration_ms,error,metadata
+deployment-IssuerRegistry,passed,,,{"contract":"IssuerRegistry","gasUsed":154329,"creationBytes":518}
+deployment-Groth16Verifier,passed,,,{"contract":"Groth16Verifier","gasUsed":406940,"creationBytes":1665}
+deployment-CredentialVerifier,passed,,,{"contract":"CredentialVerifier","gasUsed":257588,"creationBytes":1128}
+add-issuer-1,passed,,,{"issuerIndex":1,"gasUsed":45388}
+add-issuer-2,passed,,,{"issuerIndex":2,"gasUsed":45388}
+add-issuer-3,passed,,,{"issuerIndex":3,"gasUsed":45376}
+add-issuer-4,passed,,,{"issuerIndex":4,"gasUsed":45388}
+add-issuer-5,passed,,,{"issuerIndex":5,"gasUsed":45388}
+add-issuer-6,passed,,,{"issuerIndex":6,"gasUsed":45388}
+add-issuer-7,passed,,,{"issuerIndex":7,"gasUsed":45388}
+add-issuer-8,passed,,,{"issuerIndex":8,"gasUsed":45388}
+add-issuer-9,passed,,,{"issuerIndex":9,"gasUsed":45388}
+add-issuer-10,passed,,,{"issuerIndex":10,"gasUsed":45388}
+deployment-total,passed,,,{"totalGas":818857}
+add-issuer-first,passed,,,{"gasUsed":45388}
+add-issuer-mean-after-first,passed,,,{"gasUsed":45387}

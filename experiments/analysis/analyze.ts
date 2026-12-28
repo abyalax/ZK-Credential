@@ -2,17 +2,19 @@
  * P6.3: turns experiments/results/p6-benchmark.json into tables (Markdown, CSV) and bar charts
  * (SVG) for the RQ4 and RQ5 chapters.
  *
- * Usage: pnpm experiment:p6:analyze [--file=p6-benchmark.json|p6-benchmark-nogas.json] [--timestamp=2024-01-15-143022] [--cross-profile]
+ * Usage: pnpm experiment:p6:analyze [--file=p6-benchmark.json|p6-benchmark-nogas.json] [--timestamp=2024-01-15-143022] [--featured]
  *
- * If --timestamp is not provided, the script will automatically use the latest timestamp folder.
- * --cross-profile allows comparing results with different feature profiles (otherwise rejected).
+ * If --timestamp is not provided, the script will automatically use the latest timestamp folder
+ * with a matching profile (core for default, any profile for --featured).
+ * By default, only analyzes results with core profile.
+ * --featured allows analyzing results with any feature profile.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
 import type { Summary } from '../benchmarks/stats.js';
 import type { WorkerResult } from '../benchmarks/worker.js';
-import { findLatestTimestamp } from '../results-utils.js';
+import { findLatestTimestampWithProfile } from '../results-utils.js';
 import { buildSignificance, buildStability, significanceCsv, significanceMarkdown, stabilityCsv } from './significance.js';
 
 const RESULTS_DIR = join(REPOSITORY_ROOT, 'experiments', 'results');
@@ -350,21 +352,28 @@ const main = async (): Promise<void> => {
   const args = process.argv.slice(2);
   const fileArg = args.find((arg) => arg.startsWith('--file='))?.split('=')[1] ?? 'p6-benchmark.json';
   let timestampArg = args.find((arg) => arg.startsWith('--timestamp='))?.split('=')[1];
-  const crossProfile = args.includes('--cross-profile');
+  const featured = args.includes('--featured');
 
-  // If no timestamp provided, try to find the latest one
+  // If no timestamp provided, try to find the latest one with matching profile
   if (!timestampArg) {
-    timestampArg = await findLatestTimestamp(REPOSITORY_ROOT);
+    const gasFolder = fileArg.includes('-nogas') ? 'no-gas' : 'gas';
+    timestampArg = await findLatestTimestampWithProfile(REPOSITORY_ROOT, gasFolder, fileArg, featured);
+    if (!timestampArg) {
+      const profileType = featured ? 'any profile' : 'core profile';
+      throw new Error(
+        `No benchmark file found with ${profileType} in any timestamp folder. Run a benchmark with the appropriate profile first, or use --featured to analyze non-core profiles.`,
+      );
+    }
   }
 
   const report = await loadReport(fileArg, timestampArg);
 
-  // G3: Reject non-core profile unless --cross-profile is provided
-  if (!(crossProfile || isCoreProfile(report))) {
+  // By default, reject non-core profile unless --featured is provided
+  if (!(featured || isCoreProfile(report))) {
     const profile = profileOf(report);
     const enabled = report.environment.features?.enabled?.join(', ') ?? 'unknown';
     throw new Error(
-      `CROSS_PROFILE_REJECTED: report has profile "${profile}" with enabled features: ${enabled}. Use --cross-profile to allow analysis of non-core profiles.`,
+      `FEATURED_REQUIRED: report has profile "${profile}" with enabled features: ${enabled}. Use --featured to allow analysis of non-core profiles.`,
     );
   }
 

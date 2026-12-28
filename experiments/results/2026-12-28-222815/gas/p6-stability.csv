@@ -1,0 +1,13 @@
+configuration,metric,n,median_ms,p95_ms,lag1_autocorrelation,half_shift,unstable
+B4,prove,30,445.26,472.34,0.255,0.014,false
+B4,verify,30,8.00,11.14,0.279,-0.017,false
+SD,prove,30,0.05,0.07,0.134,-0.086,false
+SD,verify,30,0.20,0.25,0.425,0.023,false
+B2,prove,30,431.90,462.80,0.276,0.032,false
+B2,verify,30,8.06,10.24,0.304,-0.021,false
+B3,prove,30,451.03,492.65,0.360,0.041,false
+B3,verify,30,8.08,10.72,0.297,-0.015,false
+B1,prove,30,42.14,47.38,0.180,0.001,false
+B1,verify,30,10.13,12.64,-0.087,-0.123,false
+A,prove,30,0.01,0.07,0.009,-0.258,true
+A,verify,30,17.95,18.92,0.145,0.006,false

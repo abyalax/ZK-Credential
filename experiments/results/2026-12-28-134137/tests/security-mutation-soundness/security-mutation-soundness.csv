@@ -1,4 +1,0 @@
-test_id,status,duration_ms,error,metadata
-honest-proof-accepted,passed,424,,{"variant":"full"}
-all-mutants-rejected,passed,199,,{"variant":"full","totalMutants":44,"acceptedMutants":0,"acceptedMutantNames":[]}
-wrong-claims-rejected,passed,0,,{"variant":"full","totalWrongClaims":2}

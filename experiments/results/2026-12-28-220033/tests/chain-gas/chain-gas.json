@@ -1,0 +1,183 @@
+{
+  "testSuite": "chain-gas",
+  "generatedAt": "2026-12-28T15:00:33.813Z",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "summary": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "testId": "deployment-IssuerRegistry",
+      "status": "passed",
+      "metadata": {
+        "contract": "IssuerRegistry",
+        "gasUsed": 154329,
+        "creationBytes": 518
+      }
+    },
+    {
+      "testId": "deployment-Groth16Verifier",
+      "status": "passed",
+      "metadata": {
+        "contract": "Groth16Verifier",
+        "gasUsed": 406940,
+        "creationBytes": 1665
+      }
+    },
+    {
+      "testId": "deployment-CredentialVerifier",
+      "status": "passed",
+      "metadata": {
+        "contract": "CredentialVerifier",
+        "gasUsed": 257588,
+        "creationBytes": 1128
+      }
+    },
+    {
+      "testId": "add-issuer-1",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 1,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-2",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 2,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-3",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 3,
+        "gasUsed": 45376
+      }
+    },
+    {
+      "testId": "add-issuer-4",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 4,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-5",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 5,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-6",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 6,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-7",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 7,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-8",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 8,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-9",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 9,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-10",
+      "status": "passed",
+      "metadata": {
+        "issuerIndex": 10,
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "deployment-total",
+      "status": "passed",
+      "metadata": {
+        "totalGas": 818857
+      }
+    },
+    {
+      "testId": "add-issuer-first",
+      "status": "passed",
+      "metadata": {
+        "gasUsed": 45388
+      }
+    },
+    {
+      "testId": "add-issuer-mean-after-first",
+      "status": "passed",
+      "metadata": {
+        "gasUsed": 45387
+      }
+    }
+  ],
+  "metadata": {
+    "issuerCount": 10,
+    "network": "hardhat-in-process",
+    "deployments": [
+      {
+        "contract": "IssuerRegistry",
+        "gasUsed": 154329,
+        "creationBytes": 518
+      },
+      {
+        "contract": "Groth16Verifier",
+        "gasUsed": 406940,
+        "creationBytes": 1665
+      },
+      {
+        "contract": "CredentialVerifier",
+        "gasUsed": 257588,
+        "creationBytes": 1128
+      }
+    ],
+    "deploymentTotal": 818857,
+    "addIssuer": {
+      "perIssuer": [
+        45388,
+        45388,
+        45376,
+        45388,
+        45388,
+        45388,
+        45388,
+        45388,
+        45388,
+        45388
+      ],
+      "first": 45388,
+      "meanAfterFirst": 45387
+    }
+  }
+}

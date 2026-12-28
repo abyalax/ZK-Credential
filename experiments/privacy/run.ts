@@ -5,7 +5,8 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { generateTimestamp } from '../results-utils.js';
+import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
+import { generateTimestamp, resolvePrivacyPath } from '../results-utils.js';
 import { type LeakageRow, measurePolicy, POLICY_GRID } from './leakage.js';
 
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -51,13 +52,25 @@ const markdown = (rows: readonly LeakageRow[]): string =>
 
 const main = async (): Promise<void> => {
   const rows = POLICY_GRID.map(measurePolicy);
-  const dir = join(import.meta.dirname, '..', 'results', generateTimestamp(), 'privacy');
-  await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, 'p10-threshold-leakage.csv'), `${header.join(',')}\n${rows.map(csvRow).join('\n')}\n`);
-  await writeFile(join(dir, 'p10-threshold-leakage.json'), `${JSON.stringify(rows, null, 2)}\n`);
-  await writeFile(join(dir, 'p10-threshold-leakage.md'), `${markdown(rows)}\n`);
+  const timestamp = generateTimestamp();
+  const resultsDir = resolvePrivacyPath(REPOSITORY_ROOT, timestamp);
+  await mkdir(resultsDir, { recursive: true });
+
+  const report = {
+    experiment: 'P10 threshold-leakage analysis',
+    generatedAt: new Date().toISOString(),
+    environment: { node: process.version, platform: process.platform, arch: process.arch },
+    results: rows,
+  };
+
+  await Promise.all([
+    writeFile(join(resultsDir, 'p10-threshold-leakage.json'), `${JSON.stringify(report, null, 2)}\n`),
+    writeFile(join(resultsDir, 'p10-threshold-leakage.csv'), `${header.join(',')}\n${rows.map(csvRow).join('\n')}\n`),
+    writeFile(join(resultsDir, 'p10-threshold-leakage.md'), `${markdown(rows)}\n`),
+  ]);
+
   console.log(markdown(rows));
-  console.log(`\nWrote results to ${dir}`);
+  console.log(`\nWrote experiments/results/${timestamp}/privacy/p10-threshold-leakage.*`);
 };
 
 await main();

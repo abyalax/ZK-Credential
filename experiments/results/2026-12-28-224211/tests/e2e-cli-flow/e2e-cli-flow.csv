@@ -1,0 +1,5 @@
+test_id,status,duration_ms,error,metadata
+e2e-cli-keygen-register-issue,passed,3964,,{"credentialId":"0d7ef7c1f2cf7c8acdcd06b65cf5124a"}
+e2e-cli-challenge-prove-verify,passed,5699,,{"accepted":true,"verifierId":"verifier-e2e"}
+e2e-cli-replay-rejection,passed,1307,,{"accepted":false,"reason":"CHALLENGE_ALREADY_USED"}
+e2e-cli-threshold-above-gpa,passed,2655,,{"errorCode":1,"errorContains":"ATTRIBUTE_BELOW_THRESHOLD"}

@@ -1,0 +1,13 @@
+metric,step,family,median_delta_ms,ci95_lo,ci95_hi,p_value,p_holm,cliffs_delta,magnitude,distinguishable,reliable
+prove,B1 -> B2,ablation,398.42,392.43,410.61,3.020e-11,9.060e-11,1.000,large,true,true
+prove,B2 -> B3,ablation,6.81,-7.63,16.89,0.07013,0.1403,0.273,small,false,true
+prove,B3 -> B4,ablation,-0.26,-9.25,9.13,0.9234,0.9234,-0.016,negligible,false,true
+prove,B1 -> B4,context,404.97,400.51,412.41,3.020e-11,3.020e-11,1.000,large,true,true
+prove,A -> B4,context,448.08,444.09,455.46,3.018e-11,3.018e-11,1.000,large,true,true
+prove,SD -> B4,context,448.04,444.05,455.42,3.018e-11,3.018e-11,1.000,large,true,true
+verify,B1 -> B2,ablation,-1.94,-2.81,-0.49,0.0002254,0.0006762,-0.556,large,true,true
+verify,B2 -> B3,ablation,0.03,-0.40,0.53,0.3555,0.7109,0.140,negligible,false,true
+verify,B3 -> B4,ablation,0.24,-0.27,0.55,0.4290,0.7109,0.120,negligible,false,true
+verify,B1 -> B4,context,-1.67,-2.51,-0.26,0.01564,0.01564,-0.364,medium,true,true
+verify,A -> B4,context,-9.66,-9.95,-9.33,3.020e-11,3.020e-11,-1.000,large,true,true
+verify,SD -> B4,context,8.08,7.87,8.37,3.020e-11,3.020e-11,1.000,large,true,true

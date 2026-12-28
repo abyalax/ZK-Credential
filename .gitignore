@@ -24,6 +24,7 @@ sonar-report.log
 .temp/
 temp/
 tmp/
+temp
 
 # Editor / IDE temporary files
 *~
@@ -56,3 +57,6 @@ contracts/src/generated/
 contracts/deployments/
 
 docs/visualization/index.html
+
+# Python tooling (Slither via uv)
+.venv/

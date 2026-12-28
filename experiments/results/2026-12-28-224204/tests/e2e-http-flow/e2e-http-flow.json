@@ -1,0 +1,106 @@
+{
+  "testSuite": "e2e-http-flow",
+  "generatedAt": "2026-12-28T15:42:04.058Z",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "testId": "e2e-http-role-endpoints",
+      "status": "passed",
+      "durationMs": 1221,
+      "metadata": {
+        "firstVerification": {
+          "accepted": true,
+          "stage": "verify",
+          "reason": "ACCEPTED",
+          "durationMs": 5
+        },
+        "secondVerification": {
+          "accepted": false,
+          "stage": "verify",
+          "reason": "CHALLENGE_ALREADY_USED",
+          "durationMs": 1
+        }
+      }
+    },
+    {
+      "testId": "e2e-http-simulation-valid-accepted",
+      "status": "passed",
+      "durationMs": 575,
+      "metadata": {
+        "scenarioId": "valid-accepted",
+        "expectedReason": "ACCEPTED",
+        "actualReason": "ACCEPTED"
+      }
+    },
+    {
+      "testId": "e2e-http-simulation-holder-without-key",
+      "status": "passed",
+      "durationMs": 91,
+      "metadata": {
+        "scenarioId": "holder-without-key",
+        "expectedReason": "PROVE_FAILED",
+        "actualReason": "PROVE_FAILED"
+      }
+    },
+    {
+      "testId": "e2e-http-simulation-gpa-below-threshold",
+      "status": "passed",
+      "durationMs": 29,
+      "metadata": {
+        "scenarioId": "gpa-below-threshold",
+        "expectedReason": "PROVE_FAILED",
+        "actualReason": "PROVE_FAILED"
+      }
+    },
+    {
+      "testId": "e2e-http-simulation-replay-same-proof",
+      "status": "passed",
+      "durationMs": 585,
+      "metadata": {
+        "scenarioId": "replay-same-proof",
+        "expectedReason": "CHALLENGE_ALREADY_USED",
+        "actualReason": "CHALLENGE_ALREADY_USED"
+      }
+    },
+    {
+      "testId": "e2e-http-simulation-replay-relabelled-challenge",
+      "status": "passed",
+      "durationMs": 609,
+      "metadata": {
+        "scenarioId": "replay-relabelled-challenge",
+        "expectedReason": "PROOF_INVALID",
+        "actualReason": "PROOF_INVALID"
+      }
+    },
+    {
+      "testId": "e2e-http-simulation-proof-bytes-tampered",
+      "status": "passed",
+      "durationMs": 548,
+      "metadata": {
+        "scenarioId": "proof-bytes-tampered",
+        "expectedReason": "PROOF_INVALID",
+        "actualReason": "PROOF_INVALID"
+      }
+    },
+    {
+      "testId": "e2e-http-simulation-challenge-expired",
+      "status": "passed",
+      "durationMs": 533,
+      "metadata": {
+        "scenarioId": "challenge-expired",
+        "expectedReason": "CHALLENGE_EXPIRED",
+        "actualReason": "CHALLENGE_EXPIRED"
+      }
+    }
+  ]
+}

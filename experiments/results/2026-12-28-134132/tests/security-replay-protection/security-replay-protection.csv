@@ -1,4 +1,0 @@
-test_id,status,duration_ms,error,metadata
-replay-protection-single-use,passed,3,,{"firstVerification":{"ok":true,"value":{"issuerId":"issuer-1","verifierId":"verifier-a","gpaThreshold":300,"verifiedAt":1700000000000}},"secondVerification":{"ok":false,"error":"CHALLENGE_ALREADY_USED"}}
-replay-protection-failed-proof-no-consume,passed,0,,{"firstVerification":{"ok":false,"error":"PROOF_INVALID"},"secondVerification":{"ok":true,"value":{"issuerId":"issuer-1","verifierId":"verifier-a","gpaThreshold":300,"verifiedAt":1700000000000}}}
-replay-protection-unknown-challenge,passed,0,,{"verification":{"ok":false,"error":"CHALLENGE_UNKNOWN"}}

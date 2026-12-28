@@ -1,7 +1,7 @@
 /**
  * Utilities for organizing experiment results by timestamp and gas mode.
  */
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { byNewest } from '@zk-credential/shared/src/utilities/by-newest.js';
 
@@ -38,6 +38,14 @@ export const resolveScenariosPath = (repositoryRoot: string, timestamp: string):
 };
 
 /**
+ * Resolves the results directory path for privacy experiments.
+ * Structure: experiments/results/{timestamp}/privacy/
+ */
+export const resolvePrivacyPath = (repositoryRoot: string, timestamp: string): string => {
+  return `${repositoryRoot}/experiments/results/${timestamp}/privacy`;
+};
+
+/**
  * Finds the latest timestamp folder in the results directory.
  * Returns undefined if no timestamp folders exist.
  */
@@ -51,4 +59,83 @@ export const findLatestTimestamp = async (repositoryRoot: string): Promise<strin
       .sort(byNewest);
     return timestampFolders[0];
   } catch {}
+};
+
+/**
+ * Finds the latest timestamp folder that contains a specific file in a subdirectory.
+ * @param repositoryRoot - The repository root directory
+ * @param subfolder - The subfolder to check (e.g., 'gas', 'no-gas', 'privacy', 'scenarios')
+ * @param filename - The filename to look for
+ * Returns undefined if no matching timestamp folder exists.
+ */
+export const findLatestTimestampWithFile = async (
+  repositoryRoot: string,
+  subfolder: string,
+  filename: string,
+): Promise<string | undefined> => {
+  const resultsDir = join(repositoryRoot, 'experiments', 'results');
+  try {
+    const entries = await readdir(resultsDir, { withFileTypes: true });
+    const timestampFolders = entries
+      .filter((entry) => entry.isDirectory() && /^\d{4}-\d{2}-\d{2}-\d{6}$/.test(entry.name))
+      .map((entry) => entry.name)
+      .sort(byNewest);
+
+    for (const timestamp of timestampFolders) {
+      const filePath = join(resultsDir, timestamp, subfolder, filename);
+      try {
+        await readFile(filePath, 'utf8');
+        return timestamp;
+      } catch {
+        // File doesn't exist in this timestamp, continue to next
+      }
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Finds the latest timestamp folder that contains a specific file with a matching profile.
+ * @param repositoryRoot - The repository root directory
+ * @param subfolder - The subfolder to check (e.g., 'gas', 'no-gas')
+ * @param filename - The filename to look for
+ * @param featured - If true, accepts any profile. If false, only accepts core profile.
+ * Returns undefined if no matching timestamp folder exists.
+ */
+export const findLatestTimestampWithProfile = async (
+  repositoryRoot: string,
+  subfolder: string,
+  filename: string,
+  featured: boolean,
+): Promise<string | undefined> => {
+  const resultsDir = join(repositoryRoot, 'experiments', 'results');
+  try {
+    const entries = await readdir(resultsDir, { withFileTypes: true });
+    const timestampFolders = entries
+      .filter((entry) => entry.isDirectory() && /^\d{4}-\d{2}-\d{2}-\d{6}$/.test(entry.name))
+      .map((entry) => entry.name)
+      .sort(byNewest);
+
+    for (const timestamp of timestampFolders) {
+      const filePath = join(resultsDir, timestamp, subfolder, filename);
+      try {
+        const content = await readFile(filePath, 'utf8');
+        const report = JSON.parse(content) as { environment?: { features?: { profile?: string } } };
+        const profile = report.environment?.features?.profile ?? 'core';
+        const isCore = profile === 'core';
+
+        // If featured mode, accept any profile. If not featured, only accept core.
+        if (featured || isCore) {
+          return timestamp;
+        }
+      } catch {
+        // File doesn't exist or can't be parsed, continue to next
+      }
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
 };

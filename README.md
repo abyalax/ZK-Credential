@@ -116,6 +116,23 @@ Commands are documented in [docs/command/cli.md](docs/command/cli.md).
 | `pnpm lint` / `pnpm format`     | Biome check / check with fixes                                   |
 | `pnpm build`                    | Compile `src/` to `dist/`                                        |
 
+## Static analysis (Slither)
+
+Slither analyzes `contracts/src` through a Python environment managed by uv (`pyproject.toml`).
+
+```bash
+pnpm slither:setup   # once: installs solc 0.8.24 for Slither
+pnpm slither         # writes report/slither-report.json; fails on high-impact findings
+```
+
+## On-chain gas
+
+```bash
+pnpm experiment:chain-gas --issuers=10
+```
+
+Measures the one-time deployment gas of `IssuerRegistry`, `Groth16Verifier` and `CredentialVerifier`, and the gas of each `addIssuer` call, from real receipts on the in-process Hardhat network. Results are saved to `experiments/results/chain-gas-<timestamp>.json`.
+
 ## Layout
 
 See [docs/architecture/overview.md](docs/architecture/overview.md). The protocol and encodings are in
