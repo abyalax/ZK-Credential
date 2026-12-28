@@ -2,7 +2,7 @@ import type { Proof, VerificationPolicy } from '@zk-credential/core/src/domain/i
 import { afterAll, describe, expect, it } from 'vitest';
 import { FORGED_PAYLOAD } from './fakes.js';
 import type { createHarness } from './harness.js';
-import { writeTestResults, type TestResult } from './test-results.js';
+import { type TestResult, writeTestResults } from './report/index.js';
 
 type ReplayHarness = ReturnType<typeof createHarness>;
 
@@ -99,7 +99,7 @@ const testUnknownChallengeRejection = async (
     testId: 'replay-protection-unknown-challenge',
     status: passed ? 'passed' : 'failed',
     durationMs,
-    error: passed ? undefined : (!result.ok ? result.error : 'Expected error'),
+    error: passed ? undefined : !result.ok ? result.error : 'Expected error',
     metadata: {
       verification: result,
     },

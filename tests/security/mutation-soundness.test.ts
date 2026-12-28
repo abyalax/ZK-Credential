@@ -3,7 +3,8 @@ import { BN254_FIELD_ORDER } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createScenarioContext, prepareAttempt, type ScenarioContext } from '../../experiments/scenarios/context.js';
 import { TestLifecycle } from '../support/lifecycle.js';
-import { writeTestResults, type TestResult } from '../support/test-results.js';
+import { createTestRecorder } from './test-recorder.js';
+import { measureExecution } from './timed-execution.js';
 
 /**
  * Systematic mutation of one honest proof of the proposed model. The attack catalogue lists attacks
@@ -89,116 +90,188 @@ const mutants = (honest: Proof): Mutant[] => {
   const payload = JSON.parse(honest.payload) as Payload;
   const proofMutants = proofElements(payload).flatMap((element): Mutant[] => [
     { name: `${element.name} + 1`, apply: (proof) => rewrite(proof, (p) => element.write(p, plusOne(element.read(p)))) },
-    // Setting an element to zero is not necessarily a mutation: Groth16 proof
-    // encodings include coordinates that can already be zero (including the
-    // final pi_b row). Move it by one in the other direction so every case
-    // actually changes exactly one coordinate.
+    // Moving by one ensures the coordinate changes even when its original value is zero.
     { name: `${element.name} - 1`, apply: (proof) => rewrite(proof, (p) => element.write(p, minusOne(element.read(p)))) },
   ]);
   const structural: Mutant[] = [
     { name: 'extra public signal appended', apply: (proof) => rewrite(proof, (p) => p.publicSignals.push('1')) },
     { name: 'first public signal dropped', apply: (proof) => rewrite(proof, (p) => p.publicSignals.shift()) },
   ];
+
   return [...proofMutants, ...signalMutants(payload.publicSignals.length), ...structural];
 };
 
-describe('mutation soundness of the proposed model (full circuit)', () => {
-  let ctx: ScenarioContext;
-  let honest: Proof;
-  const testResults: TestResult[] = [];
+const SUITE_NAME = 'security-mutation-soundness';
+const VARIANT = 'full' as const;
+
+/**
+ * Creates an honest proof for mutation testing.
+ */
+const createHonestProof = async (ctx: ScenarioContext): Promise<Proof> => {
+  const prepared = await prepareAttempt(ctx);
+
+  if (!prepared.proof) {
+    throw new Error('honest proof could not be generated');
+  }
+
+  return prepared.proof;
+};
+
+/**
+ * Verifies that the original proof is accepted.
+ */
+const verifyHonestProof = async (ctx: ScenarioContext, proof: Proof): Promise<boolean> => ctx.engine.verify(proof);
+
+/**
+ * Verifies every generated mutant and returns the names of accepted mutants.
+ */
+const verifyMutants = async (ctx: ScenarioContext, proof: Proof, all: Mutant[]): Promise<string[]> => {
+  const accepted: string[] = [];
+
+  for (const mutant of all) {
+    const verdict = await ctx.engine.verify(mutant.apply(proof)).catch(() => false);
+
+    if (verdict) {
+      accepted.push(mutant.name);
+    }
+  }
+
+  return accepted;
+};
+
+/**
+ * Creates proofs with modified claims and checks whether all are rejected.
+ */
+const verifyWrongClaims = async (ctx: ScenarioContext, proof: Proof): Promise<boolean> => {
+  const wrongClaims: Proof[] = [
+    {
+      ...proof,
+      publicSignals: {
+        ...proof.publicSignals,
+        gpaThreshold: (Number(proof.publicSignals.gpaThreshold) + 1) as never,
+      },
+    },
+    {
+      ...proof,
+      publicSignals: {
+        ...proof.publicSignals,
+        verifierId: 'someone-else' as never,
+      },
+    },
+  ];
+
+  for (const forged of wrongClaims) {
+    const accepted = await ctx.engine.verify(forged).catch(() => false);
+
+    if (accepted) return false;
+  }
+
+  return true;
+};
+
+/**
+ * Verifies that the generated mutant catalogue contains distinct entries.
+ */
+const verifyMutantCatalogue = (all: Mutant[]): void => {
+  expect(all.length).toBeGreaterThan(0);
+  expect(new Set(all.map(({ name }) => name)).size).toBe(all.length);
+};
+
+// Import tetap sama seperti file asli.
+
+interface ProofFixture {
+  ctx: ScenarioContext;
+  honest: Proof;
+}
+
+type Reporter = ReturnType<typeof createTestRecorder>;
+
+// Isi fixture baru tersedia setelah beforeAll jalan, jadi akses lewat
+// fixture.ctx / fixture.honest di dalam `it`, jangan di-destructure di luar.
+function setupProofFixture(reporter: Reporter): ProofFixture {
+  const fixture = {} as ProofFixture;
   const lifecycle = new TestLifecycle();
 
   beforeAll(async () => {
-    ctx = await createScenarioContext('full');
-    lifecycle.track(ctx);
-    const prepared = await prepareAttempt(ctx);
-    if (!prepared.proof) throw new Error('honest proof could not be generated');
-    honest = prepared.proof;
+    fixture.ctx = await createScenarioContext(VARIANT);
+    lifecycle.track(fixture.ctx);
+    fixture.honest = await createHonestProof(fixture.ctx);
   });
 
   afterAll(async () => {
     await lifecycle.close();
-    // Write test results to files
-    await writeTestResults('security-mutation-soundness', testResults);
+    await reporter.flush();
   });
 
-  it('accepts the unmodified proof (the mutants are not rejected for an unrelated reason)', async () => {
-    const started = performance.now();
-    const result = await ctx.engine.verify(honest);
-    const durationMs = Math.round(performance.now() - started);
-    const passed = result === true;
+  return fixture;
+}
 
-    testResults.push({
+function itAcceptsTheHonestProof(fixture: ProofFixture, reporter: Reporter): void {
+  it('accepts the unmodified proof (the mutants are not rejected for an unrelated reason)', async () => {
+    const { result, durationMs } = await measureExecution(() =>
+      verifyHonestProof(fixture.ctx, fixture.honest),
+    );
+
+    reporter.record({
       testId: 'honest-proof-accepted',
-      status: passed ? 'passed' : 'failed',
+      passed: result === true,
       durationMs,
-      error: passed ? undefined : 'Expected honest proof to be accepted',
-      metadata: { variant: 'full' },
+      error: 'Expected honest proof to be accepted',
+      metadata: { variant: VARIANT },
     });
 
     expect(result).toBe(true);
   });
+}
 
+function itRejectsEveryMutant(fixture: ProofFixture, reporter: Reporter): void {
   it('rejects every single-element mutant of the proof and its public signals', async () => {
-    const started = performance.now();
-    const accepted: string[] = [];
-    const all = mutants(honest);
-    for (const mutant of all) {
-      const verdict = await ctx.engine.verify(mutant.apply(honest)).catch(() => false);
-      if (verdict) accepted.push(mutant.name);
-    }
-    const durationMs = Math.round(performance.now() - started);
-    const passed = accepted.length === 0;
+    const all = mutants(fixture.honest);
+    const { result: accepted, durationMs } = await measureExecution(() =>
+      verifyMutants(fixture.ctx, fixture.honest, all),
+    );
 
-    testResults.push({
+    reporter.record({
       testId: 'all-mutants-rejected',
-      status: passed ? 'passed' : 'failed',
+      passed: accepted.length === 0,
       durationMs,
-      error: passed ? undefined : `Accepted mutants: ${accepted.join(', ')}`,
+      error: `Accepted mutants: ${accepted.join(', ')}`,
       metadata: {
-        variant: 'full',
+        variant: VARIANT,
         totalMutants: all.length,
         acceptedMutants: accepted.length,
         acceptedMutantNames: accepted,
       },
     });
 
-    // The exhaustive catalogue is derived from the current proof and public-signal
-    // layout, so its size changes when the circuit layout changes. Guard that each
-    // generated case is distinct instead of pinning it to an obsolete fixed count.
-    expect(all.length).toBeGreaterThan(0);
-    expect(new Set(all.map(({ name }) => name)).size).toBe(all.length);
+    verifyMutantCatalogue(all);
     expect(accepted).toEqual([]);
   });
+}
 
+function itRejectsWrongClaims(fixture: ProofFixture, reporter: Reporter): void {
   it('rejects the same proof presented with a different claim', async () => {
-    const started = performance.now();
-    const wrongClaims: Proof[] = [
-      {
-        ...honest,
-        publicSignals: { ...honest.publicSignals, gpaThreshold: (Number(honest.publicSignals.gpaThreshold) + 1) as never },
-      },
-      { ...honest, publicSignals: { ...honest.publicSignals, verifierId: 'someone-else' as never } },
-    ];
-    let allRejected = true;
-    for (const forged of wrongClaims) {
-      const result = await ctx.engine.verify(forged).catch(() => false);
-      if (result) allRejected = false;
-    }
-    const durationMs = Math.round(performance.now() - started);
-    const passed = allRejected;
+    const { result: allRejected, durationMs } = await measureExecution(() =>
+      verifyWrongClaims(fixture.ctx, fixture.honest),
+    );
 
-    testResults.push({
+    reporter.record({
       testId: 'wrong-claims-rejected',
-      status: passed ? 'passed' : 'failed',
+      passed: allRejected,
       durationMs,
-      error: passed ? undefined : 'Some wrong claims were accepted',
-      metadata: {
-        variant: 'full',
-        totalWrongClaims: wrongClaims.length,
-      },
+      error: 'Some wrong claims were accepted',
+      metadata: { variant: VARIANT, totalWrongClaims: 2 },
     });
 
-    for (const forged of wrongClaims) expect(await ctx.engine.verify(forged).catch(() => false)).toBe(false);
+    expect(allRejected).toBe(true);
   });
+}
+
+describe('mutation soundness of the proposed model (full circuit)', () => {
+  const reporter = createTestRecorder(SUITE_NAME);
+  const fixture = setupProofFixture(reporter);
+
+  itAcceptsTheHonestProof(fixture, reporter);
+  itRejectsEveryMutant(fixture, reporter);
+  itRejectsWrongClaims(fixture, reporter);
 });

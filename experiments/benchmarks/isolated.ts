@@ -87,18 +87,25 @@ export const planRounds = (ids: readonly string[], runs: number, rounds: number,
   };
 };
 
+interface ExecutePlanParams {
+  plan: InterleavedPlan;
+  warmup: number;
+  log: (message: string) => void;
+  run?: (id: string, runs: number, warmup: number, allowFeatures: boolean) => Promise<WorkerResult>,
+  allowFeatures?: boolean;
+}
+
 /**
  * Executes the plan one process at a time. Because every round visits every configuration in a
  * shuffled order, a slow phase of the machine hits all configurations alike instead of one block.
  */
-// biome-ignore lint/complexity/useMaxParams: Acceptable for this use case
-export const executePlan = async (
-  plan: InterleavedPlan,
-  warmup: number,
-  log: (message: string) => void,
-  run: (id: string, runs: number, warmup: number, allowFeatures: boolean) => Promise<WorkerResult> = runIsolated,
+export const executePlan = async ({
+  plan,
+  warmup,
+  log,
+  run = runIsolated,
   allowFeatures = false,
-): Promise<WorkerResult[]> => {
+}: ExecutePlanParams): Promise<WorkerResult[]> => {
   const byConfiguration = new Map<string, WorkerResult[]>();
 
   const processRound = async (round: number, ids: readonly string[]): Promise<void> => {

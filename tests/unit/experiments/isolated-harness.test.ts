@@ -44,11 +44,11 @@ describe('interleaved benchmark plan', () => {
     let maxActive = 0;
     const visited: string[] = [];
     const plan = planRounds(['A', 'B1', 'B2'], 4, 2, 3);
-    const results = await executePlan(
+    const results = await executePlan({
       plan,
-      1,
-      () => undefined,
-      async (id, runs, _warmup, _allowFeatures) => {
+      warmup: 1,
+      log: () => undefined,
+      run: async (id, runs, _warmup, _allowFeatures) => {
         active += 1;
         maxActive = Math.max(maxActive, active);
         visited.push(id);
@@ -56,7 +56,7 @@ describe('interleaved benchmark plan', () => {
         active -= 1;
         return result(id, runs, 1, 100);
       },
-    );
+    });
     expect(maxActive).toBe(1);
     expect(visited).toHaveLength(6);
     expect(results.map((item) => item.configuration).sort()).toEqual(['A', 'B1', 'B2']);

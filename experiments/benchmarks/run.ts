@@ -124,79 +124,99 @@ const buildReport = (reportParams: {
   raw: reportParams.results,
 });
 
-// biome-ignore lint/complexity/noExcessiveLinesPerFunction: <>
+type BenchmarkReport = ReturnType<typeof buildReport>;
+type BenchmarkSummary = ReturnType<typeof buildSummary>;
+
+const SUMMARY_HEADERS = [
+  'configuration',
+  'constraints',
+  'proof_bytes',
+  'payload_bytes',
+  'peak_rss_mb',
+  'prove_mean_ms',
+  'prove_median_ms',
+  'prove_std_ms',
+  'verify_mean_ms',
+  'verify_median_ms',
+  'verify_std_ms',
+  'gas',
+  'issue_mean_ms',
+  'issue_median_ms',
+  'attributes_revealed',
+];
+
+const RAW_HEADERS = ['configuration', 'run', 'round', 'issue_ms', 'prove_ms', 'verify_ms'];
+
+const getFileSuffix = (report: BenchmarkReport): string => (report.mode === 'no-gas' ? '-nogas' : '');
+
+const getGasFolder = (report: BenchmarkReport): string => (report.mode === 'no-gas' ? 'no-gas' : 'gas');
+
+const buildReportJson = (report: BenchmarkReport): string => `${JSON.stringify(report, null, 2)}\n`;
+
+const buildSummaryCsv = (summary: BenchmarkSummary): string =>
+  csv(
+    SUMMARY_HEADERS,
+    summary.map((row) => [
+      row.configuration,
+      row.constraints ?? '',
+      row.proofBytes,
+      row.payloadBytes,
+      row.peakRssMb,
+      round(row.prove.mean),
+      round(row.prove.median),
+      round(row.prove.std),
+      round(row.verify.mean),
+      round(row.verify.median),
+      round(row.verify.std),
+      row.gas ?? '',
+      round(row.issue.mean),
+      round(row.issue.median),
+      row.attributesRevealed,
+    ]),
+  );
+
+const buildRawCsv = (results: WorkerResult[]): string =>
+  csv(
+    RAW_HEADERS,
+    results.flatMap((result) =>
+      result.proveMs.map((prove, index) => [
+        result.configuration,
+        index + 1,
+        result.round?.[index] ?? 1,
+        round(result.issueMs[index] ?? 0),
+        round(prove),
+        round(result.verifyMs[index] ?? 0),
+      ]),
+    ),
+  );
+
+const getOutputFiles = (report: BenchmarkReport) => {
+  const suffix = getFileSuffix(report);
+  return {
+    report: `p6-benchmark${suffix}.json`,
+    summary: `p6-benchmark-summary${suffix}.csv`,
+    raw: `p6-benchmark-raw${suffix}.csv`,
+  };
+};
+
 const writeBenchmarkResults = async (
-  report: ReturnType<typeof buildReport>,
-  summary: ReturnType<typeof buildSummary>,
+  report: BenchmarkReport,
+  summary: BenchmarkSummary,
   results: WorkerResult[],
 ): Promise<void> => {
   const timestamp = generateTimestamp();
   const resultsDir = resolveResultsPath(REPOSITORY_ROOT, timestamp, report.mode);
   await mkdir(resultsDir, { recursive: true });
 
-  const suffix = report.mode === 'no-gas' ? '-nogas' : '';
+  const files = getOutputFiles(report);
 
   await Promise.all([
-    writeFile(join(resultsDir, `p6-benchmark${suffix}.json`), `${JSON.stringify(report, null, 2)}\n`),
-    writeFile(
-      join(resultsDir, `p6-benchmark-summary${suffix}.csv`),
-      csv(
-        [
-          'configuration',
-          'constraints',
-          'proof_bytes',
-          'payload_bytes',
-          'peak_rss_mb',
-          'prove_mean_ms',
-          'prove_median_ms',
-          'prove_std_ms',
-          'verify_mean_ms',
-          'verify_median_ms',
-          'verify_std_ms',
-          'gas',
-          'issue_mean_ms',
-          'issue_median_ms',
-          'attributes_revealed',
-        ],
-        summary.map((row) => [
-          row.configuration,
-          row.constraints ?? '',
-          row.proofBytes,
-          row.payloadBytes,
-          row.peakRssMb,
-          round(row.prove.mean),
-          round(row.prove.median),
-          round(row.prove.std),
-          round(row.verify.mean),
-          round(row.verify.median),
-          round(row.verify.std),
-          row.gas ?? '',
-          round(row.issue.mean),
-          round(row.issue.median),
-          row.attributesRevealed,
-        ]),
-      ),
-    ),
-    writeFile(
-      join(resultsDir, `p6-benchmark-raw${suffix}.csv`),
-      csv(
-        ['configuration', 'run', 'round', 'issue_ms', 'prove_ms', 'verify_ms'],
-        results.flatMap((result) =>
-          result.proveMs.map((prove, index) => [
-            result.configuration,
-            index + 1,
-            result.round?.[index] ?? 1,
-            round(result.issueMs[index] ?? 0),
-            round(prove),
-            round(result.verifyMs[index] ?? 0),
-          ]),
-        ),
-      ),
-    ),
+    writeFile(join(resultsDir, files.report), buildReportJson(report)),
+    writeFile(join(resultsDir, files.summary), buildSummaryCsv(summary)),
+    writeFile(join(resultsDir, files.raw), buildRawCsv(results)),
   ]);
 
-  const gasFolder = report.mode === 'no-gas' ? 'no-gas' : 'gas';
-  const basePath = `experiments/results/${timestamp}/${gasFolder}/p6-benchmark${suffix}*.{json,csv}`;
+  const basePath = `experiments/results/${timestamp}/${getGasFolder(report)}/${files.report.replace('.json', '')}*.{json,csv}`;
   log(`wrote ${CONFIGURATIONS.length > 0 ? basePath : ''}`);
 };
 
@@ -205,7 +225,7 @@ const main = async (): Promise<void> => {
   const ids = resolveConfigurations(options.requested);
 
   const plan = planRounds(ids, options.runs, options.rounds, options.seed);
-  const results = await executePlan(plan, options.warmup, log, undefined, options.allowFeatures);
+  const results = await executePlan({plan, warmup: options.warmup, log, allowFeatures: options.allowFeatures});
 
   const { gas, mode } = await resolveGasReport(process.argv.slice(2));
   const summary = buildSummary(results, gas);

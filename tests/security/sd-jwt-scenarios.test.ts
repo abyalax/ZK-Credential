@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { SCENARIOS } from '../../experiments/scenarios/catalog.js';
 import { createSdWorld, SD_NOT_APPLICABLE, SD_SCENARIOS } from '../../experiments/scenarios/sd-jwt.js';
-import { writeTestResults, type TestResult } from '../support/test-results.js';
+import { createTestRecorder } from './test-recorder.js';
+import { measureExecution } from './timed-execution.js';
 
 /**
  * P5 for the SD-JWT baseline (D9). Needs no ZK artifacts, so it runs in `pnpm test`.
@@ -10,36 +11,34 @@ import { writeTestResults, type TestResult } from '../support/test-results.js';
 
 describe('SD-JWT baseline attack scenarios', () => {
   const world = createSdWorld();
-  const testResults: TestResult[] = [];
+  const reporter = createTestRecorder('security-sd-jwt-scenarios');
 
   afterAll(async () => {
-    // Write test results to files
-    await writeTestResults('security-sd-jwt-scenarios', testResults);
+    await reporter.flush();
   });
 
   for (const scenario of SD_SCENARIOS) {
     it(`${scenario.id}: ${scenario.kind === 'honest' ? 'accepted' : `rejected (${scenario.reason})`}`, async () => {
-      const started = performance.now();
-      const outcome = await scenario.run(world);
-      const durationMs = Math.round(performance.now() - started);
-      const passed = outcome.accepted === (scenario.kind === 'honest') && outcome.reason === scenario.reason;
+      const { result: outcome, durationMs } = await measureExecution(() => scenario.run(world));
+      const expectedAccepted = scenario.kind === 'honest';
+      const passed = outcome.accepted === expectedAccepted && outcome.reason === scenario.reason;
 
-      testResults.push({
+      reporter.record({
         testId: `sd-jwt:${scenario.id}`,
-        status: passed ? 'passed' : 'failed',
+        passed,
         durationMs,
-        error: passed ? undefined : `Expected ${scenario.kind === 'honest' ? 'accepted' : 'rejected'}, got ${outcome.accepted ? 'accepted' : 'rejected'}`,
+        error: `Expected ${expectedAccepted ? 'accepted' : 'rejected'}, got ${outcome.accepted ? 'accepted' : 'rejected'}`,
         metadata: {
           scenarioId: scenario.id,
           kind: scenario.kind,
-          expectedAccepted: scenario.kind === 'honest',
+          expectedAccepted,
           actualAccepted: outcome.accepted,
           expectedReason: scenario.reason,
           actualReason: outcome.reason,
         },
       });
 
-      expect(outcome.accepted).toBe(scenario.kind === 'honest');
+      expect(outcome.accepted).toBe(expectedAccepted);
       expect(outcome.reason).toBe(scenario.reason);
     });
   }
@@ -49,10 +48,10 @@ describe('SD-JWT baseline attack scenarios', () => {
     const missing = SCENARIOS.map((scenario) => scenario.id).filter((id) => !(covered.has(id) || id in SD_NOT_APPLICABLE));
     const passed = missing.length === 0;
 
-    testResults.push({
+    reporter.record({
       testId: 'sd-jwt-coverage-check',
-      status: passed ? 'passed' : 'failed',
-      error: passed ? undefined : `Missing scenarios: ${missing.join(', ')}`,
+      passed,
+      error: `Missing scenarios: ${missing.join(', ')}`,
       metadata: {
         totalScenarios: SCENARIOS.length,
         coveredScenarios: SD_SCENARIOS.length,
