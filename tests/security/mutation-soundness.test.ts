@@ -3,6 +3,7 @@ import { BN254_FIELD_ORDER } from '@zk-credential/server/src/infrastructure.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createScenarioContext, prepareAttempt, type ScenarioContext } from '../../experiments/scenarios/context.js';
 import { TestLifecycle } from '../support/lifecycle.js';
+import { writeTestResults, type TestResult } from '../support/test-results.js';
 
 /**
  * Systematic mutation of one honest proof of the proposed model. The attack catalogue lists attacks
@@ -104,6 +105,7 @@ const mutants = (honest: Proof): Mutant[] => {
 describe('mutation soundness of the proposed model (full circuit)', () => {
   let ctx: ScenarioContext;
   let honest: Proof;
+  const testResults: TestResult[] = [];
   const lifecycle = new TestLifecycle();
 
   beforeAll(async () => {
@@ -116,19 +118,51 @@ describe('mutation soundness of the proposed model (full circuit)', () => {
 
   afterAll(async () => {
     await lifecycle.close();
+    // Write test results to files
+    await writeTestResults('security-mutation-soundness', testResults);
   });
 
   it('accepts the unmodified proof (the mutants are not rejected for an unrelated reason)', async () => {
-    expect(await ctx.engine.verify(honest)).toBe(true);
+    const started = performance.now();
+    const result = await ctx.engine.verify(honest);
+    const durationMs = Math.round(performance.now() - started);
+    const passed = result === true;
+
+    testResults.push({
+      testId: 'honest-proof-accepted',
+      status: passed ? 'passed' : 'failed',
+      durationMs,
+      error: passed ? undefined : 'Expected honest proof to be accepted',
+      metadata: { variant: 'full' },
+    });
+
+    expect(result).toBe(true);
   });
 
   it('rejects every single-element mutant of the proof and its public signals', async () => {
+    const started = performance.now();
     const accepted: string[] = [];
     const all = mutants(honest);
     for (const mutant of all) {
       const verdict = await ctx.engine.verify(mutant.apply(honest)).catch(() => false);
       if (verdict) accepted.push(mutant.name);
     }
+    const durationMs = Math.round(performance.now() - started);
+    const passed = accepted.length === 0;
+
+    testResults.push({
+      testId: 'all-mutants-rejected',
+      status: passed ? 'passed' : 'failed',
+      durationMs,
+      error: passed ? undefined : `Accepted mutants: ${accepted.join(', ')}`,
+      metadata: {
+        variant: 'full',
+        totalMutants: all.length,
+        acceptedMutants: accepted.length,
+        acceptedMutantNames: accepted,
+      },
+    });
+
     // The exhaustive catalogue is derived from the current proof and public-signal
     // layout, so its size changes when the circuit layout changes. Guard that each
     // generated case is distinct instead of pinning it to an obsolete fixed count.
@@ -138,6 +172,7 @@ describe('mutation soundness of the proposed model (full circuit)', () => {
   });
 
   it('rejects the same proof presented with a different claim', async () => {
+    const started = performance.now();
     const wrongClaims: Proof[] = [
       {
         ...honest,
@@ -145,6 +180,25 @@ describe('mutation soundness of the proposed model (full circuit)', () => {
       },
       { ...honest, publicSignals: { ...honest.publicSignals, verifierId: 'someone-else' as never } },
     ];
+    let allRejected = true;
+    for (const forged of wrongClaims) {
+      const result = await ctx.engine.verify(forged).catch(() => false);
+      if (result) allRejected = false;
+    }
+    const durationMs = Math.round(performance.now() - started);
+    const passed = allRejected;
+
+    testResults.push({
+      testId: 'wrong-claims-rejected',
+      status: passed ? 'passed' : 'failed',
+      durationMs,
+      error: passed ? undefined : 'Some wrong claims were accepted',
+      metadata: {
+        variant: 'full',
+        totalWrongClaims: wrongClaims.length,
+      },
+    });
+
     for (const forged of wrongClaims) expect(await ctx.engine.verify(forged).catch(() => false)).toBe(false);
   });
 });

@@ -1,0 +1,287 @@
+{
+  "testSuite": "security-sd-jwt-scenarios",
+  "generatedAt": "2026-12-28T06:41:32.118Z",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "testId": "sd-jwt:valid-accepted",
+      "status": "passed",
+      "durationMs": 16,
+      "metadata": {
+        "scenarioId": "valid-accepted",
+        "kind": "honest",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "expectedReason": "ACCEPTED",
+        "actualReason": "ACCEPTED"
+      }
+    },
+    {
+      "testId": "sd-jwt:valid-gpa-equals-threshold",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "valid-gpa-equals-threshold",
+        "kind": "honest",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "expectedReason": "ACCEPTED",
+        "actualReason": "ACCEPTED"
+      }
+    },
+    {
+      "testId": "sd-jwt:valid-gpa-maximum",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "valid-gpa-maximum",
+        "kind": "honest",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "expectedReason": "ACCEPTED",
+        "actualReason": "ACCEPTED"
+      }
+    },
+    {
+      "testId": "sd-jwt:valid-other-verifier",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "valid-other-verifier",
+        "kind": "honest",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "expectedReason": "ACCEPTED",
+        "actualReason": "ACCEPTED"
+      }
+    },
+    {
+      "testId": "sd-jwt:gpa-below-threshold",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "gpa-below-threshold",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "THRESHOLD_BELOW_REQUIRED",
+        "actualReason": "THRESHOLD_BELOW_REQUIRED"
+      }
+    },
+    {
+      "testId": "sd-jwt:gpa-not-disclosed",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "gpa-not-disclosed",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "GPA_NOT_DISCLOSED",
+        "actualReason": "GPA_NOT_DISCLOSED"
+      }
+    },
+    {
+      "testId": "sd-jwt:credential-tampered",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "credential-tampered",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "DISCLOSURE_INVALID",
+        "actualReason": "DISCLOSURE_INVALID"
+      }
+    },
+    {
+      "testId": "sd-jwt:signature-other-issuer",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "signature-other-issuer",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "ISSUER_SIGNATURE_INVALID",
+        "actualReason": "ISSUER_SIGNATURE_INVALID"
+      }
+    },
+    {
+      "testId": "sd-jwt:signature-malformed",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "signature-malformed",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "ISSUER_SIGNATURE_INVALID",
+        "actualReason": "ISSUER_SIGNATURE_INVALID"
+      }
+    },
+    {
+      "testId": "sd-jwt:issuer-unregistered",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "issuer-unregistered",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "ISSUER_NOT_REGISTERED",
+        "actualReason": "ISSUER_NOT_REGISTERED"
+      }
+    },
+    {
+      "testId": "sd-jwt:holder-without-key",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "holder-without-key",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "KEY_BINDING_INVALID",
+        "actualReason": "KEY_BINDING_INVALID"
+      }
+    },
+    {
+      "testId": "sd-jwt:replay-same-proof",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "replay-same-proof",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "CHALLENGE_ALREADY_USED",
+        "actualReason": "CHALLENGE_ALREADY_USED"
+      }
+    },
+    {
+      "testId": "sd-jwt:replay-relabelled-challenge",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "replay-relabelled-challenge",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "KEY_BINDING_INVALID",
+        "actualReason": "KEY_BINDING_INVALID"
+      }
+    },
+    {
+      "testId": "sd-jwt:relay-to-other-verifier",
+      "status": "passed",
+      "durationMs": 1,
+      "metadata": {
+        "scenarioId": "relay-to-other-verifier",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "KEY_BINDING_INVALID",
+        "actualReason": "KEY_BINDING_INVALID"
+      }
+    },
+    {
+      "testId": "sd-jwt:wrong-verifier",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "wrong-verifier",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "CHALLENGE_VERIFIER_MISMATCH",
+        "actualReason": "CHALLENGE_VERIFIER_MISMATCH"
+      }
+    },
+    {
+      "testId": "sd-jwt:challenge-expired",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "challenge-expired",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "CHALLENGE_EXPIRED",
+        "actualReason": "CHALLENGE_EXPIRED"
+      }
+    },
+    {
+      "testId": "sd-jwt:challenge-unknown",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "challenge-unknown",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "CHALLENGE_UNKNOWN",
+        "actualReason": "CHALLENGE_UNKNOWN"
+      }
+    },
+    {
+      "testId": "sd-jwt:payload-not-json",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "payload-not-json",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "SD_JWT_MALFORMED",
+        "actualReason": "SD_JWT_MALFORMED"
+      }
+    },
+    {
+      "testId": "sd-jwt:payload-bad-shape",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "payload-bad-shape",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "SD_JWT_MALFORMED",
+        "actualReason": "SD_JWT_MALFORMED"
+      }
+    },
+    {
+      "testId": "sd-jwt:proof-bytes-tampered",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "scenarioId": "proof-bytes-tampered",
+        "kind": "attack",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "expectedReason": "ISSUER_SIGNATURE_INVALID",
+        "actualReason": "ISSUER_SIGNATURE_INVALID"
+      }
+    },
+    {
+      "testId": "sd-jwt-coverage-check",
+      "status": "passed",
+      "metadata": {
+        "totalScenarios": 26,
+        "coveredScenarios": 20,
+        "notApplicableCount": 7,
+        "missingScenarios": []
+      }
+    }
+  ]
+}

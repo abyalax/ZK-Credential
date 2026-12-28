@@ -1,0 +1,68 @@
+{
+  "testSuite": "security-replay-protection",
+  "generatedAt": "2026-12-28T06:41:32.087Z",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "testId": "replay-protection-single-use",
+      "status": "passed",
+      "durationMs": 3,
+      "metadata": {
+        "firstVerification": {
+          "ok": true,
+          "value": {
+            "issuerId": "issuer-1",
+            "verifierId": "verifier-a",
+            "gpaThreshold": 300,
+            "verifiedAt": 1700000000000
+          }
+        },
+        "secondVerification": {
+          "ok": false,
+          "error": "CHALLENGE_ALREADY_USED"
+        }
+      }
+    },
+    {
+      "testId": "replay-protection-failed-proof-no-consume",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "firstVerification": {
+          "ok": false,
+          "error": "PROOF_INVALID"
+        },
+        "secondVerification": {
+          "ok": true,
+          "value": {
+            "issuerId": "issuer-1",
+            "verifierId": "verifier-a",
+            "gpaThreshold": 300,
+            "verifiedAt": 1700000000000
+          }
+        }
+      }
+    },
+    {
+      "testId": "replay-protection-unknown-challenge",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "verification": {
+          "ok": false,
+          "error": "CHALLENGE_UNKNOWN"
+        }
+      }
+    }
+  ]
+}

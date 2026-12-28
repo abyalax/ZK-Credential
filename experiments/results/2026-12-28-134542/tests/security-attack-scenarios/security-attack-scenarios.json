@@ -1,0 +1,410 @@
+{
+  "testSuite": "security-attack-scenarios",
+  "generatedAt": "2026-12-28T06:45:42.162Z",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "summary": {
+    "total": 26,
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "testId": "full:valid-accepted",
+      "status": "passed",
+      "durationMs": 802,
+      "metadata": {
+        "scenarioId": "valid-accepted",
+        "kind": "honest",
+        "category": "baseline",
+        "variant": "full",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "reason": "ACCEPTED",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:valid-gpa-equals-threshold",
+      "status": "passed",
+      "durationMs": 498,
+      "metadata": {
+        "scenarioId": "valid-gpa-equals-threshold",
+        "kind": "honest",
+        "category": "baseline",
+        "variant": "full",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "reason": "ACCEPTED",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:valid-gpa-maximum",
+      "status": "passed",
+      "durationMs": 498,
+      "metadata": {
+        "scenarioId": "valid-gpa-maximum",
+        "kind": "honest",
+        "category": "baseline",
+        "variant": "full",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "reason": "ACCEPTED",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:valid-other-verifier",
+      "status": "passed",
+      "durationMs": 521,
+      "metadata": {
+        "scenarioId": "valid-other-verifier",
+        "kind": "honest",
+        "category": "baseline",
+        "variant": "full",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "reason": "ACCEPTED",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:gpa-below-threshold",
+      "status": "passed",
+      "durationMs": 73,
+      "metadata": {
+        "scenarioId": "gpa-below-threshold",
+        "kind": "attack",
+        "category": "threshold",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROVE_FAILED",
+        "stage": "prove"
+      }
+    },
+    {
+      "testId": "full:threshold-below-policy",
+      "status": "passed",
+      "durationMs": 505,
+      "metadata": {
+        "scenarioId": "threshold-below-policy",
+        "kind": "attack",
+        "category": "threshold",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "THRESHOLD_BELOW_REQUIRED",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:credential-tampered",
+      "status": "passed",
+      "durationMs": 112,
+      "metadata": {
+        "scenarioId": "credential-tampered",
+        "kind": "attack",
+        "category": "issuer",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROVE_FAILED",
+        "stage": "prove"
+      }
+    },
+    {
+      "testId": "full:signature-other-issuer",
+      "status": "passed",
+      "durationMs": 121,
+      "metadata": {
+        "scenarioId": "signature-other-issuer",
+        "kind": "attack",
+        "category": "issuer",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROVE_FAILED",
+        "stage": "prove"
+      }
+    },
+    {
+      "testId": "full:signature-malformed",
+      "status": "passed",
+      "durationMs": 21,
+      "metadata": {
+        "scenarioId": "signature-malformed",
+        "kind": "attack",
+        "category": "issuer",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROVE_FAILED",
+        "stage": "prove"
+      }
+    },
+    {
+      "testId": "full:issuer-unregistered",
+      "status": "passed",
+      "durationMs": 483,
+      "metadata": {
+        "scenarioId": "issuer-unregistered",
+        "kind": "attack",
+        "category": "issuer",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "ISSUER_NOT_REGISTERED",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:holder-without-key",
+      "status": "passed",
+      "durationMs": 61,
+      "metadata": {
+        "scenarioId": "holder-without-key",
+        "kind": "attack",
+        "category": "holder",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROVE_FAILED",
+        "stage": "prove"
+      }
+    },
+    {
+      "testId": "full:holder-secret-guessed",
+      "status": "passed",
+      "durationMs": 64,
+      "metadata": {
+        "scenarioId": "holder-secret-guessed",
+        "kind": "attack",
+        "category": "holder",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROVE_FAILED",
+        "stage": "prove"
+      }
+    },
+    {
+      "testId": "full:holder-secret-out-of-field",
+      "status": "passed",
+      "durationMs": 22,
+      "metadata": {
+        "scenarioId": "holder-secret-out-of-field",
+        "kind": "attack",
+        "category": "holder",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROVE_FAILED",
+        "stage": "prove"
+      }
+    },
+    {
+      "testId": "full:replay-same-proof",
+      "status": "passed",
+      "durationMs": 502,
+      "metadata": {
+        "scenarioId": "replay-same-proof",
+        "kind": "attack",
+        "category": "replay",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "CHALLENGE_ALREADY_USED",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:replay-relabelled-challenge",
+      "status": "passed",
+      "durationMs": 500,
+      "metadata": {
+        "scenarioId": "replay-relabelled-challenge",
+        "kind": "attack",
+        "category": "replay",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:relay-to-other-verifier",
+      "status": "passed",
+      "durationMs": 489,
+      "metadata": {
+        "scenarioId": "relay-to-other-verifier",
+        "kind": "attack",
+        "category": "replay",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:wrong-verifier",
+      "status": "passed",
+      "durationMs": 506,
+      "metadata": {
+        "scenarioId": "wrong-verifier",
+        "kind": "attack",
+        "category": "replay",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "CHALLENGE_VERIFIER_MISMATCH",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:challenge-expired",
+      "status": "passed",
+      "durationMs": 497,
+      "metadata": {
+        "scenarioId": "challenge-expired",
+        "kind": "attack",
+        "category": "replay",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "CHALLENGE_EXPIRED",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:challenge-unknown",
+      "status": "passed",
+      "durationMs": 502,
+      "metadata": {
+        "scenarioId": "challenge-unknown",
+        "kind": "attack",
+        "category": "replay",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "CHALLENGE_UNKNOWN",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:payload-not-json",
+      "status": "passed",
+      "durationMs": 472,
+      "metadata": {
+        "scenarioId": "payload-not-json",
+        "kind": "attack",
+        "category": "malformed",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:payload-bad-shape",
+      "status": "passed",
+      "durationMs": 505,
+      "metadata": {
+        "scenarioId": "payload-bad-shape",
+        "kind": "attack",
+        "category": "malformed",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:proof-bytes-tampered",
+      "status": "passed",
+      "durationMs": 517,
+      "metadata": {
+        "scenarioId": "proof-bytes-tampered",
+        "kind": "attack",
+        "category": "malformed",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:signals-truncated",
+      "status": "passed",
+      "durationMs": 514,
+      "metadata": {
+        "scenarioId": "signals-truncated",
+        "kind": "attack",
+        "category": "malformed",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:signals-non-decimal",
+      "status": "passed",
+      "durationMs": 486,
+      "metadata": {
+        "scenarioId": "signals-non-decimal",
+        "kind": "attack",
+        "category": "malformed",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:signals-out-of-field",
+      "status": "passed",
+      "durationMs": 498,
+      "metadata": {
+        "scenarioId": "signals-out-of-field",
+        "kind": "attack",
+        "category": "malformed",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    },
+    {
+      "testId": "full:claims-challenge-out-of-field",
+      "status": "passed",
+      "durationMs": 505,
+      "metadata": {
+        "scenarioId": "claims-challenge-out-of-field",
+        "kind": "attack",
+        "category": "malformed",
+        "variant": "full",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "reason": "PROOF_INVALID",
+        "stage": "verify"
+      }
+    }
+  ],
+  "metadata": {
+    "variant": "full"
+  }
+}

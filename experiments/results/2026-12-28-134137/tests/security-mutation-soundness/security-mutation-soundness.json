@@ -1,0 +1,45 @@
+{
+  "testSuite": "security-mutation-soundness",
+  "generatedAt": "2026-12-28T06:41:37.242Z",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "testId": "honest-proof-accepted",
+      "status": "passed",
+      "durationMs": 424,
+      "metadata": {
+        "variant": "full"
+      }
+    },
+    {
+      "testId": "all-mutants-rejected",
+      "status": "passed",
+      "durationMs": 199,
+      "metadata": {
+        "variant": "full",
+        "totalMutants": 44,
+        "acceptedMutants": 0,
+        "acceptedMutantNames": []
+      }
+    },
+    {
+      "testId": "wrong-claims-rejected",
+      "status": "passed",
+      "durationMs": 0,
+      "metadata": {
+        "variant": "full",
+        "totalWrongClaims": 2
+      }
+    }
+  ]
+}
