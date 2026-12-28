@@ -1,11 +1,11 @@
-import { buildPoseidon } from 'circomlibjs';
+import { buildPoseidon, type Poseidon } from 'circomlibjs';
 import { parseIssuerPublicKey } from './eddsa-credential-signer.js';
 
 /**
  * `Poseidon(Ax, Ay)` of an issuer's canonical `Ax:Ay` public key: the `issuerKeyHash` public
  * signal of the circuit, and the key under which the on-chain `IssuerRegistry` records trust.
  */
-let poseidonPromise: ReturnType<typeof buildPoseidon> | undefined;
+let poseidonPromise: Promise<Poseidon> | undefined;
 export const issuerKeyHash = async (publicKey: string): Promise<bigint> => {
   if (!poseidonPromise) poseidonPromise = buildPoseidon();
   const poseidon = await poseidonPromise;
