@@ -1,0 +1,53 @@
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Holder
+    participant Issuer
+    participant Verifier
+
+    Note over Holder: SD-JWT baseline (no ZKP)
+    Holder->>Holder: Generate Ed25519 key pair
+
+    Note over Holder,Issuer: Issuance Phase
+    Holder->>Issuer: public key
+    Issuer->>Issuer: Put public key in the cnf claim and sign the JWT
+    Issuer->>Holder: SD-JWT + disclosures
+
+    Note over Holder,Verifier: Presentation Phase
+    Verifier->>Holder: nonce
+    Holder->>Holder: Sign key-binding JWT<br/>{nonce, aud, iat, sd_hash}
+    Holder->>Verifier: SD-JWT + selected disclosures + key-binding JWT
+
+    Note over Verifier: Verification Phase
+    Verifier->>Verifier: Verify issuer signature
+    Verifier->>Verifier: Verify key-binding JWT with the cnf key<br/>and check sd_hash, aud, nonce
+    alt All checks pass
+        Verifier-->>Holder: Accept
+    else Any check fails
+        Verifier-->>Holder: Reject
+    end

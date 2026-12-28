@@ -29,35 +29,40 @@ sequenceDiagram
     participant Verifier
     participant Holder
     participant ChallengeStore
+    participant IssuerRegistry
     participant ProofEngine
 
     Note over Verifier: Issue Challenge
-    Verifier->>ChallengeStore: createChallenge(nonce, verifierId, ttl)
-    ChallengeStore-->>Verifier: Challenge (nonce)
-    Verifier->>Holder: Return nonce
+    Verifier->>ChallengeStore: save(challenge, verifierId, expiresAt)
+    Verifier->>Holder: challenge, verifierId, gpaThreshold
 
-    Note over Holder: Create Presentation
-    Holder->>Holder: Sign presentation with nonce
-    Holder->>Verifier: Submit presentation
+    Note over Holder: Create Proof
+    Holder->>Holder: Generate Groth16 proof<br/>bound to challenge and verifierId
+    Holder->>Verifier: proof + public signals
 
-    Note over Verifier: Validate Challenge
-    Verifier->>ChallengeStore: lookupChallenge(nonce)
+    Note over Verifier: Check Preconditions
+    Verifier->>IssuerRegistry: list()
+    IssuerRegistry-->>Verifier: trusted issuers
+    Verifier->>ChallengeStore: find(challenge)
     ChallengeStore-->>Verifier: StoredChallenge
-    Verifier->>Verifier: evaluateChallenge()
+    Verifier->>Verifier: evaluatePreconditions()<br/>verifierId, threshold, issuer, challenge
 
-    alt Challenge invalid
-        Verifier-->>Holder: Reject (challenge error)
-    else Challenge valid
+    alt Precondition fails
+        Verifier-->>Holder: Reject (specific reason)
+    else Preconditions met
         Note over Verifier: Verify Proof
-        Verifier->>ProofEngine: verifyProof(proof)
-        ProofEngine-->>Verifier: ProofResult
+        Verifier->>ProofEngine: verify(proof)
+        ProofEngine-->>Verifier: true / false
 
         alt Proof invalid
             Note over Verifier: Do NOT consume challenge
-            Verifier-->>Holder: Reject (proof error)
+            Verifier-->>Holder: Reject (PROOF_INVALID)
         else Proof valid
-            Verifier->>ChallengeStore: consumeChallenge(nonce)
-            ChallengeStore-->>Verifier: Success
-            Verifier-->>Holder: Accept
+            Verifier->>ChallengeStore: markConsumed(challenge)
+            alt Consumed now
+                Verifier-->>Holder: Accept
+            else Already consumed
+                Verifier-->>Holder: Reject (CHALLENGE_ALREADY_USED)
+            end
         end
     end

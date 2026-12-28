@@ -133,8 +133,8 @@ export type ChallengeRejection =
    - Returns challenge to holder
 
 2. **Holder creates presentation:**
-   - Includes challenge nonce in signature binding
-   - Submits presentation to verifier
+   - Generates a Groth16 proof with the challenge and verifier ID as public inputs
+   - Submits the proof and public signals to the verifier
 
 3. **Verifier validates:**
    - Looks up challenge in storage

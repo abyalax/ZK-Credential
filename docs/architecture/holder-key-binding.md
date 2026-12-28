@@ -26,6 +26,8 @@ Holder key binding addresses the following security requirements:
 
 In the zero-knowledge credential system, holder key binding is enforced inside the Circom circuit:
 
+The holder's secret is 31 random bytes read as a field element, and `holderPublicKey = Poseidon(holderPrivateKey)` (`packages/cryptography/src/credentials/holder-keys.ts`). There is no presentation signature: the proof itself shows that the prover knows the preimage.
+
 **Domain Model** (`src/domain/holder/holder.ts`):
 
 ```typescript
@@ -49,6 +51,10 @@ The domain layer only models the key material types. The actual cryptographic en
 ### SD-JWT Baseline Implementation
 
 The SD-JWT baseline provides a non-ZKP comparison for holder key binding:
+
+The baseline uses Ed25519 keys and signatures. It is not how the ZK system binds the holder.
+
+![SD-JWT Holder Binding Flow](../diagrams/sd-jwt-holder-binding-flow.svg)
 
 **Issuance** (`src/infrastructure/sd-jwt/sd-jwt.ts`):
 
@@ -114,22 +120,24 @@ The verifier:
 
 ### Cryptographic Guarantees
 
-- **Unforgeability:** Without the private key, an attacker cannot create a valid key-binding signature
-- **Binding integrity:** The key-binding JWT hashes the entire presentation, preventing modification after signing
-- **Non-repudiation:** The holder's signature proves they authorized the specific disclosure
+- **ZK system:** A valid proof requires a `holderPrivateKey` whose Poseidon hash equals the `holderPublicKey` the issuer signed. The private key and public key both stay private inputs.
+- **SD-JWT baseline:** A valid key-binding signature requires the Ed25519 private key that matches the `cnf` claim, and `sd_hash` covers the presented disclosures.
 
 ### Threat Mitigation
 
-| Threat                 | Mitigation                            |
-| ---------------------- | ------------------------------------- |
-| Credential theft       | Attacker cannot present without key   |
-| Unpresented disclosure | Key binding prevents unauthorized use |
-| Man-in-the-middle      | Signature covers full presentation    |
-| Key substitution       | Public key embedded in credential     |
+| Threat                        | ZK system                                  | SD-JWT baseline                        |
+| ----------------------------- | ------------------------------------------ | -------------------------------------- |
+| Credential copied without key | No satisfying witness, so no proof         | No valid key-binding signature         |
+| Holder key substitution       | Breaks the issuer signature in the circuit | Breaks the issuer signature on the JWT |
+| Replay of a presentation      | Challenge and verifier ID bound in proof   | Nonce and audience signed              |
 
 ## Key Management
 
 ### Generation
+
+**ZK system:** `generateHolderKeyPair()` draws a 31-byte secret and derives the public key with Poseidon.
+
+**SD-JWT baseline:**
 
 ```typescript
 export const generateSdJwtKeyPair = (): SdJwtKeyPair => generateKeyPairSync('ed25519');
@@ -197,15 +205,15 @@ export type SdJwtRejection =
 
 ### Holder Flow
 
-1. Holder receives credential with embedded public key
-2. Holder uses private key to sign presentations
-3. Private key never leaves holder's environment
+1. Holder receives the signed credential
+2. Holder generates a proof with the private key as a private input
+3. The private key is never sent to the verifier
 
 ### Verifier Flow
 
-1. Verifier extracts holder public key from credential
-2. Verifier validates key-binding signature
-3. Verifier accepts only validly-bound presentations
+1. Verifier checks the public signals: issuer, threshold, challenge and verifier ID
+2. Verifier verifies the Groth16 proof
+3. Verifier consumes the challenge only after the proof is valid
 
 ## References
 

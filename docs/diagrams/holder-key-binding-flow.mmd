@@ -30,23 +30,26 @@ sequenceDiagram
     participant Issuer
     participant Verifier
 
-    Note over Holder: Generate Ed25519 Key Pair
-    Holder->>Holder: public_key + private_key
+    Note over Holder: Generate holder key
+    Holder->>Holder: holderPrivateKey = 31 random bytes<br/>holderPublicKey = Poseidon(holderPrivateKey)
 
     Note over Holder,Issuer: Issuance Phase
-    Holder->>Issuer: public_key
-    Issuer->>Issuer: Embed public_key in credential
-    Issuer->>Holder: Credential (with embedded public_key)
+    Holder->>Issuer: holderPublicKey
+    Issuer->>Issuer: EdDSA-Poseidon signature over the credential commitment<br/>(includes holderPublicKey)
+    Issuer->>Holder: Signed credential
 
     Note over Holder,Verifier: Presentation Phase
-    Holder->>Holder: Sign presentation with private_key
-    Holder->>Verifier: Presentation + Signature
+    Verifier->>Holder: challenge, verifierId, gpaThreshold
+    Holder->>Holder: Generate Groth16 proof<br/>private: credential, issuer signature, holderPrivateKey
+    Note over Holder: Circuit constraint:<br/>Poseidon(holderPrivateKey) === holderPublicKey
+    Holder->>Verifier: proof + public signals<br/>[issuerKeyHash, gpaThreshold, challenge, verifierId]
 
     Note over Verifier: Verification Phase
-    Verifier->>Verifier: Extract public_key from credential
-    Verifier->>Verifier: Verify signature with public_key
-    alt Signature Valid
-        Verifier->>Verifier: Accept presentation
-    else Signature Invalid
-        Verifier->>Verifier: Reject presentation
+    Verifier->>Verifier: Check verifierId, threshold, issuer and challenge
+    Verifier->>Verifier: Verify Groth16 proof
+    alt All checks pass
+        Verifier->>Verifier: Consume challenge
+        Verifier-->>Holder: Accept
+    else Any check fails
+        Verifier-->>Holder: Reject
     end

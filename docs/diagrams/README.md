@@ -22,6 +22,7 @@ docs/diagrams/
 ├── key-binding-jwt-structure.mmd
 ├── selective-disclosure-protection.mmd
 ├── holder-key-binding-flow.mmd
+├── sd-jwt-holder-binding-flow.mmd
 └── sd-jwt-structure.mmd
 ```
 
