@@ -10,11 +10,9 @@ import {
 } from '@zk-credential/server/src/composition/index.js';
 import { createApp } from '@zk-credential/server/src/http/index.js';
 import { createInMemoryCredentialRepository } from '@zk-credential/server/src/infrastructure.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestRecorder } from '../security/test-recorder.js';
-import { startDeployedChain } from '../support/chain-setup.js';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { useChainSuite } from '../support/chain-setup.js';
 import { httpJson, startLoopbackServer } from '../support/http-client.js';
-import { TestLifecycle } from '../support/lifecycle.js';
 
 /**
  * U1: the simulation server end to end, with real Groth16 proofs and the in-process Hardhat chain, as
@@ -24,11 +22,10 @@ import { TestLifecycle } from '../support/lifecycle.js';
 
 let container: Container;
 let base: string;
-const lifecycle = new TestLifecycle();
-const { record, flush } = createTestRecorder('e2e-http-flow');
+const { lifecycle, record, startChain } = useChainSuite('e2e-http-flow');
 
 beforeAll(async () => {
-  const { chain, walletClient, deployed } = await startDeployedChain(lifecycle);
+  const { chain, walletClient, deployed } = await startChain();
   const credentials = createInMemoryCredentialRepository();
   container = await createContainer(
     loadConfig({
@@ -55,11 +52,6 @@ beforeAll(async () => {
     features: defaultFeatureSet(),
   });
   ({ base } = await startLoopbackServer(app, lifecycle));
-});
-
-afterAll(async () => {
-  await lifecycle.close();
-  await flush();
 });
 
 function call<T>(method: string, path: string, body?: unknown): Promise<T> {

@@ -6,109 +6,47 @@ import { type TestResult, writeTestResults } from './report/index.js';
 
 type ReplayHarness = ReturnType<typeof createHarness>;
 
-const presentFresh = (createReplayHarness: () => ReplayHarness) => async () => {
-  const harness = createReplayHarness();
-  return { harness, proof: await harness.presentProof(await harness.issueTestCredential()) };
-};
+type Verification = Awaited<ReturnType<ReplayHarness['verifyCredential']>>;
 
-const testSingleUseRejection = async (
-  presentFresh: () => Promise<{ harness: ReplayHarness; proof: Proof }>,
-  policy: VerificationPolicy,
-  testResults: TestResult[],
-): Promise<void> => {
-  const started = performance.now();
-  const { harness, proof } = await presentFresh();
+interface Attempt {
+  readonly proof: Proof;
+  /** `ACCEPTED`, or the rejection code the verifier must return. */
+  readonly expected: string;
+}
 
-  const firstResult = await harness.verifyCredential({ proof, policy });
-  const firstPassed = firstResult.ok === true;
+interface ReplayContext {
+  readonly createReplayHarness: () => ReplayHarness;
+  readonly policy: VerificationPolicy;
+  readonly testResults: TestResult[];
+}
 
-  const secondResult = await harness.verifyCredential({ proof, policy });
-  const secondPassed = secondResult.ok === false && (!secondResult.ok ? secondResult.error === 'CHALLENGE_ALREADY_USED' : false);
-
-  const durationMs = Math.round(performance.now() - started);
-  const passed = firstPassed && secondPassed;
-
-  testResults.push({
-    testId: 'replay-protection-single-use',
-    status: passed ? 'passed' : 'failed',
-    durationMs,
-    error: passed ? undefined : `First: ${firstResult.ok}, Second: ${!secondResult.ok ? secondResult.error : 'Expected error'}`,
-    metadata: {
-      firstVerification: firstResult,
-      secondVerification: secondResult,
-    },
-  });
-
-  expect(firstResult.ok).toBe(true);
-  expect(secondResult).toEqual({
-    ok: false,
-    error: 'CHALLENGE_ALREADY_USED',
-  });
-};
-
-const testFailedProofNoConsume = async (
-  presentFresh: () => Promise<{ harness: ReplayHarness; proof: Proof }>,
-  policy: VerificationPolicy,
-  testResults: TestResult[],
-): Promise<void> => {
-  const started = performance.now();
-  const { harness, proof } = await presentFresh();
-
-  const firstResult = await harness.verifyCredential({ proof: { ...proof, payload: FORGED_PAYLOAD }, policy });
-  const firstPassed = firstResult.ok === false && (!firstResult.ok ? firstResult.error === 'PROOF_INVALID' : false);
-
-  const secondResult = await harness.verifyCredential({ proof, policy });
-  const secondPassed = secondResult.ok === true;
-
-  const durationMs = Math.round(performance.now() - started);
-  const passed = firstPassed && secondPassed;
-
-  testResults.push({
-    testId: 'replay-protection-failed-proof-no-consume',
-    status: passed ? 'passed' : 'failed',
-    durationMs,
-    error: passed ? undefined : `First: ${!firstResult.ok ? firstResult.error : 'Expected error'}, Second: ${secondResult.ok}`,
-    metadata: {
-      firstVerification: firstResult,
-      secondVerification: secondResult,
-    },
-  });
-
-  expect(firstResult).toEqual({
-    ok: false,
-    error: 'PROOF_INVALID',
-  });
-  expect(secondResult.ok).toBe(true);
-};
-
-const testUnknownChallengeRejection = async (
-  createReplayHarness: () => ReplayHarness,
-  forgeUnknownChallenge: (proof: Proof) => Proof,
-  policy: VerificationPolicy,
-  testResults: TestResult[],
+/** Presents one honest proof, verifies the attempts derived from it in order, then records them. */
+const runReplayCase = async (
+  testId: string,
+  { createReplayHarness, policy, testResults }: ReplayContext,
+  attemptsFor: (honest: Proof) => readonly Attempt[],
 ): Promise<void> => {
   const started = performance.now();
   const harness = createReplayHarness();
-  const proof = await harness.presentProof(await harness.issueTestCredential());
+  const attempts = attemptsFor(await harness.presentProof(await harness.issueTestCredential()));
+  const verifications = await attempts.reduce<Promise<Verification[]>>(
+    async (previous, { proof }) => [...(await previous), await harness.verifyCredential({ proof, policy })],
+    Promise.resolve([]),
+  );
 
-  const result = await harness.verifyCredential({ proof: forgeUnknownChallenge(proof), policy });
-  const passed = result.ok === false && (!result.ok ? result.error === 'CHALLENGE_UNKNOWN' : false);
-  const durationMs = Math.round(performance.now() - started);
+  const outcomes: string[] = verifications.map((result) => (result.ok ? 'ACCEPTED' : result.error));
+  const expected = attempts.map((attempt) => attempt.expected);
+  const passed = outcomes.join() === expected.join();
 
   testResults.push({
-    testId: 'replay-protection-unknown-challenge',
+    testId,
     status: passed ? 'passed' : 'failed',
-    durationMs,
-    error: passed ? undefined : !result.ok ? result.error : 'Expected error',
-    metadata: {
-      verification: result,
-    },
+    durationMs: Math.round(performance.now() - started),
+    error: passed ? undefined : `Expected ${expected.join(', ')}; got ${outcomes.join(', ')}`,
+    metadata: { verifications },
   });
 
-  expect(result).toEqual({
-    ok: false,
-    error: 'CHALLENGE_UNKNOWN',
-  });
+  expect(outcomes).toEqual(expected);
 };
 
 /** Shared replay protections exercised with both fake and real proof engines. */
@@ -119,7 +57,7 @@ export const describeReplayRejections = (
   forgeUnknownChallenge: (proof: Proof) => Proof,
 ): void => {
   const testResults: TestResult[] = [];
-  const fresh = presentFresh(createReplayHarness);
+  const context: ReplayContext = { createReplayHarness, policy, testResults };
 
   describe(name, () => {
     afterAll(async () => {
@@ -127,15 +65,23 @@ export const describeReplayRejections = (
     });
 
     it('allows a valid proof once and rejects its replay', async () => {
-      await testSingleUseRejection(fresh, policy, testResults);
+      await runReplayCase('replay-protection-single-use', context, (proof) => [
+        { proof, expected: 'ACCEPTED' },
+        { proof, expected: 'CHALLENGE_ALREADY_USED' },
+      ]);
     });
 
     it('does not consume a challenge when proof verification fails', async () => {
-      await testFailedProofNoConsume(fresh, policy, testResults);
+      await runReplayCase('replay-protection-failed-proof-no-consume', context, (proof) => [
+        { proof: { ...proof, payload: FORGED_PAYLOAD }, expected: 'PROOF_INVALID' },
+        { proof, expected: 'ACCEPTED' },
+      ]);
     });
 
     it('rejects a proof with a challenge the verifier never issued', async () => {
-      await testUnknownChallengeRejection(createReplayHarness, forgeUnknownChallenge, policy, testResults);
+      await runReplayCase('replay-protection-unknown-challenge', context, (proof) => [
+        { proof: forgeUnknownChallenge(proof), expected: 'CHALLENGE_UNKNOWN' },
+      ]);
     });
   });
 };

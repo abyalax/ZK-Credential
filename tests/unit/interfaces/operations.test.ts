@@ -9,7 +9,8 @@ import { listRoutes } from '../../support/routes.js';
 import { createSimulationServices } from '../../support/simulation-services.js';
 
 const ROOT = join(import.meta.dirname, '../../..');
-const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
+// Git on Windows may check files out with CRLF, while generated text uses LF.
+const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8').replaceAll('\r\n', '\n');
 
 const { services, features } = createSimulationServices();
 const quietLogger = { error: () => undefined };

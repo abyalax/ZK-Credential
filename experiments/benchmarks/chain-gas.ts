@@ -9,7 +9,7 @@
  * Needs: pnpm setup:zk full, pnpm chain:sync and pnpm chain:build (for the contract artifacts).
  */
 import { loadContractArtifact } from '@zk-credential/proof-system/src/chain/contract-artifacts.js';
-import { type Address, keccak256, toHex } from 'viem';
+import { type Address, type Hex, keccak256, toHex } from 'viem';
 import { runMain } from '../../scripts/utils/run-main.js';
 import { type LocalChain, startLocalChain } from '../../tests/chain/support/local-chain.js';
 import { type TestResult, writeTestResults } from '../../tests/support/report/index.js';
@@ -39,6 +39,12 @@ export interface ChainGasReport {
 const runSequentially = <T, R>(items: readonly T[], task: (item: T) => Promise<R>): Promise<R[]> =>
   items.reduce<Promise<R[]>>(async (previous, item) => [...(await previous), await task(item)], Promise.resolve([]));
 
+const confirmed = async (chain: LocalChain, hash: Hex, failure: string) => {
+  const receipt = await chain.publicClient.waitForTransactionReceipt({ hash });
+  if (receipt.status !== 'success') throw new Error(failure);
+  return receipt;
+};
+
 const deployMeasured = async (
   chain: LocalChain,
   owner: Address,
@@ -54,8 +60,8 @@ const deployMeasured = async (
     account: walletClient.account,
     chain: walletClient.chain,
   });
-  const receipt = await chain.publicClient.waitForTransactionReceipt({ hash });
-  if (receipt.status !== 'success' || !receipt.contractAddress) throw new Error(`Deployment of ${name} failed`);
+  const receipt = await confirmed(chain, hash, `Deployment of ${name} failed`);
+  if (!receipt.contractAddress) throw new Error(`Deployment of ${name} returned no address`);
   return {
     address: receipt.contractAddress,
     gas: { contract: name, gasUsed: Number(receipt.gasUsed), creationBytes: (bytecode.length - 2) / 2 },
@@ -86,8 +92,7 @@ const addIssuerMeasured = async (chain: LocalChain, owner: Address, registry: Ad
     account: walletClient.account,
     chain: walletClient.chain,
   });
-  const receipt = await chain.publicClient.waitForTransactionReceipt({ hash });
-  if (receipt.status !== 'success') throw new Error(`addIssuer #${index} reverted`);
+  const receipt = await confirmed(chain, hash, `addIssuer #${index} reverted`);
   return Number(receipt.gasUsed);
 };
 

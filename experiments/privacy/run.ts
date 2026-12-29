@@ -6,7 +6,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
-import { generateTimestamp, resolvePrivacyPath } from '../results-utils.js';
+import { generateTimestamp, resolvePrivacyPath, runtimeEnvironment } from '../results-utils.js';
 import { type LeakageRow, measurePolicy, POLICY_GRID } from './leakage.js';
 
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -59,7 +59,7 @@ const main = async (): Promise<void> => {
   const report = {
     experiment: 'P10 threshold-leakage analysis',
     generatedAt: new Date().toISOString(),
-    environment: { node: process.version, platform: process.platform, arch: process.arch },
+    environment: runtimeEnvironment(),
     results: rows,
   };
 

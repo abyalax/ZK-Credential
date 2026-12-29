@@ -5,10 +5,8 @@ import { runCli } from '@zk-credential/cli/src/index.js';
 import { defaultFeatureSet } from '@zk-credential/core/src/domain/feature/index.js';
 import { createContainer, loadConfig } from '@zk-credential/server/src/composition/index.js';
 import { createFileChallengeStore, createFileCredentialRepository } from '@zk-credential/server/src/infrastructure.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestRecorder } from '../security/test-recorder.js';
-import { startDeployedChain } from '../support/chain-setup.js';
-import { TestLifecycle } from '../support/lifecycle.js';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { useChainSuite } from '../support/chain-setup.js';
 
 /**
  * P7: the whole simulation through the CLI against the in-process Hardhat chain, with real Groth16
@@ -19,8 +17,7 @@ const VERIFIER = 'verifier-e2e';
 
 let stateDir: string;
 let context: CliContext;
-const lifecycle = new TestLifecycle();
-const { record, flush } = createTestRecorder('e2e-cli-flow');
+const { lifecycle, record, startChain } = useChainSuite('e2e-cli-flow');
 
 const run = async (...argv: string[]) => {
   const out: string[] = [];
@@ -43,7 +40,7 @@ const proveAt = async (credentialId: string, threshold: string) => {
 };
 
 beforeAll(async () => {
-  const { chain, walletClient, deployed } = await startDeployedChain(lifecycle);
+  const { chain, walletClient, deployed } = await startChain();
 
   stateDir = await lifecycle.temporaryDirectory('zk-credential-e2e-');
   const config = loadConfig({
@@ -65,11 +62,6 @@ beforeAll(async () => {
       }),
     openIdentityContainer: async () => undefined,
   };
-});
-
-afterAll(async () => {
-  await lifecycle.close();
-  await flush();
 });
 
 let credentialId: string;

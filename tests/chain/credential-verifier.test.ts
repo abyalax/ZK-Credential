@@ -16,10 +16,10 @@ import {
   type VerifyCredentialArgs,
 } from '@zk-credential/server/src/infrastructure.js';
 import type { Address } from 'viem';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestRecorder } from '../security/test-recorder.js';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { useRecordedSuite } from '../security/test-recorder.js';
+import { measureExecution } from '../security/timed-execution.js';
 import { createHarness } from '../support/harness.js';
-import { TestLifecycle } from '../support/lifecycle.js';
 import { deterministic, zkPolicy as policy } from '../support/zk-fixtures.js';
 import { deployVerifierWithRegistry } from './support/deploy-verifier.js';
 import { type LocalChain, startLocalChain } from './support/local-chain.js';
@@ -35,8 +35,7 @@ let holder: HolderKeyPair;
 let snarkjsEngine: SnarkjsProofEngine;
 let proof: Proof;
 let args: VerifyCredentialArgs;
-const lifecycle = new TestLifecycle();
-const { record, flush } = createTestRecorder('chain-credential-verifier');
+const { lifecycle, record } = useRecordedSuite('chain-credential-verifier');
 
 beforeAll(async () => {
   signer = await createEddsaCredentialSigner('22'.repeat(32));
@@ -51,11 +50,6 @@ beforeAll(async () => {
   const h = createHarness({ proofEngine: snarkjsEngine, signer, issuer, holder });
   proof = await h.presentProof(await h.issueTestCredential(375));
   args = toVerifyCredentialArgs(JSON.parse(proof.payload));
-});
-
-afterAll(async () => {
-  await lifecycle.close();
-  await flush();
 });
 
 interface Setup {
@@ -106,30 +100,39 @@ const withSignal = (index: number, value: bigint): VerifyCredentialArgs['pubSign
   return copy;
 };
 
-/** Sets up a chain, then issues and presents a credential through a harness on that chain. */
-const presentFor = async ({ registerIssuer }: { readonly registerIssuer: boolean }) => {
-  const { engine } = await setup({ registerIssuer });
-  const h = createHarness({ proofEngine: engine, signer, issuer, holder });
-  return { h, presented: await h.presentProof(await h.issueTestCredential(375)) };
+/**
+ * Makes one `verifyCredential` call on a chain with the issuer registered, records whether it
+ * returned `expected`, then asserts it.
+ */
+const expectVerdict = async (
+  testId: string,
+  expected: boolean,
+  call: (chainSetup: Setup) => Promise<boolean>,
+  metadata: Record<string, unknown> = {},
+): Promise<void> => {
+  const { result, durationMs } = await measureExecution(async () => call(await setup({ registerIssuer: true })));
+  record({
+    testId,
+    passed: result === expected,
+    durationMs,
+    error: `Expected ${expected}, got ${result}`,
+    metadata: { ...metadata, result },
+  });
+  expect(result).toBe(expected);
 };
+
+/** Sets up a chain, then issues, presents and verifies a credential through a harness on it. */
+const verifyThroughDomain = ({ registerIssuer }: { readonly registerIssuer: boolean }) =>
+  measureExecution(async () => {
+    const { engine } = await setup({ registerIssuer });
+    const h = createHarness({ proofEngine: engine, signer, issuer, holder });
+    const presented = await h.presentProof(await h.issueTestCredential(375));
+    return h.verifyCredential({ proof: presented, policy });
+  });
 
 describe('CredentialVerifier: honest flow - basic verification', () => {
   it('accepts a valid proof from a registered issuer', async () => {
-    const started = performance.now();
-    const { callVerify } = await setup({ registerIssuer: true });
-    const result = await callVerify();
-    const durationMs = Math.round(performance.now() - started);
-    const passed = result === true;
-
-    record({
-      testId: 'chain-valid-proof-registered-issuer',
-      passed,
-      durationMs,
-      error: passed ? undefined : `Expected true, got ${result}`,
-      metadata: { result },
-    });
-
-    expect(result).toBe(true);
+    await expectVerdict('chain-valid-proof-registered-issuer', true, ({ callVerify }) => callVerify());
   });
 });
 
@@ -171,18 +174,13 @@ describe('CredentialVerifier: honest flow - public signal order', () => {
 
 describe('CredentialVerifier: honest flow - domain integration', () => {
   it('runs the whole domain flow through the on-chain proof engine', async () => {
-    const started = performance.now();
-    const { h, presented } = await presentFor({ registerIssuer: true });
-
-    const result = await h.verifyCredential({ proof: presented, policy });
-    const durationMs = Math.round(performance.now() - started);
-    const passed = result.ok === true;
+    const { result, durationMs } = await verifyThroughDomain({ registerIssuer: true });
 
     record({
       testId: 'chain-domain-flow',
-      passed,
+      passed: result.ok,
       durationMs,
-      error: passed ? undefined : result.error,
+      error: result.ok ? undefined : result.error,
       metadata: { result },
     });
 
@@ -218,45 +216,25 @@ describe('CredentialVerifier: rejections - unregistered issuer', () => {
   });
 
   it('turns an unregistered issuer into PROOF_INVALID in the domain flow', async () => {
-    const started = performance.now();
-    const { h, presented } = await presentFor({ registerIssuer: false });
-
-    const result = await h.verifyCredential({ proof: presented, policy });
-    const durationMs = Math.round(performance.now() - started);
-    const passed = result.ok === false && (!result.ok ? result.error === 'PROOF_INVALID' : false);
+    const { result, durationMs } = await verifyThroughDomain({ registerIssuer: false });
 
     record({
       testId: 'chain-unregistered-issuer-domain-flow',
-      passed,
+      passed: !result.ok && result.error === 'PROOF_INVALID',
       durationMs,
-      error: passed ? undefined : !result.ok ? result.error : 'Expected error',
+      error: result.ok ? 'Expected error' : result.error,
       metadata: { result },
     });
 
-    expect(result).toEqual({
-      ok: false,
-      error: 'PROOF_INVALID',
-    });
+    expect(result).toEqual({ ok: false, error: 'PROOF_INVALID' });
   });
 });
 
 describe('CredentialVerifier: rejections - tampered proofs', () => {
   it('rejects a tampered proof point', async () => {
-    const started = performance.now();
-    const { callVerify } = await setup({ registerIssuer: true });
-    const result = await callVerify(undefined, [args.pA[0] + 1n, args.pA[1]]);
-    const durationMs = Math.round(performance.now() - started);
-    const passed = result === false;
-
-    record({
-      testId: 'chain-tampered-proof-point',
-      passed,
-      durationMs,
-      error: passed ? undefined : `Expected false, got ${result}`,
-      metadata: { result },
-    });
-
-    expect(result).toBe(false);
+    await expectVerdict('chain-tampered-proof-point', false, ({ callVerify }) =>
+      callVerify(undefined, [args.pA[0] + 1n, args.pA[1]]),
+    );
   });
 });
 
@@ -265,54 +243,26 @@ describe('CredentialVerifier: rejections - tampered signals', () => {
     ['gpaThreshold', 1, 200n],
     ['challenge', 2, 12345n],
     ['verifierId', 3, 12345n],
-  ])('rejects a tampered %s public signal', async (_name, index, value) => {
-    const started = performance.now();
-    const { callVerify } = await setup({ registerIssuer: true });
-    const result = await callVerify(withSignal(index, value));
-    const durationMs = Math.round(performance.now() - started);
-    const passed = result === false;
-    record({
-      testId: `chain-tampered-signal-${_name}`,
-      passed,
-      durationMs,
-      error: passed ? undefined : `Expected false, got ${result}`,
-      metadata: { signalName: _name, index, value, result },
+  ])('rejects a tampered %s public signal', async (signalName, index, value) => {
+    await expectVerdict(`chain-tampered-signal-${signalName}`, false, ({ callVerify }) => callVerify(withSignal(index, value)), {
+      signalName,
+      index,
+      value,
     });
-    expect(result).toBe(false);
   });
 
   it('rejects another registered issuer swapped into the signals', async () => {
-    const started = performance.now();
-    const { callVerify, registry } = await setup({ registerIssuer: true });
-    const otherKey = '3:4';
-    await registry.addIssuer(otherKey);
-    const result = await callVerify(withSignal(0, await issuerKeyHash(otherKey)));
-    const durationMs = Math.round(performance.now() - started);
-    const passed = result === false;
-    record({
-      testId: 'chain-swapped-issuer-signal',
-      passed,
-      durationMs,
-      error: passed ? undefined : `Expected false, got ${result}`,
-      metadata: { result },
+    await expectVerdict('chain-swapped-issuer-signal', false, async ({ callVerify, registry }) => {
+      const otherKey = '3:4';
+      await registry.addIssuer(otherKey);
+      return callVerify(withSignal(0, await issuerKeyHash(otherKey)));
     });
-    expect(result).toBe(false);
   });
 
   it('rejects a public signal outside the BN254 field', async () => {
-    const started = performance.now();
-    const { callVerify } = await setup({ registerIssuer: true });
-    const result = await callVerify(withSignal(3, args.pubSignals[3] + BN254_FIELD_ORDER));
-    const durationMs = Math.round(performance.now() - started);
-    const passed = result === false;
-    record({
-      testId: 'chain-signal-outside-field',
-      passed,
-      durationMs,
-      error: passed ? undefined : `Expected false, got ${result}`,
-      metadata: { result },
-    });
-    expect(result).toBe(false);
+    await expectVerdict('chain-signal-outside-field', false, ({ callVerify }) =>
+      callVerify(withSignal(3, args.pubSignals[3] + BN254_FIELD_ORDER)),
+    );
   });
 });
 

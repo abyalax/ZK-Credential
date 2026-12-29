@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from '../../../experiments/results-utils.js';
 import type { TestReport, TestResult } from './index.js';
 
 export const buildTestReport = (suite: string, results: TestResult[], metadata?: Record<string, unknown>): TestReport => {
@@ -11,11 +12,7 @@ export const buildTestReport = (suite: string, results: TestResult[], metadata?:
   return {
     testSuite: suite,
     generatedAt: new Date().toISOString(),
-    environment: {
-      node: process.version,
-      platform: process.platform,
-      arch: process.arch,
-    },
+    environment: runtimeEnvironment(),
     summary,
     results,
     ...(metadata ? { metadata } : {}),

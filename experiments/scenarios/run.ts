@@ -10,7 +10,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { REPOSITORY_ROOT } from '@zk-credential/proof-system/src/engine/artifact-paths.js';
-import { generateTimestamp, resolveScenariosPath } from '../results-utils.js';
+import { generateTimestamp, resolveScenariosPath, runtimeEnvironment } from '../results-utils.js';
 import { SCENARIOS } from './catalog.js';
 import { createScenarioContext } from './context.js';
 import { resultsToCsv, summarize, summaryToCsv } from './metrics.js';
@@ -123,7 +123,7 @@ const main = async (): Promise<void> => {
   const report = {
     experiment: 'P5 attack-scenario testing',
     generatedAt: new Date().toISOString(),
-    environment: { node: process.version, platform: process.platform, arch: process.arch },
+    environment: runtimeEnvironment(),
     summary,
     sdJwtNotApplicable: SD_NOT_APPLICABLE,
     results,
