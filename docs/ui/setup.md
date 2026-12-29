@@ -51,7 +51,7 @@ Jika ingin memulai dari state bersih, jalankan:
 pnpm reset-state
 ```
 
-Lihat [state management](../architecture/state-management) untuk detail state yang dihapus dan dikelola.
+Lihat [state management](../architecture/state-management.md) untuk detail state yang dihapus dan dikelola.
 
 ### 2.3 Terminal 1 — Jalankan local chain
 
@@ -87,7 +87,7 @@ Salin alamat kontrak yang dicetak ke file `.env`. Gunakan `.env.example` sebagai
 pnpm cli keygen
 ```
 
-> **Catatan:** Regenerasi holder key akan membatalkan kredensial yang sudah ada. Lihat [state management](../architecture/state-management).
+> **Catatan:** Regenerasi holder key akan membatalkan kredensial yang sudah ada. Lihat [state management](../architecture/state-management.md).
 
 ### 2.6 Terminal 4 — Register issuer
 
@@ -178,7 +178,7 @@ Untuk memulai dari state bersih:
 reset-state
 ```
 
-Lihat [state management](../architecture/state-management) untuk detail state yang dihapus dan dikelola.
+Lihat [state management](../architecture/state-management.md) untuk detail state yang dihapus dan dikelola.
 
 ### 3.4 Terminal 1 — Jalankan local chain
 
@@ -210,7 +210,7 @@ Jalankan deployment satu kali saja. Salin alamat kontrak yang dicetak ke file `.
 keygen
 ```
 
-> **Catatan:** Regenerasi holder key akan membatalkan kredensial yang sudah ada. Lihat [state management](../architecture/state-management).
+> **Catatan:** Regenerasi holder key akan membatalkan kredensial yang sudah ada. Lihat [state management](../architecture/state-management.md).
 
 ### 3.7 Terminal 4 — Register issuer
 
@@ -283,11 +283,11 @@ Bagian ini sama untuk Static CLI dan Interactive Shell.
 Buka terminal baru dari root repository:
 
 ```bash
-cd web
+cd apps/web
 cp .env.example .env
 ```
 
-Ubah `VITE_API_MODE` di `web/.env` menjadi `http` jika ingin menggunakan simulation server. Nilai bawaan adalah `mock`.
+Ubah `VITE_API_MODE` di `apps/web/.env` menjadi `http` jika ingin menggunakan simulation server. Nilai bawaan adalah `mock`.
 
 Jalankan development server:
 
@@ -305,7 +305,7 @@ Mode dapat dipilih melalui `VITE_API_MODE` atau query parameter `?mode=` pada UR
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mock`   | Seluruh event dan proof dibuat oleh script di browser. Cocok untuk pengembangan tampilan tanpa chain dan tanpa artefak `pnpm setup:zk`. UI menampilkan banner **Mode mock** karena tidak menggunakan Groth16 sungguhan. | Web UI saja.                                                                                                                                 |
 | `http`   | UI berkomunikasi dengan simulation server melalui proxy `/api`.                                                                                                                                                         | Artefak `pnpm setup:zk`, local chain, dan alamat kontrak di `.env`.                                                                          |
-| `replay` | Memutar ulang rekaman run sungguhan dari `web/public/recordings/`, tanpa server. Berguna sebagai cadangan demonstrasi jika simulasi live bermasalah.                                                                    | Rekaman yang dibuat dengan `pnpm record:simulation` ketika server berjalan. Hanya halaman Simulator dan skenario yang direkam yang tersedia. |
+| `replay` | Memutar ulang rekaman run sungguhan dari `apps/web/public/recordings/`, tanpa server. Berguna sebagai cadangan demonstrasi jika simulasi live bermasalah.                                                                    | Rekaman yang dibuat dengan `pnpm record:simulation` ketika server berjalan. Hanya halaman Simulator dan skenario yang direkam yang tersedia. |
 
 Proxy API menggunakan `VITE_API_PROXY`, dengan nilai bawaan `http://127.0.0.1:8787`.
 

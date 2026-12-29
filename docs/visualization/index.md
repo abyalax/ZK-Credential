@@ -204,31 +204,33 @@ flowchart TB
   }
 }}%%
 graph TD
-    A[Presentation] --> B[Replay Protection]
-    A --> C[Signature Binding]
+    A[Proof submitted] --> B[Challenge state, off-chain]
+    A --> C[Circuit binding, full variant]
 
-    B --> B1[Challenge state tracking]
-    B --> B2[Single-use enforcement]
+    B --> B1[Known challenge]
+    B --> B2[Single use]
     B --> B3[Verifier scoping]
     B --> B4[TTL expiration]
 
-    C --> C1[Cryptographic signature]
-    C --> C2[Nonce binding]
-    C --> C3[Audience binding]
-    C --> C4[Disclosure hash binding]
+    C --> C1[challenge as public input]
+    C --> C2[verifierId as public input]
+    C --> C3[Issuer signature over credential]
+    C --> C4[Holder key preimage]
 
-    B1 --> D[Prevents state-based replay]
+    B1 --> D[Stops reuse of an accepted proof]
     B2 --> D
     B3 --> D
     B4 --> D
 
-    C1 --> E[Prevents crypto-based replay]
+    C1 --> E[Stops relabelling and relay]
     C2 --> E
-    C3 --> E
-    C4 --> E
+    C3 --> G[Stops forged or altered credentials]
+    C4 --> H[Stops use of a copied credential]
 
-    D --> F[Multi-layered security]
+    D --> F[Accept only if every check passes]
     E --> F
+    G --> F
+    H --> F
 
 ```
 
@@ -296,6 +298,7 @@ flowchart TD
 }}%%
 sequenceDiagram
     autonumber
+    actor Owner as Registry Owner
     actor Issuer
     actor Holder
     actor Verifier
@@ -303,8 +306,9 @@ sequenceDiagram
     participant Chain as Blockchain
 
     rect rgb(30, 41, 59)
-        Note over Issuer,Chain: 1. Issuer Registration & Credential Issuance
-        Issuer->>Chain: registerIssuer(issuerKeyHash)
+        Note over Owner,Chain: 1. Issuer Registration & Credential Issuance
+        Owner->>Chain: addIssuer(issuerKeyHash)
+        Holder->>Issuer: holderPublicKey
         Issuer->>Holder: Issue signed credential C
     end
 
@@ -312,27 +316,32 @@ sequenceDiagram
         Note over Holder,Store: 2. Challenge Generation
         Verifier->>Store: createChallenge(verifierId)
         Store-->>Verifier: challenge
+        Verifier->>Holder: challenge, verifierId, threshold
     end
 
     rect rgb(28, 48, 40)
         Note over Holder: 3. Proof Generation (Local)
-        Note over Holder: Generate Groth16 proof using C, challenge, verifierId, threshold
+        Note over Holder: Generate Groth16 proof using C, holderPrivateKey,<br/>challenge, verifierId, threshold
     end
 
     rect rgb(55, 42, 30)
         Note over Holder,Chain: 4. Proof Verification
         Holder->>Verifier: Submit proof + public signals
+        Verifier->>Store: find(challenge)
+        Store-->>Verifier: StoredChallenge
+        Verifier->>Verifier: Check verifierId, threshold, issuer, challenge
         Verifier->>Chain: verifyCredential(proof, publicSignals)
+        Note over Chain: isTrusted(issuerKeyHash), then Groth16 verify
         Chain-->>Verifier: Verification result
     end
 
     rect rgb(39, 39, 42)
         Note over Verifier,Store: 5. Challenge Consumption
-        alt Proof is valid
-            Verifier->>Store: consumeChallenge(challenge)
+        alt All checks and proof pass
+            Verifier->>Store: markConsumed(challenge)
             Store-->>Verifier: Consumed
             Verifier-->>Holder: Accepted
-        else Proof is invalid
+        else Any check or the proof fails
             Verifier-->>Holder: Rejected
         end
     end
@@ -376,25 +385,28 @@ sequenceDiagram
     participant Issuer
     participant Verifier
 
-    Note over Holder: Generate Ed25519 Key Pair
-    Holder->>Holder: public_key + private_key
+    Note over Holder: Generate holder key
+    Holder->>Holder: holderPrivateKey = 31 random bytes<br/>holderPublicKey = Poseidon(holderPrivateKey)
 
     Note over Holder,Issuer: Issuance Phase
-    Holder->>Issuer: public_key
-    Issuer->>Issuer: Embed public_key in credential
-    Issuer->>Holder: Credential (with embedded public_key)
+    Holder->>Issuer: holderPublicKey
+    Issuer->>Issuer: EdDSA-Poseidon signature over the credential commitment<br/>(includes holderPublicKey)
+    Issuer->>Holder: Signed credential
 
     Note over Holder,Verifier: Presentation Phase
-    Holder->>Holder: Sign presentation with private_key
-    Holder->>Verifier: Presentation + Signature
+    Verifier->>Holder: challenge, verifierId, gpaThreshold
+    Holder->>Holder: Generate Groth16 proof<br/>private: credential, issuer signature, holderPrivateKey
+    Note over Holder: Circuit constraint:<br/>Poseidon(holderPrivateKey) === holderPublicKey
+    Holder->>Verifier: proof + public signals<br/>[issuerKeyHash, gpaThreshold, challenge, verifierId]
 
     Note over Verifier: Verification Phase
-    Verifier->>Verifier: Extract public_key from credential
-    Verifier->>Verifier: Verify signature with public_key
-    alt Signature Valid
-        Verifier->>Verifier: Accept presentation
-    else Signature Invalid
-        Verifier->>Verifier: Reject presentation
+    Verifier->>Verifier: Check verifierId, threshold, issuer and challenge
+    Verifier->>Verifier: Verify Groth16 proof
+    alt All checks pass
+        Verifier->>Verifier: Consume challenge
+        Verifier-->>Holder: Accept
+    else Any check fails
+        Verifier-->>Holder: Reject
     end
 
 ```
@@ -496,43 +508,37 @@ graph LR
   }
 }}%%
 flowchart TD
-    subgraph Interfaces["interfaces/"]
-        CLI["CLI commands"]
-        HTTP["HTTP (Express simulation server)"]
-        Comp["composition (config, container)"]
+    subgraph Interfaces["apps/ (interfaces)"]
+        CLI["cli"]
+        HTTP["server: Express + composition"]
     end
 
-    subgraph Infrastructure["infrastructure/ (adapters)"]
-        Persist["persistence<br/>(credential/challenge stores)"]
-        ProofSys["proof-system<br/>(snarkjs ProofEngine)"]
-        Crypto["cryptography + key-management<br/>(EdDSA-Poseidon signer, holder keys)"]
-        Chain["chain<br/>(viem: IssuerRegistry, CredentialVerifier)"]
+    Web["apps/web (React demo)"]
+
+    subgraph Infrastructure["adapters"]
+        Persist["packages/database<br/>(file, memory, SQLite, on-chain registry)"]
+        ProofSys["packages/proof-system<br/>(snarkjs ProofEngine, viem)"]
+        Crypto["packages/cryptography<br/>(EdDSA-Poseidon, holder keys, SD-JWT, PDF)"]
     end
 
-    subgraph Application["application/"]
-        UseCases["use-cases (make* factories)"]
-        Ports["ports"]
+    subgraph Core["packages/core"]
+        UseCases["application (use cases, ports)"]
+        Domain["domain (pure)"]
     end
 
-    subgraph Domain["domain/ (functional core, pure)"]
-        Credential["credential"]
-        Issuer["issuer"]
-        Holder["holder"]
-        Proof["proof"]
-        Verification["verification"]
-    end
+    Shared["packages/shared<br/>Result, Brand, errors, utils"]
+    Circuits["circuits/<br/>Circom sources"]
+    Contracts["contracts/<br/>Solidity"]
 
-    Shared["shared/<br/>Result, Brand, errors, utils"]
-    Circuits["circuits/<br/>Circom sources + setup"]
-    Contracts["contracts/<br/>Hardhat (Solidity)"]
-
+    Web -. "HTTP / SSE" .-> HTTP
+    CLI --> HTTP
     Interfaces --> Infrastructure
-    Infrastructure --> Application
-    Application --> Domain
+    Infrastructure --> UseCases
+    UseCases --> Domain
     Domain --> Shared
 
-    ProofSys -. "generated wasm + zkey" .-> Circuits
-    Chain -. "ABI + deployed bytecode" .-> Contracts
+    ProofSys -. "wasm + zkey" .-> Circuits
+    ProofSys -. "ABI + bytecode" .-> Contracts
 
 ```
 
@@ -554,10 +560,11 @@ flowchart TD
   }
 }}%%
 flowchart LR
-    A[Inputs: attributes, holderPrivateKey,<br/>challenge, verifierId] --> B[Witness generation<br/>circom wasm witness calculator]
+    A[Private: credential, issuer signature,<br/>holderPrivateKey] --> B[Witness generation<br/>circom wasm witness calculator]
+    P[Public: gpaThreshold,<br/>challenge, verifierId] --> B
     B --> C["full.circom constraints<br/>(issuer-sig + holder-key + challenge)"]
     C --> D[snarkjs Groth16 prove]
-    D --> E[Proof + public signals]
+    D --> E["Proof + public signals<br/>[issuerKeyHash, gpaThreshold, challenge, verifierId]"]
     E --> F["On-chain verify<br/>(CredentialVerifier → Groth16Verifier,<br/>IssuerRegistry lookup)"]
 
 ```
@@ -580,14 +587,75 @@ flowchart LR
   }
 }}%%
 flowchart TD
-    A[Verifier issues challenge] --> B["ChallengeStore: unconsumed,<br/>verifier-scoped, time-limited"]
-    B --> C[Holder submits proof referencing challenge]
-    C --> D{Correct verifier,<br/>not expired,<br/>not already consumed?}
-    D -- no --> E["Reject<br/>(CHALLENGE_ALREADY_USED / EXPIRED / WRONG_VERIFIER)"]
+    A[Verifier issues challenge] --> B["ChallengeStore (off-chain): unconsumed,<br/>verifier-scoped, time-limited"]
+    B --> C[Holder submits proof bound to challenge]
+    C --> D{Challenge known, correct verifier,<br/>not consumed, not expired?}
+    D -- no --> E["Reject<br/>(CHALLENGE_UNKNOWN / VERIFIER_MISMATCH /<br/>ALREADY_USED / EXPIRED)"]
     D -- yes --> F[Verify Groth16 proof]
     F -- invalid --> G[Reject: PROOF_INVALID<br/>challenge stays unconsumed]
     F -- valid --> H[Consume challenge]
     H --> I[Accept]
+
+```
+
+---
+
+## sd jwt holder binding flow
+
+```mermaid
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "background": "#09090b",
+    "primaryColor": "#27272a",
+    "primaryTextColor": "#e4e4e7",
+    "primaryBorderColor": "#52525b",
+    "lineColor": "#71717a",
+    "secondaryColor": "#1e1e22",
+    "tertiaryColor": "#18181b",
+    "actorBkg": "#27272a",
+    "actorBorder": "#52525b",
+    "actorTextColor": "#e4e4e7",
+    "actorLineColor": "#52525b",
+    "signalColor": "#a1a1aa",
+    "signalTextColor": "#e4e4e7",
+    "labelBoxBkgColor": "#27272a",
+    "labelBoxBorderColor": "#52525b",
+    "labelTextColor": "#e4e4e7",
+    "noteBkgColor": "#18181b",
+    "noteBorderColor": "#3f3f46",
+    "noteTextColor": "#d4d4d8",
+    "activationBkgColor": "#3f3f46",
+    "activationBorderColor": "#71717a",
+    "loopTextColor": "#e4e4e7"
+  }
+}}%%
+sequenceDiagram
+    participant Holder
+    participant Issuer
+    participant Verifier
+
+    Note over Holder: SD-JWT baseline (no ZKP)
+    Holder->>Holder: Generate Ed25519 key pair
+
+    Note over Holder,Issuer: Issuance Phase
+    Holder->>Issuer: public key
+    Issuer->>Issuer: Put public key in the cnf claim and sign the JWT
+    Issuer->>Holder: SD-JWT + disclosures
+
+    Note over Holder,Verifier: Presentation Phase
+    Verifier->>Holder: nonce
+    Holder->>Holder: Sign key-binding JWT<br/>{nonce, aud, iat, sd_hash}
+    Holder->>Verifier: SD-JWT + selected disclosures + key-binding JWT
+
+    Note over Verifier: Verification Phase
+    Verifier->>Verifier: Verify issuer signature
+    Verifier->>Verifier: Verify key-binding JWT with the cnf key<br/>and check sd_hash, aud, nonce
+    alt All checks pass
+        Verifier-->>Holder: Accept
+    else Any check fails
+        Verifier-->>Holder: Reject
+    end
 
 ```
 
@@ -708,6 +776,7 @@ sequenceDiagram
     participant Holder
     participant Verifier
 
+    Note over Holder,Verifier: SD-JWT baseline only (no ZKP)
     Note over Verifier: Issue Challenge
     Verifier->>Verifier: Generate nonce
     Verifier->>Holder: nonce + verifier_id
@@ -768,37 +837,44 @@ sequenceDiagram
     participant Verifier
     participant Holder
     participant ChallengeStore
+    participant IssuerRegistry
     participant ProofEngine
 
     Note over Verifier: Issue Challenge
-    Verifier->>ChallengeStore: createChallenge(nonce, verifierId, ttl)
-    ChallengeStore-->>Verifier: Challenge (nonce)
-    Verifier->>Holder: Return nonce
+    Verifier->>ChallengeStore: save(challenge, verifierId, expiresAt)
+    Verifier->>Holder: challenge, verifierId, gpaThreshold
 
-    Note over Holder: Create Presentation
-    Holder->>Holder: Sign presentation with nonce
-    Holder->>Verifier: Submit presentation
+    Note over Holder: Create Proof
+    Holder->>Holder: Generate Groth16 proof<br/>bound to challenge and verifierId
+    Holder->>Verifier: proof + public signals
 
-    Note over Verifier: Validate Challenge
-    Verifier->>ChallengeStore: lookupChallenge(nonce)
+    Note over Verifier: Check Preconditions
+    Verifier->>IssuerRegistry: list()
+    IssuerRegistry-->>Verifier: trusted issuers
+    Verifier->>ChallengeStore: find(challenge)
     ChallengeStore-->>Verifier: StoredChallenge
-    Verifier->>Verifier: evaluateChallenge()
+    Verifier->>Verifier: evaluatePreconditions()<br/>verifierId, threshold, issuer, challenge
 
-    alt Challenge invalid
-        Verifier-->>Holder: Reject (challenge error)
-    else Challenge valid
+    alt Precondition fails
+        Verifier-->>Holder: Reject (specific reason)
+    else Preconditions met
         Note over Verifier: Verify Proof
-        Verifier->>ProofEngine: verifyProof(proof)
-        ProofEngine-->>Verifier: ProofResult
+        Verifier->>ProofEngine: verify(proof)
+        ProofEngine-->>Verifier: true / false
 
         alt Proof invalid
             Note over Verifier: Do NOT consume challenge
-            Verifier-->>Holder: Reject (proof error)
+            Verifier-->>Holder: Reject (PROOF_INVALID)
         else Proof valid
-            Verifier->>ChallengeStore: consumeChallenge(nonce)
-            ChallengeStore-->>Verifier: Success
-            Verifier-->>Holder: Accept
+            Verifier->>ChallengeStore: markConsumed(challenge)
+            alt Consumed now
+                Verifier-->>Holder: Accept
+            else Already consumed
+                Verifier-->>Holder: Reject (CHALLENGE_ALREADY_USED)
+            end
         end
     end
 
 ```
+
+

@@ -1,9 +1,8 @@
 # Draf Bab 4: Pembahasan
 
 Pembahasan atas hasil P5 dan P6. Angka berasal dari `bab-implementasi-pengujian.md`
-(`experiments/results/2026-11-22-212627/` untuk P5 B1-B4, `2026-11-22-081902/` untuk P6 B1-B4 dan A,
-dan `2026-11-22-221212/` untuk P5 SD). Waktu SD-JWT belum diukur pada mesin penulis; lihat
-catatan di Bagian 4.5.
+(`experiments/results/2026-12-28-212520/scenarios/` untuk P5 termasuk SD, dan
+`experiments/results/2026-12-28-222815/gas/` untuk P6).
 
 ## 4.5 Interpretasi ablation B1 → B4
 
@@ -15,30 +14,25 @@ sejalan dengan matriks hipotesis pada rencana (Bagian 8.2), dengan catatan bahwa
 mengikuti celah yang didaftarkan di katalog (`openIn`) dan dikonfirmasi oleh eksekusi proof nyata.
 
 **Biaya tidak seragam.** Verifikasi tanda tangan EdDSA-Poseidon di dalam circuit menambah 9.834
-constraint dan mengalikan waktu prove dan verify beberapa kali lipat dari B1 ke B2. Holder-key binding
-hanya menambah 415 constraint (+4,2%) dan binding challenge 2 constraint. Jadi mekanisme yang paling
-mahal justru yang paling mendasar, yaitu keaslian kredensial, sedangkan dua mekanisme berikutnya
-murah dari sisi constraint.
+constraint dan menaikkan median waktu prove sekitar 390 ms dari B1 ke B2, sedangkan waktu verifikasi
+tidak naik. Holder-key binding hanya menambah 415 constraint (+4,2%) dan binding challenge 2
+constraint. Jadi mekanisme yang paling mahal justru yang paling mendasar, yaitu keaslian kredensial.
 
-**Selisih waktu B2 → B3 → B4 tidak boleh diartikan sebagai biaya mekanisme.** Standar deviasi B3
-(448,1 ms) dan B4 (349,3 ms) besar, dan B4 tampak lebih cepat daripada B3 padahal hanya menambah 2
-constraint. Median menunjukkan arah yang sama, sehingga selisih tersebut lebih mungkin berasal
-dari variasi pengukuran daripada dari circuit. Biaya per mekanisme sebaiknya dibaca dari
-jumlah constraint, yang deterministik, dan bukan dari waktu pada mesin yang tidak idle.
+**Selisih waktu B2 → B3 → B4 kecil dan tidak konsisten.** B2 → B3 bernilai 3 sampai 19 ms dan hanya
+terbedakan pada dua dari empat run; B3 → B4 bernilai −6 sampai +5 ms dan tidak pernah terbedakan.
+Biaya per mekanisme sebaiknya dibaca dari jumlah constraint, yang deterministik.
 
-**Ukuran.** Ukuran proof Groth16 hampir konstan (sekitar 723 byte); payload tumbuh karena public signals
-bertambah (757 byte pada B1 menjadi 920 byte pada B4).
+**Ukuran.** Ukuran proof Groth16 hampir konstan (sekitar 720 byte); payload tumbuh karena public
+signals bertambah (755 byte pada B1 menjadi 919 byte pada B4).
 
 ## 4.6 Trade-off privasi dan biaya: A versus B4
 
-Konfigurasi A memverifikasi lebih cepat (rerata 21,19 ms, tanpa waktu prove) daripada B4 (rerata prove
-884,2 ms dan verify 546,87 ms) dan payload-nya lebih kecil (580 berbanding 920 byte), tetapi
-verifier mengetahui seluruh atribut kredensial. B4 tidak membuka satu pun atribut dan menambahkan
-jaminan holder dan replay yang tidak dimiliki A. Biaya privasi ini adalah tambahan sekitar 0,9 detik
-waktu prove dan 0,5 detik waktu verify pada mesin penulis, ditambah 251.374 gas bila diverifikasi
-on-chain (hasil `estimateGas` di Hardhat in-process, bukan transaksi di jaringan publik). Untuk satu
-presentasi ijazah, biaya tersebut kecil dibandingkan nilai privasinya, tetapi bukan untuk verifikasi
-bervolume tinggi.
+Konfigurasi A tidak butuh pembuktian dan payload-nya lebih kecil (580 berbanding 919 byte), tetapi
+verifier mengetahui seluruh atribut kredensial, dan verifikasinya (rerata 18,05 ms, tanda tangan
+dicek di luar circuit) lebih lambat daripada verifikasi proof B4 (8,58 ms). B4 tidak membuka satu pun
+atribut dan menambahkan jaminan holder dan replay yang tidak dimiliki A. Biaya privasi ini adalah
+tambahan sekitar 0,45 detik waktu prove di sisi holder pada mesin penulis, ditambah 251.386 gas bila
+diverifikasi on-chain (hasil `estimateGas` di Hardhat in-process, bukan transaksi di jaringan publik).
 
 ## 4.7 Perbandingan dengan SD-JWT (D8, D9)
 
@@ -53,7 +47,9 @@ SD-JWT dengan key binding diimplementasikan sebagai pembanding non-ZKP (`SD` di 
 | Replay protection               | tidak            | ya (`nonce` dan `aud` di KB-JWT) | ya (di circuit)         |
 | Verification success rate (P5)  | 4/4              | 4/4                              | 4/4                     |
 | Attack rejection rate (P5)      | belum diukur     | 16/16 (himpunan lebih kecil)     | 22/22                   |
-| Ukuran proof / payload (B)      | 255 / 580        | 436 / 1.204                      | 725 / 920               |
+| Ukuran proof / payload (B)      | 255 / 580        | 436 / 1.204                      | 724 / 919               |
+| Waktu prove, median (ms)        | -                | 0,05                             | 445,3                   |
+| Waktu verify, median (ms)       | 17,95            | 0,20                             | 8,00                    |
 
 Temuan utama: dari sisi keamanan terhadap katalog serangan, SD-JWT dengan key binding setara dengan B4
 pada serangan yang berlaku, karena keduanya mengikat penerbit, pemegang, dan sesi. Perbedaannya adalah
@@ -62,12 +58,9 @@ membuka nilai IPK, sedangkan B4 hanya membuka bahwa predikat terpenuhi. Dengan d
 zk-SNARK pada penelitian ini terletak pada predikat tanpa pengungkapan nilai, bukan pada kemampuan
 menolak serangan yang sama.
 
-Catatan penting: ukuran SD diambil dari harness P6 (`proofBytes` mencakup tanda tangan issuer dan
-KB-JWT; `payloadBytes` seluruh presentasi) dan tidak bergantung pada perangkat keras. Waktu issue, present,
-dan verify SD belum dimasukkan karena run P6 pada mesin penulis perlu diulang agar semua konfigurasi
-diukur pada kondisi yang sama (`pnpm experiment:p6:nogas`; hasil tersimpan di
-`experiments/results/<timestamp>/no-gas/`). Angka waktu dari sandbox tidak boleh dicampur dengan
-angka mesin penulis.
+Catatan: ukuran SD diambil dari harness P6 (`proofBytes` mencakup tanda tangan issuer dan KB-JWT;
+`payloadBytes` seluruh presentasi) dan tidak bergantung pada perangkat keras. Waktu SD diukur pada run
+yang sama dengan konfigurasi lain.
 
 Tingkat penolakan SD dihitung pada 16 serangan (15 padanan katalog dan satu khusus SD: IPK tidak
 diungkap), sedangkan tujuh serangan khusus encoding ZK tidak berlaku pada SD-JWT

@@ -145,7 +145,7 @@ sampai pesan hasilnya. Galat menyebut apa yang terjadi dan cara memperbaikinya.
 
 ## Token desain
 
-Didefinisikan di `web/src/app/styles.css`.
+Didefinisikan di `apps/web/src/app/styles.css`.
 
 | Peran                | Nama            | Nilai     |
 | -------------------- | --------------- | --------- |
@@ -164,6 +164,6 @@ untuk antarmuka, monospace sistem hanya untuk hash dan kode alasan. Rasio kontra
 
 - Rekaman layar (video) sidang. Cadangan yang ada adalah rekaman event yang diputar ulang UI (lihat "Mode rekaman"); video
   layar harus dibuat manual.
-- Rekaman run sungguhan itu sendiri: berkas di `web/public/recordings/` baru ada setelah `pnpm record:simulation` dijalankan
+- Rekaman run sungguhan itu sendiri: berkas di `apps/web/public/recordings/` baru ada setelah `pnpm record:simulation` dijalankan
   terhadap server yang hidup.
 - Padanan serangan untuk A dan SD (lihat catatan sinkronisasi nomor 5 di [contract.md](contract.md)).

@@ -69,7 +69,7 @@ Public signals follow circom's order: outputs first, then public inputs, each in
 - Range checks come first. circomlib's `GreaterEqThan(n)` is only sound for inputs below `2^n`: with
   `n = 9`, `gpa = 600` against `gpaThreshold = 300` is accepted without them. `Num2Bits(9)` plus
   `LessEqThan` against 400 close that, and `circuits/tests/gpa-threshold.test.ts` fails if they are removed.
-- The circuit bound `400` must match `GPA_MAX` in `src/domain/credential/gpa.ts`; a test enforces it.
+- The circuit bound `400` must match `GPA_MAX` in `packages/core/src/domain/credential/gpa.ts`; a test enforces it.
 - **Known gap by design:** nothing ties the proof to an issuer, a holder, a challenge or a verifier.
   `tests/zk/proof-engine.test.ts` demonstrates it ("known gap" tests) and the `issuer`, `holder` and
   `full` variants exist to close it.
@@ -118,14 +118,14 @@ Public signals follow circom's order: outputs first, then public inputs, each in
   public signals fails cryptographic verification, not only the domain precondition. Variants without
   this binding accept a relabelled payload (scenarios `replay-relabelled-challenge`,
   `relay-to-other-verifier`).
-- `estimateGas` of `CredentialVerifier.verifyCredential` is 251,374 gas on in-process Hardhat (P6).
+- `estimateGas` of `CredentialVerifier.verifyCredential` is 251,386 gas on in-process Hardhat (P6).
   The challenge check is off-chain and costs no gas.
 
 ## On-chain verification
 
 `CredentialVerifier` looks up `issuerKeyHash` in `IssuerRegistry` (owner-only registration, no
-revocation), then runs the generated Groth16 verifier. An unregistered issuer reverts, and the domain
-flow reports it as `PROOF_INVALID`. Registry keys are `issuerKeyHash = Poseidon(Ax, Ay)`, matching the
+revocation), then runs the generated Groth16 verifier. The domain preconditions reject an unregistered issuer first, as `ISSUER_NOT_REGISTERED`.
+A direct contract call for one reverts with `UntrustedIssuer`. Registry keys are `issuerKeyHash = Poseidon(Ax, Ay)`, matching the
 circuit's public output. The challenge store stays off-chain (hybrid design).
 
 ## Holder key derivation
@@ -166,8 +166,8 @@ threshold at least the policy requirement. A challenge is consumed only after ve
 - Groth16 proofs are **malleable**: anyone can re-randomise a valid proof into a different valid one for
   the same statement. Replay protection therefore cannot rely on proof bytes being unique. It rests on
   binding a verifier-issued, single-use challenge into the public signals (`full` variant).
-- Challenge state stays off-chain (`ChallengeStore`); the issuer registry and the Groth16 verification are on-chain (P4, keyed by `issuerKeyHash`). The
-  in-memory challenge store loses state on restart, which is a stated limitation for the thesis.
+- Challenges are stored, consumed and expired off-chain (`ChallengeStore`); no contract keeps challenge state; the issuer registry and the Groth16 verification are on-chain (P4, keyed by `issuerKeyHash`). The CLI and HTTP server
+  persist challenges in `.zk-state/challenges.json`; tests and benchmarks use an in-memory store.
 
 ## Trust and security notes
 
@@ -183,7 +183,7 @@ $[0, 400]$, so a verifier that may pick $T$ adaptively bisects it and recovers t
 $\lceil \log_2 401 \rceil = 9$ requests, and verifiers can pool transcripts or mint fresh verifier ids.
 See [docs/research/threshold-leakage.md](../research/threshold-leakage.md) for the analysis and numbers.
 
-The holder side therefore has an optional gate in `generateProof` (off unless configured):
+The holder side therefore has an optional gate in `generateProof` (feature flag `disclosure-control`, off by default):
 
 - **Grid.** Requested thresholds must be multiples of `thresholdStep` (25 = 0.25 grade points).
 - **Anonymity set.** The ledger keeps, per credential and not per verifier, the interval

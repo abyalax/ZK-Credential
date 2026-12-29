@@ -29,6 +29,7 @@ sequenceDiagram
     participant Holder
     participant Verifier
 
+    Note over Holder,Verifier: SD-JWT baseline only (no ZKP)
     Note over Verifier: Issue Challenge
     Verifier->>Verifier: Generate nonce
     Verifier->>Holder: nonce + verifier_id

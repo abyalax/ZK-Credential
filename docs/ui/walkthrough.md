@@ -1,7 +1,7 @@
 # Panduan menjalankan simulation
 
-Langkah demi langkah memakai UI `web/`, dari persiapan sampai simulator, beserta skenario dan aturan yang berlaku.
-Isinya disusun dari [screens.md](screens.md) dan kode `web/src/features/`. Rujukan lain: [server.md](server.md) untuk
+Langkah demi langkah memakai UI `apps/web/`, dari persiapan sampai simulator, beserta skenario dan aturan yang berlaku.
+Isinya disusun dari [screens.md](screens.md) dan kode `apps/web/src/features/`. Rujukan lain: [server.md](server.md) untuk
 server simulation dan [contract.md](contract.md) untuk kontrak API.
 
 ## 1. Persiapan
@@ -10,7 +10,7 @@ server simulation dan [contract.md](contract.md) untuk kontrak API.
 Bandingkan bisa dipakai.
 
 ```bash
-cd web && pnpm install && pnpm dev     # VITE_API_MODE=mock (bawaan)
+cd apps/web && pnpm install && pnpm dev     # VITE_API_MODE=mock (bawaan)
 ```
 
 **Mode http** memakai proof Groth16 sungguhan lewat server simulation, hanya untuk konfigurasi B4.
@@ -31,7 +31,7 @@ pnpm cli register-issuer         # wajib, kalau tidak lencana issuer "Belum terd
 # terminal 3
 pnpm serve                       # http://127.0.0.1:8787, dokumentasi API di /api/docs
 # terminal 4
-cd web && cp .env.example .env   # ubah VITE_API_MODE=http
+cd apps/web && cp .env.example .env   # ubah VITE_API_MODE=http
 pnpm dev
 ```
 
@@ -207,7 +207,7 @@ Siapkan sebelum sidang, di mesin yang akan dipakai, saat simulation live masih s
 
 1. Jalankan server (`pnpm serve`), lalu `pnpm record:simulation`. Bawaannya merekam `valid-accepted` dan `replay-same-proof`
    pada B4; tambah skenario dengan `--scenario=a,b`.
-2. Periksa `web/public/recordings/` berisi `index.json` dan satu berkas per skenario, lalu commit.
+2. Periksa `apps/web/public/recordings/` berisi `index.json` dan satu berkas per skenario, lalu commit.
 3. Uji tanpa server: matikan `pnpm serve`, buka `http://localhost:5173/?mode=replay#/simulator`, jalankan kedua skenario.
    Banner amber "Rekaman cadangan, bukan simulation live" harus tampil.
 

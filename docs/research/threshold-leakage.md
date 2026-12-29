@@ -59,7 +59,7 @@ bound. "Usable" is the share of grid thresholds that can still be proven on a fr
 | 25   | 100     | 0.0%                           | 100.3          | 2.00        | 2            | 100                 | 58.8%              | 2.00, 2.50, 3.00             |
 
 The full grid (steps 1, 5, 25 and minimum sets 10, 25, 50, 100) is in
-`experiments/results/2026-12-02-051203/privacy/p10-threshold-leakage.csv`.
+`experiments/results/2026-12-28-220248/privacy/p10-threshold-leakage.csv`.
 
 Reading: with no control, 9 requests identify every GPA. With step 25 and a minimum set of 50, no adversary gets
 below a 0.50-point window (3 bits leaked in the worst case), and the thresholds 2.00 to 3.50 stay provable. The price

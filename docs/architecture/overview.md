@@ -6,22 +6,25 @@ Modular monolith, CLI-first. Functional core, imperative shell, lightweight DDD.
 
 ```
 interfaces  ->  infrastructure  ->  application  ->  domain  ->  shared
-(cli, http)     (adapters)          -use cases,    (pure rules)   - Result,
-                                    -ports                        - Brand,
-                                                                  - errors, utils
+(apps/cli,      (adapters)          (use cases,      (pure rules)  (Result, Brand,
+ apps/server)                        ports)                         errors, utils)
 ```
 
 Imports point inward only. `tests/unit/architecture/boundaries.test.ts` enforces this, and also
-keeps `domain/` free of packages and Node built-ins.
+keeps the domain free of packages and Node built-ins. The repository is a pnpm workspace.
 
-| Layer             | Responsibility                                                                                                                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `domain/`         | Pure types and rules: credential validation, issuer binding, challenge evaluation, verification preconditions. No I/O, clock or randomness.                                                                                                 |
-| `application/`    | Use cases (`make*` factories taking ports) and port interfaces. Orchestrates; contains no crypto.                                                                                                                                           |
-| `infrastructure/` | Adapters for ports: persistence, clock, randomness, and `proof-system/` (snarkjs `ProofEngine`), `key-management/` and `cryptography/` (EdDSA-Poseidon signer, holder keys), and `chain/` (on-chain issuer registry and verifier via viem). |
-| `interfaces/`     | Entry points: the CLI, the Express simulation server in `http/` (docs/ui/server.md), and `composition/` (config and container).                                                                                                             |
-| `circuits/`       | Circom sources, setup and artifacts. Kept apart from the TypeScript app.                                                                                                                                                                    |
-| `experiments/`    | Benchmarks, attack scenarios and result collection.                                                                                                                                                                                         |
+| Layer          | Location                        | Responsibility                                                                                         |
+| -------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| domain         | `packages/core/src/domain/`     | Pure types and rules: credentials, issuer binding, challenges, verification preconditions, identity.   |
+| application    | `packages/core/src/application/`| Use cases (`make*` factories taking ports) and port interfaces. Orchestrates; contains no crypto.      |
+| infrastructure | `packages/cryptography/`        | EdDSA-Poseidon signer, holder keys, SD-JWT baseline, PDF diploma.                                      |
+|                | `packages/proof-system/`        | snarkjs `ProofEngine` and on-chain verification via viem.                                              |
+|                | `packages/database/`            | File, in-memory and SQLite stores, on-chain issuer registry.                                           |
+|                | `packages/dashboard/`           | Reads benchmark results (P6 gas reference).                                                            |
+| shared         | `packages/shared/`              | `Result`, `Brand`, errors, utilities.                                                                  |
+| interfaces     | `apps/cli/`, `apps/server/`     | CLI, Express server (`docs/ui/server.md`) and composition root.                                        |
+| web            | `apps/web/`                     | React UI (`docs/ui/`). Demo only, not part of the evaluation.                                          |
+| research       | `circuits/`, `experiments/`     | Circom sources, benchmarks, attack scenarios and results.                                              |
 
 ## Conventions
 
@@ -34,8 +37,8 @@ keeps `domain/` free of packages and Node built-ins.
 - CLI first (`docs/architecture/cli-first.md`): delivery order is domain, use case, CLI command, HTTP route, UI.
   An HTTP route or UI operation without a CLI command is a defect; adapters stay thin and share presenters.
   Definition of Done for an operation: use case with a `Result` error type and tests; CLI command with a
-  `runCli` test; entry in `src/interfaces/operations.ts` (T1 to T3 pass); shared presenter output and an entry
-  in `docs/command/cli.md`; no secret in flags; only then the HTTP route, gateway and UI.
+  `runCli` test; entry in `apps/server/src/operations.ts` (T1 to T3 pass); shared presenter output and an entry
+  in `docs/cli/command.md`; no secret in flags; only then the HTTP route, gateway and UI.
 - Feature flags only in wiring (P11): the domain and core use cases never read flags. Flags exist only in
   the composition root, CLI command table, HTTP router, and UI navigation. This ensures the computation
   path does not depend on configuration (see `docs/architecture/feature-flag.md` section 9 for enforcement).
@@ -55,10 +58,10 @@ keeps `domain/` free of packages and Node built-ins.
 - Revocation is out of scope for the thesis, so there is no `revoke-credential` use case.
 - Issuer signature and holder-key binding are enforced inside the circuit. The domain only checks
   that the proof's issuer public key belongs to a registered issuer.
-- The composition root lives in `interfaces/composition/` (P4.5): `loadConfig(process.env)` plus
+- The composition root lives in `apps/server/src/composition/` (P4.5): `loadConfig(process.env)` plus
   `createContainer(config)` wire the EdDSA signer, the on-chain issuer registry, and a proof engine
   that proves with snarkjs and verifies through `CredentialVerifier`. Challenges and credentials stay
-  in memory in tests and benchmarks; the CLI persists them as JSON under `.zk-state/` through file stores. `tests/support/harness.ts` is the test-side equivalent and accepts a real `ProofEngine`.
+  in memory in tests and benchmarks; the CLI and HTTP server persist them as JSON under `.zk-state/` through file stores. SQLite holds identity data only (`auth` feature). `tests/support/harness.ts` is the test-side equivalent and accepts a real `ProofEngine`.
 - Tests with real circuits live in `circuits/tests/` and `tests/zk/` and run via `pnpm test:zk`;
   contract tests live in `tests/chain/` and run via `pnpm test:chain`. `pnpm check` stays fast and
   needs neither a circuit build nor a Solidity compiler.

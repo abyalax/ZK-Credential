@@ -1,7 +1,7 @@
 # Arsitektur web/
 
-`web/` adalah paket terpisah (workspace pnpm). Ia hanya bicara HTTP dan SSE dengan server. `src/` tidak mengimpor
-`web/`, dan `web/` tidak mengimpor `src/`. Tipe yang sama ditulis ulang di `web/src/domain/` sesuai
+`apps/web/` adalah paket terpisah (workspace pnpm). Ia hanya bicara HTTP dan SSE dengan server. `src/` tidak mengimpor
+`apps/web/`, dan `apps/web/` tidak mengimpor `src/`. Tipe yang sama ditulis ulang di `apps/web/src/domain/` sesuai
 [contract.md](contract.md), bukan dibagi lewat impor, supaya batas paket tetap bersih.
 
 ## Lapisan dan aturan dependensi
@@ -27,7 +27,7 @@ infrastructure  -> application -> domain -> shared     (mengimplementasikan port
 | `app/`, `main.tsx` | Shell, routing hash, batasan simulation. `main.tsx` memilih gateway dan memasang `containerAtom`.          | semua                                   |
 
 `domain/` dan `shared/` tidak mengimpor paket apa pun, sama seperti `domain/` di `src/`. Aturan ini diuji di
-`web/tests/boundaries.test.ts`, termasuk larangan modul fitur mengimpor modul fitur lain.
+`apps/web/tests/boundaries.test.ts`, termasuk larangan modul fitur mengimpor modul fitur lain.
 
 ## Struktur
 

@@ -83,7 +83,7 @@ pnpm generate:issuer-key                          # generates and prints ISSUER_
 pnpm chain:deploy
 
 pnpm cli keygen                                   # holder key pair (private key stays in .zk-state/)
-# Note: Regenerating holder key invalidates existing credentials. See docs/architecture/state-management
+# Note: Regenerating holder key invalidates existing credentials. See docs/architecture/state-management.md
 pnpm cli register-issuer                          # owner registers the issuer key on-chain
 pnpm cli issue --student-number 2210001 --name "Test Student" --degree "S1 Teknik Komputer" --graduation-date 2026-08-01 --gpa 3.75
 pnpm cli challenge --verifier-id verifier-a       # prints the challenge value
@@ -93,7 +93,7 @@ pnpm cli verify --proof .zk-state/proofs/<value>.json --verifier-id verifier-a -
 
 `verify` prints `{"accepted": true, ...}` (exit 0). Running it again on the same proof prints
 `CHALLENGE_ALREADY_USED` (exit 2). `pnpm cli bench --runs=30 --no-gas` runs the P6 benchmark.
-Commands are documented in [docs/command/cli.md](docs/command/cli.md).
+Commands are documented in [docs/cli/command.md](docs/cli/command.md).
 
 ## Scripts
 
@@ -109,12 +109,11 @@ Commands are documented in [docs/command/cli.md](docs/command/cli.md).
 | `pnpm experiment:privacy`       | P10 threshold-leakage experiment (pure, seconds, no setup)       |
 | `pnpm chain:node`               | Local Hardhat node (offline)                                     |
 | `pnpm chain:deploy`             | Deploy registry + verifier contracts to the node                 |
-| `pnpm chain:test`               | Build circuit and contracts, run contract tests                  |
+| `pnpm test:chain`               | Build circuit and contracts, run contract tests                  |
 | `pnpm test:e2e`                 | Build everything, run the CLI e2e test on in-process Hardhat     |
 | `pnpm typecheck`                | `tsc --noEmit`                                                   |
 | `pnpm typecheck:contracts`      | Typecheck Hardhat config with isolated tsconfig                  |
 | `pnpm lint` / `pnpm format`     | Biome check / check with fixes                                   |
-| `pnpm build`                    | Compile `src/` to `dist/`                                        |
 
 ## Static analysis (Slither)
 
@@ -131,7 +130,7 @@ pnpm slither         # writes report/slither-report.json; fails on high-impact f
 pnpm experiment:chain-gas --issuers=10
 ```
 
-Measures the one-time deployment gas of `IssuerRegistry`, `Groth16Verifier` and `CredentialVerifier`, and the gas of each `addIssuer` call, from real receipts on the in-process Hardhat network. Results are saved to `experiments/results/chain-gas-<timestamp>.json`.
+Measures the one-time deployment gas of `IssuerRegistry`, `Groth16Verifier` and `CredentialVerifier`, and the gas of each `addIssuer` call, from real receipts on the in-process Hardhat network. Results are saved to `experiments/results/<timestamp>/tests/chain-gas/` (`chain-gas.json` and `.csv`).
 
 ## Layout
 

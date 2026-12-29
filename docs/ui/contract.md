@@ -1,7 +1,7 @@
 # Kontrak server dan UI
 
-Kontrak antara `web/` dan adapter HTTP tipis di `src/interfaces/http/` (tahap U1). Sumber kebenaran tipe di sisi UI:
-`web/src/domain/` dan `web/src/application/ports/gateways.ts`. Bila berbeda dengan dokumen ini, ubah keduanya bersama.
+Kontrak antara `apps/web/` dan adapter HTTP tipis di `apps/server/src/http/` (tahap U1). Sumber kebenaran tipe di sisi UI:
+`apps/web/src/domain/` dan `apps/web/src/application/ports/gateways.ts`. Bila berbeda dengan dokumen ini, ubah keduanya bersama.
 
 ## Prinsip
 
@@ -82,7 +82,7 @@ harness P5).
 
 ## Endpoint
 
-Tanda **(+)** berarti tambahan terhadap sketsa di `ui-simulation.md`.
+Tanda **(+)** berarti tambahan terhadap sketsa di `ui-demo.md`.
 
 | Method dan path                         | Memanggil              | Body                                                       | Respons 200                                                          | CLI |
 | --------------------------------------- | ---------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------- | --- |
@@ -90,6 +90,8 @@ Tanda **(+)** berarti tambahan terhadap sketsa di `ui-simulation.md`.
 | `GET  /api/issuer/credentials` **(+)**  | `CredentialRepository` | -                                                          | `CredentialView[]`                                                   | `credentials` |
 | `POST /api/issuer/credentials`          | `makeIssueCredential`  | `{ studentNumber, fullName, degree, graduationDate, gpa }` | `Result<CredentialView, IssueCredentialError>`                       | `issue` |
 | `GET  /api/holder/credentials`          | `CredentialRepository` | -                                                          | `CredentialView[]`                                                   | `credentials --mine` |
+| `GET  /api/issuer/credentials/:id/diploma` | `diplomas.publish` | -                                                  | `Result<{ fileName, pdfBase64 }>`                                    | `diploma-issue` |
+| `POST /api/verifier/diplomas`           | `diplomas.verify`      | `{ pdfBase64 }`                                            | `{ valid, ... }`                                                     | `diploma-verify` |
 | `POST /api/holder/proofs`               | `makeGenerateProof`    | `{ credentialId, challenge, verifierId, threshold }`       | `Result<ProofView, CreateProofError>`                                | `prove` |
 | `GET  /api/verifier/challenges` **(+)** | `ChallengeStore`       | -                                                          | `ChallengeView[]` (terbaru dulu, status sudah dihitung dari `Clock`) | `challenges` |
 | `POST /api/verifier/challenges`         | `makeIssueChallenge`   | `{ verifierId, ttlMs }`                                    | `ChallengeView`                                                      | `challenge` |
@@ -102,7 +104,8 @@ Galat per endpoint:
 
 - `IssueCredentialError` = `REQUIRED_FIELD_EMPTY | GPA_OUT_OF_RANGE | GRADUATION_DATE_INVALID | ISSUER_NOT_REGISTERED |
   SIGNER_KEY_MISMATCH` (dari `makeIssueCredential`).
-- `CreateProofError` = `CREDENTIAL_NOT_FOUND | ATTRIBUTE_BELOW_THRESHOLD` (dari `makeGenerateProof`).
+- `CreateProofError` = `CREDENTIAL_NOT_FOUND | ATTRIBUTE_BELOW_THRESHOLD` (dari `makeGenerateProof`), ditambah
+  `THRESHOLD_NOT_ON_GRID | DISCLOSURE_BUDGET_EXHAUSTED` bila `disclosure-control` aktif.
 - `POST /api/runs`: 400 `SCENARIO_UNKNOWN`, 400 `SCENARIO_NOT_APPLICABLE` (konfigurasi tidak ada di
   `applicableConfigurations`), 409 `RUN_IN_PROGRESS`. Badan galat: `{ "error": "<KODE>" }`.
 - `GET /api/runs/:id/events` untuk id tak dikenal: 404 `RUN_UNKNOWN`.
@@ -221,7 +224,7 @@ Skenario dua tahap (`replay-same-proof`, `replay-relabelled-challenge`) menjalan
 
 `gasUsed` pada `proof.verified` yang `completed` adalah **angka referensi dari benchmark P6**, bukan pengukuran run
 itu: `estimateGas` untuk `CredentialVerifier.verifyCredential` dengan proof sah, dari
-`experiments/results/<run>/gas/p6-benchmark.json`. `ui-simulation.md` mengharuskan gas ditampilkan dari hasil P6 dan tidak
+`experiments/results/<run>/gas/p6-benchmark.json`. `ui-demo.md` mengharuskan gas ditampilkan dari hasil P6 dan tidak
 dihitung ulang.
 
 - Server membacanya sekali saat start dari run P6 terbaru yang `gas.status` = `measured`, dan mencetak
@@ -246,15 +249,15 @@ dihitung ulang.
 | `PROOF_INVALID`               | verify | contract     | `proof.verified`        |
 
 Node `contract` mewakili `IssuerRegistry` dan `CredentialVerifier`. Fungsi `rejectingNode` di
-`web/src/domain/verification.ts` dan tabel ini harus sama.
+`apps/web/src/domain/verification.ts` dan tabel ini harus sama.
 
 ## Format rekaman
 
 Rekaman adalah cadangan sidang bila simulation live bermasalah: aliran event dari run sungguhan yang disimpan ke berkas dan
 diputar ulang oleh UI tanpa server (`?mode=replay`). Ditulis oleh `pnpm record:simulation`
-(`scripts/record-simulation.ts`), dibaca oleh `web/src/domain/recording.ts`.
+(`scripts/record-simulation.ts`), dibaca oleh `apps/web/src/domain/recording.ts`.
 
-`<out>/<scenarioId>.<configuration>.json` (bawaan `web/public/recordings/`):
+`<out>/<scenarioId>.<configuration>.json` (bawaan `apps/web/public/recordings/`):
 
 ```ts
 interface Recording {
@@ -299,16 +302,16 @@ Kunci yang boleh ada di `RunEvent.data`: `credentialId`, `issuerId`, `issuerPubl
 
 Tidak boleh pernah: kunci privat holder atau issuer, `studentNumber`, `fullName`, `degree`, `graduationDate`, nilai
 IPK kredensial, tanda tangan issuer, witness. Daftar kunci yang sama ada di `PUBLIC_DATA_KEYS`
-(`web/src/domain/run-event.ts`); server harus punya tes yang menolak event dengan kunci di luar daftar.
+(`apps/web/src/domain/run-event.ts`); server harus punya tes yang menolak event dengan kunci di luar daftar.
 
 Catatan: `GET /api/holder/credentials` dan `GET /api/issuer/credentials` memang membawa atribut kredensial. Itu isi
 wallet holder dan daftar terbitan issuer di simulation lokal, bukan aliran event.
 
-## Catatan sinkronisasi dengan ui-simulation.md
+## Catatan sinkronisasi dengan ui-demo.md
 
 Bagian ini mencatat yang berbeda atau baru, untuk diputuskan saat D10 disetujui.
 
-1. `reason` contoh `KEY_BINDING_INVALID` di `ui-simulation.md` tidak ada di `RejectionReason`. Serangan holder di P5
+1. `reason` contoh `KEY_BINDING_INVALID` di `ui-demo.md` tidak ada di `RejectionReason`. Serangan holder di P5
    berakhir `PROVE_FAILED`. Kontrak ini memakai nilai P5.
 2. Dua langkah baru: `preconditions.checked` dan `issuer.checked`. Tanpa keduanya node `contract` tidak punya
    aktivitas sebelum verifikasi, dan penolakan prasyarat tidak punya langkah untuk dinyalakan merah.
@@ -316,7 +319,7 @@ Bagian ini mencatat yang berbeda atau baru, untuk diputuskan saat D10 disetujui.
    threshold, lalu issuer, lalu challenge). Node yang menolak tetap benar untuk tiap `reason`.
 4. Pesan penutup `run.completed` dan `RunSummary` belum ada di sketsa; UI butuh akhir run yang tegas.
 5. `Scenario.applicableConfigurations`: serangan hanya didefinisikan untuk circuit B1-B4. Padanan SD (dan A) menunggu
-   keputusan titik desain 2 dan 3 di `ui-simulation.md`. Sampai itu ada, UI menonaktifkan serangan untuk A dan SD.
+   keputusan titik desain 2 dan 3 di `ui-demo.md`. Sampai itu ada, UI menonaktifkan serangan untuk A dan SD.
 6. Tiga endpoint baca tambahan (ditandai **+**) agar halaman issuer dan verifier bisa menampilkan state tanpa
    menyimpannya di klien.
 
@@ -335,7 +338,7 @@ Sisi server (U1), dengan proof sungguhan di mesin biasa:
 - Semua kunci `data` ada di allowlist.
 - Hasil run sama dengan hasil P5 untuk replay, relabel, dan tanda tangan.
 
-Sisi UI (sudah ada di `web/tests/`): reducer graf, playback langkah-per-langkah, 26 skenario mock terhadap ekspektasi
-katalog, allowlist, validasi dan pemutaran rekaman, dan aturan lapisan. `web/tests/fixtures/recordings/` ditulis oleh
+Sisi UI (sudah ada di `apps/web/tests/`): reducer graf, playback langkah-per-langkah, 26 skenario mock terhadap ekspektasi
+katalog, allowlist, validasi dan pemutaran rekaman, dan aturan lapisan. `apps/web/tests/fixtures/recordings/` ditulis oleh
 kode perekam asli terhadap server Express dengan engine tiruan; ia menjaga format yang dipakai bersama oleh perekam dan
 validator (data uji, bukan run Groth16).

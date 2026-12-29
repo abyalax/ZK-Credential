@@ -1,6 +1,6 @@
 # Feature Flags
 
-Feature flag architecture for ZK-Credential. Status: proposed (phase P11). Related: CLI First (P12), Authentication and Authorization (P13). Updated: December 5, 2026. Target file in the repository: `docs/architecture/feature-flag.md`.
+Feature flag architecture for ZK-Credential. Status: implemented (phase P11); this is the design it followed, see [feature-flags.md](../features/feature-flags.md) for usage. Related: CLI First (P12), Authentication and Authorization (P13). Updated: December 5, 2026. Target file in the repository: `docs/architecture/feature-flag.md`.
 
 ## 1. Goals and scope
 
@@ -47,7 +47,7 @@ Not goals:
 
 ## 4. Model and resolution
 
-The model lives in `src/domain/feature/` and is pure (no packages, no Node built-ins), so `boundaries.test.ts` remains green.
+The model lives in `packages/core/src/domain/feature/` and is pure (no packages, no Node built-ins), so `boundaries.test.ts` remains green.
 
 ```ts
 // domain/feature/feature-name.ts
@@ -84,7 +84,7 @@ export const resolveFeatureSet = (
 
 **Precedence** (rightmost wins): catalog defaults, `features.config.json`, legacy env aliases, `ZK_FEATURES`. Each flag carries a `source`, so `pnpm cli features` can explain where its value came from.
 
-File and env reading are outside the domain: `infrastructure/features/read-feature-config.ts` reads and validates JSON; `interfaces/composition/features.ts` calls `loadFeatures(env)`. This follows the same pattern as `loadConfig` and `loadDisclosurePolicy`.
+File and env reading are outside the domain: `packages/database/src/features/read-feature-config.ts` reads and validates JSON; `apps/server/src/composition/features.ts` calls `loadFeatures(env)`. This follows the same pattern as `loadConfig` and `loadDisclosurePolicy`.
 
 `ContainerOverrides` receives `features?: FeatureSet`. If omitted, the container uses catalog defaults, **not** env values, so tests do not depend on the machine's environment. Entry points (`cli/main.ts`, `http/main.ts`) call `loadFeatures(process.env)` and pass the result onward.
 
@@ -205,7 +205,7 @@ Exit codes remain 0, 1, and 2 (`verify` rejection), in accordance with rule R7. 
 The client follows the existing architecture: ports in `application/ports`, adapters in `infrastructure`, state in Jotai, and adapter selection only in the `main.tsx` composition root.
 
 ```ts
-// web/src/application/ports/gateways.ts
+// apps/web/src/application/ports/gateways.ts
 export interface FeatureGateway {
   features(): Promise<readonly FeatureView[]>;   // { name, enabled }
 }
@@ -224,7 +224,7 @@ The effective flag on the client is the feature flag combined with the mode's ca
 - `Nav` displays only routes for enabled features. `routeAtom` rejects hashes pointing to disabled routes and falls back to the first enabled route.
 - Bootstrap order when `auth` is enabled: `features`, then `me` (P13.6). `LoginPage` exists only when `features.auth` is enabled and the mode is `http`.
 
-`web/` must not import from `src/`, so the catalog is copied to `web/src/domain/features.ts`. A synchronization test prevents drift, following the existing `simulation-catalog-sync.test.ts` pattern. Client-side flags are UX only: no security decision depends on them.
+`apps/web/` must not import from `src/`, so the catalog is copied to `apps/web/src/domain/features.ts`. A synchronization test prevents drift, following the existing `simulation-catalog-sync.test.ts` pattern. Client-side flags are UX only: no security decision depends on them.
 
 ## 9. Measurement isolation (computation only)
 

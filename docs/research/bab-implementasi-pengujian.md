@@ -1,8 +1,8 @@
 # Draf Bab Implementasi dan Pengujian
 
 Draf dari hasil P5 (skenario serangan) dan P6 (kinerja dan ablation). Angka P6 diambil dari
-`experiments/results/2026-11-22-081902/gas/p6-table.md`. Angka P5 dari
-`experiments/results/2026-11-22-212627/scenarios/p5-summary.csv`.
+`experiments/results/2026-12-28-222815/gas/p6-table.md`. Angka P5 dari
+`experiments/results/2026-12-28-212520/scenarios/p5-summary.csv`.
 
 ## 4.1 Implementasi
 
@@ -16,10 +16,11 @@ Empat varian circuit membentuk tangga ablation: `threshold` (B1), `issuer` (B2),
 pengungkapan penuh. Kredensial adalah komitmen Poseidon atas sembilan atribut, ditandatangani issuer
 dengan EdDSA-Poseidon. Kunci holder diturunkan sebagai `Poseidon(holderPrivateKey)`. Challenge
 berukuran 31 byte, terikat verifier, sekali pakai, dan disimpan off-chain (alur hybrid). Registry issuer
-dan verifikasi Groth16 berjalan di kontrak `IssuerRegistry` dan `CredentialVerifier`.
+dan verifikasi Groth16 berjalan di kontrak `IssuerRegistry` dan `CredentialVerifier`. Kontrak tidak menyimpan status challenge.
 
 Antarmuka berupa CLI (`keygen`, `register-issuer`, `issue`, `challenge`, `prove`, `verify`, `bench`)
-dengan state di `.zk-state/` (`docs/command/cli.md`).
+dengan state di `.zk-state/` (`docs/cli/command.md`). Server HTTP (Express), UI web (React), dan penyimpanan identitas SQLite juga
+ada sebagai demo, tetapi tidak termasuk objek evaluasi.
 
 ## 4.2 Pengujian keamanan (P5)
 
@@ -28,7 +29,7 @@ dan malformed (`experiments/scenarios/catalog.ts`). Tiap skenario dijalankan pad
 Groth16 nyata. Setiap celah yang terbuka pada varian tertentu dicatat di katalog (`openIn`), dan
 `tests/security/attack-scenarios.test.ts` gagal bila hasil menyimpang dari katalog.
 
-Hasil terukur (`pnpm experiment:p5`, 2026-11-22):
+Hasil terukur (`pnpm experiment:p5`, 2026-12-28):
 
 | Konfigurasi | Verification success rate | Serangan terbuka | Serangan ditolak | Attack rejection rate |
 | ----------- | ------------------------- | ---------------- | ---------------- | --------------------- |
@@ -54,36 +55,38 @@ Protokol: 5 warm-up dan 30 pengukuran per konfigurasi, hanya di Node 22.23.5 pad
 
 | Config | Constraint | Prove ms (rerata ± std) | Verify ms (rerata ± std) | Proof B | Payload B | Peak RSS MB | Gas     |
 | ------ | ---------- | ----------------------- | ------------------------ | ------- | --------- | ----------- | ------- |
-| A      | -          | -                       | 21,19 ± 3,71             | 255     | 580       | 350,6       | -       |
-| B1     | 62         | 48,1 ± 6,3              | 10,80 ± 1,75             | 723     | 757       | 448,4       | -       |
-| B2     | 9.896      | 651,4 ± 85,3            | 474,98 ± 73,94           | 722     | 835       | 823,2       | -       |
-| B3     | 10.311     | 1.173,3 ± 448,1         | 630,67 ± 130,39          | 723     | 836       | 849,2       | -       |
-| B4     | 10.313     | 884,2 ± 349,3           | 546,87 ± 138,63          | 725     | 920       | 849,2       | 251.374 |
+| A      | -          | -                       | 18,05 ± 0,58             | 255     | 580       | 364,7       | -       |
+| SD     | -          | 0,1 ± 0,0               | 0,21 ± 0,03              | 436     | 1.204     | 151,2       | -       |
+| B1     | 62         | 42,6 ± 3,3              | 10,08 ± 1,97             | 721     | 755       | 490,3       | -       |
+| B2     | 9.896      | 436,3 ± 18,4            | 8,46 ± 1,19              | 721     | 834       | 762,2       | -       |
+| B3     | 10.311     | 453,7 ± 21,0            | 8,54 ± 1,20              | 721     | 834       | 769,0       | -       |
+| B4     | 10.313     | 446,9 ± 15,3            | 8,58 ± 1,46              | 724     | 919       | 753,5       | 251.386 |
 
 Overhead per langkah (rerata):
 
 | Langkah | Δ constraint | Δ prove (ms) | Δ verify (ms) | Δ payload (B) |
 | ------- | ------------ | ------------ | ------------- | ------------- |
-| B1 → B2 | 9.834        | +603,3       | +464,19       | 78            |
-| B2 → B3 | 415          | +521,9       | +155,68       | 1             |
-| B3 → B4 | 2            | -289,2       | -83,80        | 84            |
-| A → B4  | -            | +884,1       | +525,67       | 340           |
+| B1 → B2 | 9.834        | +393,6       | −1,61         | +79           |
+| B2 → B3 | 415          | +17,5        | +0,07         | 0             |
+| B3 → B4 | 2            | −6,8         | +0,05         | +85           |
+| A → B4  | -            | +446,9       | −9,47         | +339          |
 
 Pembahasan:
 
 - Biaya terbesar datang dari verifikasi tanda tangan issuer di dalam circuit: 9.834 constraint, dan
-  waktu prove serta verify naik beberapa kali lipat dari B1 ke B2.
-- Holder binding menambah 415 constraint (+4,2%) dan replay binding hanya 2 constraint. Standar
-  deviasi B3 (448,1 ms) dan B4 (349,3 ms) besar. B4 yang tampak lebih cepat dari B3 tidak bisa
-  dijelaskan oleh circuit (hanya +2 constraint) dan kemungkinan berasal dari variasi pengukuran. Median
-  prove (B3 1.216,7 ms, B4 734,4 ms) menunjukkan arah yang sama, jadi jangan klaim penghematan dan
-  jangan baca selisih B2 → B3 → B4 sebagai biaya murni tiap mekanisme.
-- Ukuran proof hampir sama di semua konfigurasi Groth16 (sekitar 723 byte). Payload tumbuh karena
+  median waktu prove naik sekitar 390 ms dari B1 ke B2. Waktu verifikasi tidak naik (B2 sekitar 2 ms
+  lebih cepat daripada B1).
+- Holder binding menambah 415 constraint (+4,2%) dan replay binding hanya 2 constraint. Selisih waktu
+  prove B2 → B3 kecil (3 sampai 19 ms) dan hanya terbedakan pada dua dari empat run; B3 → B4 tidak
+  pernah terbedakan.
+- Ukuran proof hampir sama di semua konfigurasi Groth16 (sekitar 720 byte). Payload tumbuh karena
   public signals bertambah.
-- Konfigurasi A memverifikasi lebih cepat dari B2-B4 tetapi membuka seluruh atribut. Perbandingan A
-  dengan B4 adalah pertukaran antara privasi dan biaya.
-- Gas B4 sebesar 251.374 adalah `estimateGas` di Hardhat in-process, bukan transaksi yang di-mine di
-  jaringan publik. Pengecekan challenge dilakukan off-chain sehingga tidak memakai gas.
+- B4 membuktikan dalam sekitar 447 ms dan memverifikasi dalam sekitar 8,6 ms. Konfigurasi A tidak
+  butuh pembuktian, tetapi verifikasinya lebih lambat (sekitar 18 ms) dan membuka seluruh atribut.
+- Gas B4 sebesar 251.386 adalah `estimateGas` di Hardhat in-process, bukan transaksi yang di-mine di
+  jaringan publik. Challenge dicek dan dikonsumsi off-chain sehingga tidak memakai gas.
+- Biaya sekali bayar (`experiments/results/2026-12-28-220033/`): deploy `IssuerRegistry` 154.329 gas,
+  `Groth16Verifier` 406.940, `CredentialVerifier` 257.588 (total 818.857); `addIssuer` 45.388 gas.
 
 ## 4.4 Ancaman terhadap validitas
 

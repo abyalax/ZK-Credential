@@ -1,7 +1,7 @@
 # CLI First Feature
 
 Feature architecture for ZK-Credential. 
-Status: proposed (phase P12). 
+Status: implemented (phase P12). The current operation list is generated in `docs/ui/operations.md`. 
 Related: Feature Flag (P11), Authentication and Authorization (P13).
 
 ## 1. Purpose
@@ -68,7 +68,7 @@ Move the mappers to `interfaces/presenters/` and use them from both adapters. Th
 A machine-readable manifest is the single list of operations. Docs and tests are derived from it.
 
 ```ts
-// src/interfaces/operations.ts
+// apps/server/src/operations.ts
 export interface Operation {
   readonly id: string;          // 'credential.issue'
   readonly useCase: string;     // key of the Container, e.g. 'issueCredential'
@@ -81,7 +81,7 @@ export const EXEMPT_ROUTES: readonly string[] = ['GET /api/docs', 'GET /api/open
 export const OPERATIONS: readonly Operation[] = [ /* rows below */ ];
 ```
 
-State at the time of writing (read from the repo):
+State before P12 (historical; see `docs/ui/operations.md` for the current list):
 
 | Operation id             | Use case           | HTTP                                         | CLI                  | Status    |
 | ------------------------ | ------------------ | -------------------------------------------- | -------------------- | --------- |
@@ -111,7 +111,7 @@ The rule is only real if a failing test backs it.
 | T2 command exists  | Every `cli` name in the manifest is a registered command, with all features on.                                                                                                                                                      |
 | T3 use case exists | Every `useCase` is a key of the container.                                                                                                                                                                                           |
 | T4 behavior parity | `tests/integration/cli-http-parity.test.ts` runs each operation through `runCli` and through the HTTP app on the same in-memory fakes and compares the presenter output after dropping volatile fields (ids, timestamps, durations). |
-| T5 documented      | `docs/command/cli.md` mentions every command in the help text.                                                                                                                                                                       |
+| T5 documented      | `docs/cli/command.md` mentions every command in the help text.                                                                                                                                                                       |
 | T6 generated table | `docs/ui/operations.md` is generated from the manifest and the check fails when the committed copy differs.                                                                                                                          |
 
 The chain UI → gateway → HTTP route → manifest → CLI is covered end to end: the web gateways call only routes listed in `docs/ui/contract.md`, T1 ties every route to a CLI command.
@@ -134,7 +134,7 @@ Read-only commands (`credentials`, `challenges`, `scenarios`) do not need the ch
 - [ ] Use case exists with a `Result` error type and tests against in-memory ports
 - [ ] CLI command exists, follows section 5, has a test through `runCli`
 - [ ] Operation is in the manifest; T1 to T3 pass
-- [ ] Output uses the shared presenter; documented in `docs/command/cli.md`
+- [ ] Output uses the shared presenter; documented in `docs/cli/command.md`
 - [ ] Secrets are not accepted as flags and never printed
 - [ ] If the feature has a flag, the command is tagged and the disabled path is tested
 - [ ] Only then: HTTP route, gateway, UI, and the parity test T4 for the new operation
@@ -167,7 +167,7 @@ Independent of P11 and can run in parallel; P13 (auth) depends on the Definition
 
 **P12.4 Documentation**
 
-- [x] List every command in `docs/command/cli.md`; generate `docs/ui/operations.md` (T6); add a CLI column to the table in `docs/ui/contract.md`
+- [x] List every command in `docs/cli/command.md`; generate `docs/ui/operations.md` (T6); add a CLI column to the table in `docs/ui/contract.md`
 - [x] Add the CLI-first rule and the Definition of Done to `docs/architecture/overview.md` conventions
 
 ## 13. Risks and non-goals

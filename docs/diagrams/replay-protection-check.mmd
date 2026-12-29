@@ -11,10 +11,10 @@
   }
 }}%%
 flowchart TD
-    A[Verifier issues challenge] --> B["ChallengeStore: unconsumed,<br/>verifier-scoped, time-limited"]
-    B --> C[Holder submits proof referencing challenge]
-    C --> D{Correct verifier,<br/>not expired,<br/>not already consumed?}
-    D -- no --> E["Reject<br/>(CHALLENGE_ALREADY_USED / EXPIRED / WRONG_VERIFIER)"]
+    A[Verifier issues challenge] --> B["ChallengeStore (off-chain): unconsumed,<br/>verifier-scoped, time-limited"]
+    B --> C[Holder submits proof bound to challenge]
+    C --> D{Challenge known, correct verifier,<br/>not consumed, not expired?}
+    D -- no --> E["Reject<br/>(CHALLENGE_UNKNOWN / VERIFIER_MISMATCH /<br/>ALREADY_USED / EXPIRED)"]
     D -- yes --> F[Verify Groth16 proof]
     F -- invalid --> G[Reject: PROOF_INVALID<br/>challenge stays unconsumed]
     F -- valid --> H[Consume challenge]

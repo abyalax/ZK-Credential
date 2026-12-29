@@ -20,7 +20,7 @@ The following commands operate exclusively on local file stores or the scenario 
 
 These commands do not start containers and require neither a running blockchain nor `snarkjs`.
 
-All command output uses the shared presenters in `src/interfaces/presenters/`, ensuring consistent response shapes with the HTTP API. See [HTTP API Operations](../ui/operations.md).
+All command output uses the shared presenters in `apps/server/src/presenters/`, ensuring consistent response shapes with the HTTP API. See [HTTP API Operations](../ui/operations.md).
 
 The `run` command returns:
 
@@ -41,12 +41,9 @@ GPA arguments must use decimal values (e.g. `3.75`), not scaled integers.
 
 The CLI supports optional holder-side disclosure control. See [Cumulative Disclosure (P10)](../protocol/protocol.md#cumulative-disclosure-p10).
 
-Disclosure control is disabled by default and becomes active when either configuration variable below is set. Its state is persisted in `.zk-state/disclosure.json`.
+It is the `disclosure-control` feature flag, off by default. Enable it with `ZK_FEATURES=disclosure-control=on` or in `features.config.json`. Defaults when enabled: `thresholdStep` 25 and `minAnonymitySet` 50 (scaled by 100). Its state is persisted in `.zk-state/disclosure.json`.
 
-| Variable               | Default | Description                                                                      |
-| ---------------------- | ------: | -------------------------------------------------------------------------------- |
-| `ZK_THRESHOLD_STEP`    |     `1` | Restricts `prove` to thresholds that are multiples of this step (scaled by 100). |
-| `ZK_MIN_ANONYMITY_SET` |     `1` | Defines the minimum GPA range that must remain undisclosed (scaled by 100).      |
+`ZK_THRESHOLD_STEP` and `ZK_MIN_ANONYMITY_SET` are deprecated aliases. Setting either one enables the flag (unless `ZK_FEATURES` decides it); a value supplied by neither the alias nor the config file is then `1`.
 
 When disclosure control is enabled, `prove` may also fail with:
 

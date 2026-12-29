@@ -28,7 +28,7 @@ In the zero-knowledge credential system, holder key binding is enforced inside t
 
 The holder's secret is 31 random bytes read as a field element, and `holderPublicKey = Poseidon(holderPrivateKey)` (`packages/cryptography/src/credentials/holder-keys.ts`). There is no presentation signature: the proof itself shows that the prover knows the preimage.
 
-**Domain Model** (`src/domain/holder/holder.ts`):
+**Domain Model** (`packages/core/src/domain/holder/holder.ts`):
 
 ```typescript
 export type HolderPublicKey = Brand<string, 'HolderPublicKey'>;
@@ -56,7 +56,7 @@ The baseline uses Ed25519 keys and signatures. It is not how the ZK system binds
 
 ![SD-JWT Holder Binding Flow](../diagrams/sd-jwt-holder-binding-flow.svg)
 
-**Issuance** (`src/infrastructure/sd-jwt/sd-jwt.ts`):
+**Issuance** (`packages/cryptography/src/sd-jwt/sd-jwt.ts`):
 
 ```typescript
 export const issueSdJwt = (input: IssueSdJwtInput): string => {
@@ -151,7 +151,7 @@ Holder keys are Ed25519 key pairs, chosen for:
 
 ### Storage
 
-**Current implementation:** Server-side keyring in `infrastructure/key-management/`
+**Current implementation:** Server-side keyring in `packages/cryptography/src/keys/`
 
 **Limitation:** In a real SSI deployment, holder keys should reside in the holder's wallet, not on a server. HTTP authentication (see `authentication.md`) protects access to server-held keys but does not change the threat model.
 
@@ -217,8 +217,8 @@ export type SdJwtRejection =
 
 ## References
 
-- **Domain model:** `src/domain/holder/holder.ts`
-- **SD-JWT implementation:** `src/infrastructure/sd-jwt/sd-jwt.ts`
+- **Domain model:** `packages/core/src/domain/holder/holder.ts`
+- **SD-JWT implementation:** `packages/cryptography/src/sd-jwt/sd-jwt.ts`
 - **Unit tests:** `tests/unit/infrastructure/sd-jwt.test.ts`
-- **Architecture overview:** `docs/architecture/overview.md` (line 53-54)
-- **Authentication docs:** `docs/architecture/authentication.md` (line 752)
+- **Architecture overview:** `docs/architecture/overview.md`
+- **Authentication docs:** `docs/architecture/authentication.md`

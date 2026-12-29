@@ -1,6 +1,6 @@
 # Operations
 
-Generated from `src/interfaces/operations.ts` by `pnpm docs:operations`. Do not edit by hand:
+Generated from `apps/server/src/operations.ts` by `pnpm docs:operations`. Do not edit by hand:
 the test `tests/unit/interfaces/operations.test.ts` fails when this file differs from the manifest.
 
 Rule: every HTTP route has a CLI command (`docs/architecture/cli-first.md`).

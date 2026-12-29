@@ -1,8 +1,8 @@
-# Rancangan UI simulation (opsional, status: rancangan, belum dikerjakan)
+# Rancangan UI simulation (opsional, status: sudah dikerjakan)
 
-Rancangan ini dibuat untuk kemungkinan dosen meminta simulation yang lebih mudah dipahami saat sidang.
-Belum ada kode. Fase ini berada di jalur "Opsional" rencana skripsi (keputusan D4) dan dikerjakan
-setelah run P6 di mesin penulis serta Bab 4 dan Bab 5 selesai, sehingga tidak menggeser jalur kritis.
+> Dokumen rancangan awal, disimpan sebagai catatan keputusan. UI sudah ada di `apps/web/` dan server di
+> `apps/server/`; path `web/` dan `src/` di bawah ini adalah tata letak lama. Keadaan terkini ada di
+> [docs/ui/](../ui/README.md). UI adalah demo dan bukan bagian dari evaluasi penelitian.
 
 ## Tujuan dan non-tujuan
 

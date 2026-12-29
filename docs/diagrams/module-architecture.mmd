@@ -11,40 +11,34 @@
   }
 }}%%
 flowchart TD
-    subgraph Interfaces["interfaces/"]
-        CLI["CLI commands"]
-        HTTP["HTTP (Express simulation server)"]
-        Comp["composition (config, container)"]
+    subgraph Interfaces["apps/ (interfaces)"]
+        CLI["cli"]
+        HTTP["server: Express + composition"]
     end
 
-    subgraph Infrastructure["infrastructure/ (adapters)"]
-        Persist["persistence<br/>(credential/challenge stores)"]
-        ProofSys["proof-system<br/>(snarkjs ProofEngine)"]
-        Crypto["cryptography + key-management<br/>(EdDSA-Poseidon signer, holder keys)"]
-        Chain["chain<br/>(viem: IssuerRegistry, CredentialVerifier)"]
+    Web["apps/web (React demo)"]
+
+    subgraph Infrastructure["adapters"]
+        Persist["packages/database<br/>(file, memory, SQLite, on-chain registry)"]
+        ProofSys["packages/proof-system<br/>(snarkjs ProofEngine, viem)"]
+        Crypto["packages/cryptography<br/>(EdDSA-Poseidon, holder keys, SD-JWT, PDF)"]
     end
 
-    subgraph Application["application/"]
-        UseCases["use-cases (make* factories)"]
-        Ports["ports"]
+    subgraph Core["packages/core"]
+        UseCases["application (use cases, ports)"]
+        Domain["domain (pure)"]
     end
 
-    subgraph Domain["domain/ (functional core, pure)"]
-        Credential["credential"]
-        Issuer["issuer"]
-        Holder["holder"]
-        Proof["proof"]
-        Verification["verification"]
-    end
+    Shared["packages/shared<br/>Result, Brand, errors, utils"]
+    Circuits["circuits/<br/>Circom sources"]
+    Contracts["contracts/<br/>Solidity"]
 
-    Shared["shared/<br/>Result, Brand, errors, utils"]
-    Circuits["circuits/<br/>Circom sources + setup"]
-    Contracts["contracts/<br/>Hardhat (Solidity)"]
-
+    Web -. "HTTP / SSE" .-> HTTP
+    CLI --> HTTP
     Interfaces --> Infrastructure
-    Infrastructure --> Application
-    Application --> Domain
+    Infrastructure --> UseCases
+    UseCases --> Domain
     Domain --> Shared
 
-    ProofSys -. "generated wasm + zkey" .-> Circuits
-    Chain -. "ABI + deployed bytecode" .-> Contracts
+    ProofSys -. "wasm + zkey" .-> Circuits
+    ProofSys -. "ABI + bytecode" .-> Contracts

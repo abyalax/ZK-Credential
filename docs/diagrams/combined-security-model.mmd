@@ -11,28 +11,30 @@
   }
 }}%%
 graph TD
-    A[Presentation] --> B[Replay Protection]
-    A --> C[Signature Binding]
+    A[Proof submitted] --> B[Challenge state, off-chain]
+    A --> C[Circuit binding, full variant]
 
-    B --> B1[Challenge state tracking]
-    B --> B2[Single-use enforcement]
+    B --> B1[Known challenge]
+    B --> B2[Single use]
     B --> B3[Verifier scoping]
     B --> B4[TTL expiration]
 
-    C --> C1[Cryptographic signature]
-    C --> C2[Nonce binding]
-    C --> C3[Audience binding]
-    C --> C4[Disclosure hash binding]
+    C --> C1[challenge as public input]
+    C --> C2[verifierId as public input]
+    C --> C3[Issuer signature over credential]
+    C --> C4[Holder key preimage]
 
-    B1 --> D[Prevents state-based replay]
+    B1 --> D[Stops reuse of an accepted proof]
     B2 --> D
     B3 --> D
     B4 --> D
 
-    C1 --> E[Prevents crypto-based replay]
+    C1 --> E[Stops relabelling and relay]
     C2 --> E
-    C3 --> E
-    C4 --> E
+    C3 --> G[Stops forged or altered credentials]
+    C4 --> H[Stops use of a copied credential]
 
-    D --> F[Multi-layered security]
+    D --> F[Accept only if every check passes]
     E --> F
+    G --> F
+    H --> F

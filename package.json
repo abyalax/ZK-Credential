@@ -15,7 +15,7 @@
     "build": "tsc -p tsconfig.build.json",
     "cli": "pnpm exec tsx --disable-warning=ExperimentalWarning apps/cli/src/main.ts",
     "serve": "pnpm exec tsx apps/server/src/http/main.ts",
-    "client": "cd web && pnpm dev",
+    "client": "cd apps/web && pnpm dev",
     "record:simulation": "pnpm exec tsx scripts/record-simulation.ts",
     "generate:issuer-key": "pnpm exec tsx scripts/generate-issuer-key.ts",
     "generate:auth-secret": "pnpm exec tsx scripts/generate-auth-secret.ts",

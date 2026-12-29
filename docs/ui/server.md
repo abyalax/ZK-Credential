@@ -1,6 +1,6 @@
 # Server simulation (adapter Express, tahap U1)
 
-Adapter HTTP tipis di `src/interfaces/http/` yang memenuhi [contract.md](contract.md). Ia memetakan permintaan ke use case
+Adapter HTTP tipis di `apps/server/src/http/` yang memenuhi [contract.md](contract.md). Ia memetakan permintaan ke use case
 yang sama dengan CLI dan memetakan `Result` ke respons. Aturan protokol tetap di `domain/` dan `application/`.
 
 ## Menjalankan
@@ -10,12 +10,12 @@ berisi alamat kontrak serta `ISSUER_PRIVATE_KEY`. Issuer harus terdaftar (`pnpm 
 
 ```bash
 pnpm serve                       # http://127.0.0.1:8787
-cd web && cp .env.example .env   # VITE_API_MODE=http, lalu: pnpm dev
+cd apps/web && cp .env.example .env   # VITE_API_MODE=http, lalu: pnpm dev
 ```
 
 | Variabel       | Bawaan       | Fungsi                                                                                                  |
 | -------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
-| `ZK_HTTP_PORT` | `8787`       | Port server (sama dengan `VITE_API_PROXY` di `web/.env.example`). Host selalu `127.0.0.1`.              |
+| `ZK_HTTP_PORT` | `8787`       | Port server (sama dengan `VITE_API_PROXY` di `apps/web/.env.example`). Host selalu `127.0.0.1`.              |
 | `ZK_STATE_DIR` | `.zk-state/` | Kredensial, challenge, dan `holder.json`. Dipakai bersama CLI, jadi CLI dan UI adalah holder yang sama. |
 
 ## Dokumentasi API (Scalar)
@@ -23,7 +23,7 @@ cd web && cp .env.example .env   # VITE_API_MODE=http, lalu: pnpm dev
 | URL                 | Isi                                                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/api/docs`         | Scalar API Reference. Bundel dilayani dari `node_modules` lewat `/api/docs/assets`, tanpa CDN, sehingga tetap jalan tanpa internet saat sidang. |
-| `/api/openapi.json` | Dokumen OpenAPI 3.1, dibangun di `src/interfaces/http/openapi/`.                                                                                |
+| `/api/openapi.json` | Dokumen OpenAPI 3.1, dibangun di `apps/server/src/http/openapi/`.                                                                                |
 
 Tes `tests/unit/interfaces/http.test.ts` memastikan setiap path di dokumen OpenAPI ada di server. Arah sebaliknya
 (route baru yang lupa didokumentasikan) belum dijaga otomatis. Ubah `openapi/` bersama route.
@@ -31,7 +31,7 @@ Tes `tests/unit/interfaces/http.test.ts` memastikan setiap path di dokumen OpenA
 ## Struktur dan lapisan
 
 ```
-src/interfaces/http/
+apps/server/src/http/
   main.ts          entry point: .env, container dengan file store, listen, shutdown
   create-app.ts    rakitan Express (guard localhost, JSON, router, error handler)
   routes/          issuer, holder, verifier, runs (scenarios, runs, SSE), docs
@@ -40,12 +40,12 @@ src/interfaces/http/
   local-only.ts    hanya hostname lokal (lawan DNS rebinding)
   runs/            run-registry (satu run, simpan event, replay) dan format SSE
   openapi/         schemas, paths, document
-src/interfaces/presenters/   domain -> bentuk kawat (CredentialView dst.), tanpa tanda tangan issuer; dipakai CLI dan HTTP
-src/application/
+apps/server/src/presenters/   domain -> bentuk kawat (CredentialView dst.), tanpa tanda tangan issuer; dipakai CLI dan HTTP
+packages/core/src/application/
   simulation/            event run, katalog skenario, rencana alur, orkestrator `makeRunScenario`
   use-cases/       makeListCredentials, makeListChallenges, makeGetIssuerProfile (baru)
   ports/           CredentialRepository.list, ChallengeStore.list, HolderKeyring (baru)
-src/infrastructure/key-management/   keyring holder: file (format sama dengan `holder.json` CLI) dan memori
+packages/cryptography/src/keys/   keyring holder: file (format sama dengan `holder.json` CLI) dan memori
 ```
 
 Aturan lapisan di `docs/architecture/overview.md` tetap dijaga `boundaries.test.ts`. `HttpServices` adalah irisan dari
@@ -57,7 +57,7 @@ Aturan lapisan di `docs/architecture/overview.md` tetap dijaga `boundaries.test.
   dan diputar ulang dari `seq = 0` untuk klien yang tersambung terlambat. Run yang crash menutup aliran tanpa
   `run.completed`, dan UI melaporkannya sebagai `STREAM_INTERRUPTED`.
 - **Holder ada di server.** Kunci holder dibuat saat pertama dipakai dan disimpan di `holder.json` (mode 0600, tidak
-  dienkripsi). Ini penyederhanaan simulation seperti di `ui-simulation.md`.
+  dienkripsi). Ini penyederhanaan simulation seperti di `ui-demo.md`.
 - **Run membuat kredensial sungguhan.** Tiap run menerbitkan kredensial IPK 3,50 (atau sesuai skenario) untuk holder
   simulation, sehingga muncul di wallet dan daftar issuer.
 - **Event hanya data publik.** Pemancar menolak (melempar galat) event dengan kunci di luar `PUBLIC_DATA_KEYS`.
@@ -81,10 +81,10 @@ Server memakai satu circuit dan satu `CredentialVerifier` di chain: varian penuh
 | 4 honest, `gpa-below-threshold`, `threshold-below-policy`, 3 serangan holder, 6 replay, 6 data rusak | `credential-tampered`, `signature-other-issuer`, `signature-malformed`, `issuer-unregistered`, `claims-challenge-out-of-field` |
 
 Alasan lima yang tertinggal: empat butuh issuer kedua atau kredensial tersimpan yang dirusak (titik desain 1 di
-`ui-simulation.md`), satu memanggil `engine.verify` langsung, yang tidak ada di container. Menutup celah ini butuh port atau
+`ui-demo.md`), satu memanggil `engine.verify` langsung, yang tidak ada di container. Menutup celah ini butuh port atau
 fasad baru, bukan perubahan di adapter.
 
-Metadata 26 skenario disalin ke `src/application/simulation/scenario-catalog.ts` karena `src/` tidak boleh mengimpor
+Metadata 26 skenario disalin ke `packages/core/src/application/simulation/scenario-catalog.ts` karena kode aplikasi tidak boleh mengimpor
 `experiments/` maupun `tests/` (titik desain 2). `tests/unit/experiments/simulation-catalog-sync.test.ts` gagal bila salinan itu
 berbeda dari `experiments/scenarios/catalog.ts`.
 
@@ -95,7 +95,7 @@ Dengan server berjalan (`pnpm serve`), rekam run sungguhan untuk dipakai bila si
 ```bash
 pnpm record:simulation                                          # valid-accepted dan replay-same-proof pada B4
 pnpm record:simulation --scenario=valid-accepted,relay-to-other-verifier
-pnpm record:simulation --url=http://127.0.0.1:8787 --out=web/public/recordings --configuration=B4
+pnpm record:simulation --url=http://127.0.0.1:8787 --out=apps/web/public/recordings --configuration=B4
 ```
 
 Perekam menjalankan skenario satu per satu lewat `POST /api/runs`, membaca SSE sampai `run.completed`, dan menulis

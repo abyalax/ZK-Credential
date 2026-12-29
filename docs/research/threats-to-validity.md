@@ -32,7 +32,7 @@
   (sesuai Bagian 5 dan 6 rencana). Ceremony multi-kontributor (`snarkjs zkey contribute`
   beberapa kali dan beacon) tidak dikerjakan karena tidak mengubah klaim riset; ini dicatat
   sebagai batasan.
-- **Pembanding SD-JWT adalah implementasi minimal.** Modul `src/infrastructure/sd-jwt/` memakai
+- **Pembanding SD-JWT adalah implementasi minimal.** Modul `packages/cryptography/src/sd-jwt/` memakai
   Ed25519 dan SHA-256 bawaan Node, mengikuti struktur SD-JWT dan key-binding JWT, tetapi bukan
   pustaka yang tersertifikasi dan tidak diuji interoperabilitasnya dengan implementasi lain.
   Serangan khusus encoding ZK (public signals dan elemen field) tidak berlaku pada SD-JWT dan
@@ -42,7 +42,7 @@
   privasi ini adalah sifat format, bukan hasil pengukuran, dan tercermin pada
   `attributesRevealed` (A: 8, SD: 1, B1-B4: 0).
 - **Perbedaan alur challenge.** Rencana (D2) memilih registrasi challenge on-chain, sedangkan
-  implementasi memakai alur hybrid: challenge off-chain dan terikat ke proof di circuit, sementara
+  implementasi memakai alur hybrid: challenge disimpan dan dikonsumsi off-chain dan terikat ke proof di circuit, sementara
   registry issuer dan verifier Groth16 ada di kontrak. Skenario replay diuji di level domain dan
   circuit, bukan di level kontrak.
 
@@ -52,24 +52,14 @@
   is the peak of the whole run (setup, proving key load, proving, verifying), not per phase.
   `rssBeforeSetupMb` is reported to allow a rough delta. With interleaved rounds the reported value is
   the median of the per-process peaks.
-- **The committed 2026-11-22 run was not process-isolated.** `run.ts` called the worker in-process
-  although the report says "one process per configuration", so configurations shared one heap. The
-  peak RSS of B3 and B4 is identical (849.2 MB), which is what a running maximum looks like. Treat that
-  column as an upper bound that includes earlier configurations. `isolated.ts` fixes the harness; the
-  run was not repeated, so the committed numbers are unchanged.
-- **The two committed P6 runs overlap in time.** The with-gas and no-gas reports were generated 18
-  seconds apart (`2026-11-22T01:19:02Z` and `01:19:20Z`), but one run takes minutes, so the two runs
-  were executing at the same time on one machine and competed for cores. They are therefore not
-  independent replicates of a quiet machine. They are still informative as a stability check: the
-  order of B3 and B4 flips between them (median prove time B3 1217 ms, B4 734 ms in the first run;
-  B3 869 ms, B4 1125 ms in the second), so the sign of any B2 -> B3 -> B4 difference is not
-  reproducible. Only the B1 -> B2 jump (about 0.6 s, 62 to 9,896 constraints) holds in both.
-- **Run order confounds configuration with time.** The committed run measured each configuration as one
-  block. B3 and B4 prove times drift inside their blocks (lag-1 autocorrelation 0.87 and 0.88, second
-  half of B3 118% slower than the first), so any difference between blocks mixes the circuit with the
-  state of the machine. `experiments/results/2026-11-22-081902/gas/p6-statistics.md` marks B2 -> B3 and
-  B3 -> B4 as unreliable and keeps only steps where the two samples do not overlap (B1 -> B2, B1 -> B4,
-  A -> B4). The harness now runs 3 interleaved rounds in a seeded random order per round.
+- **Committed runs (2026-12-28).** Each configuration runs in its own process, in 3 interleaved rounds
+  with a seeded random order. Two runs use the `core` profile (`222815` with gas, `223445` without) and
+  two have optional UI flags on (`223746`, `224039`); all four come from one machine, so they are
+  repeats, not independent environments.
+- **Small steps do not replicate.** B2 -> B3 prove time is distinguishable in two of the four runs and
+  B3 -> B4 in none. Only B1 -> B2 (about 0.39 s, 62 to 9,896 constraints) is large and consistent.
+- **Unstable samples.** Prove time of A is near zero and flagged unstable in three runs; verify time of
+  B2 is flagged in `224039`. Treat those rows as indicative.
 - **Timing noise.** Wall-clock times on a shared machine. Warm-up runs absorb JIT and WASM
   compilation, but OS scheduling and thermal throttling remain; report mean, median and std, and
   prefer the median when std is large.
@@ -86,7 +76,7 @@
 ## External validity
 
 - Results depend on the recorded hardware and tool versions (`environment` in
-  `experiments/results/p6-benchmark.json`) and should not be generalised across machines.
+  `experiments/results/<timestamp>/{gas,no-gas}/p6-benchmark*.json`) and should not be generalised across machines.
 - Groth16 on BN254 with circom/snarkjs only; other proof systems are not compared.
 
 ## CLI state (P7)

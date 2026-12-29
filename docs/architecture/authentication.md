@@ -2,7 +2,11 @@
 
 > **Feature:** HTTP Authentication and Role-Based Access Control (RBAC)  
 > **Project:** ZK-Credential  
-> **Status:** Proposed architecture  
+> **Status:** Implemented behind the `auth` feature flag (off by default). Written as a design; code samples are
+> illustrative. Current locations: `packages/core/src/{domain,application}/identity/`,
+> `packages/database/src/identity/`, `apps/server/src/http/identity/`, `apps/cli/src/command/commands/identity.ts`.
+> Not implemented as designed: the explicit per-account ownership check on `POST /api/holder/proofs`
+> (the server still holds a single holder key).
 > **Last updated:** 5 December 2026  
 > **Scope:** HTTP interface, identity management, and web application session handling
 
@@ -109,7 +113,7 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-const grants: Readonly<Record<Role, ReadonlySet<Permission>>> = {
+export const ROLE_GRANTS: Readonly<Record<Role, ReadonlySet<Permission>>> = {
   admin: new Set(['issuer:read', 'simulation:run']),
   issuer: new Set(['issuer:read', 'credential:issue', 'credential:list-issued']),
   holder: new Set(['issuer:read', 'holder:credential:read', 'proof:create']),
@@ -117,8 +121,10 @@ const grants: Readonly<Record<Role, ReadonlySet<Permission>>> = {
 };
 
 export const can = (role: Role, permission: Permission): boolean =>
-  grants[role].has(permission);
+  ROLE_GRANTS[role].has(permission);
 ```
+
+The diploma routes reuse these permissions: `GET /api/issuer/credentials/:id/diploma` needs `credential:issue`, and `POST /api/verifier/diplomas` needs `verification:run`.
 
 ### Resource Ownership
 
@@ -259,59 +265,16 @@ This follows the password-policy direction in NIST SP 800-63B.
 
 ## Module Architecture
 
-The feature is implemented as an `identity` bounded context following the existing layered architecture.
+The feature is an `identity` bounded context following the layered architecture:
 
 ```text
-src/
-├── domain/
-│   └── identity/
-│       ├── role.ts
-│       ├── permission.ts
-│       ├── user.ts
-│       ├── password-policy.ts
-│       ├── access-claims.ts
-│       ├── refresh-session.ts
-│       ├── login-throttle.ts
-│       └── index.ts
-├── application/
-│   └── identity/
-│       ├── ports.ts
-│       ├── login.ts
-│       ├── refresh-session.ts
-│       ├── logout.ts
-│       ├── authenticate.ts
-│       ├── change-password.ts
-│       ├── create-user.ts
-│       ├── set-user-role.ts
-│       ├── set-user-status.ts
-│       ├── reset-password.ts
-│       ├── revoke-sessions.ts
-│       ├── list-users.ts
-│       └── index.ts
-├── infrastructure/
-│   └── identity/
-│       ├── sqlite-database.ts
-│       ├── migrations/
-│       │   └── 0001_identity.sql
-│       ├── sqlite-user-repository.ts
-│       ├── sqlite-refresh-token-store.ts
-│       ├── sqlite-login-attempt-store.ts
-│       ├── scrypt-password-hasher.ts
-│       ├── jose-access-token-codec.ts
-│       └── in-memory-*.ts
-└── interfaces/
-    ├── composition/
-    │   └── create-identity-container.ts
-    ├── http/
-    │   └── identity/
-    │       ├── auth-routes.ts
-    │       ├── authenticate.ts
-    │       ├── require-permission.ts
-    │       ├── csrf-guard.ts
-    │       └── cookies.ts
-    └── cli/
-        └── commands/
-            └── identity.ts
+packages/core/src/domain/identity/        role, permission, user, password-policy,
+                                          access-claims, refresh-session, login-throttle
+packages/core/src/application/identity/   ports and use cases (login, logout, refresh-session, ...)
+packages/database/src/identity/           SQLite and in-memory stores, scrypt hasher, jose codec
+apps/server/src/composition/create-identity-container.ts
+apps/server/src/http/identity/            auth-routes, authenticate, require-permission, csrf-guard, cookies
+apps/cli/src/command/commands/identity.ts
 ```
 
 ### Domain Layer
@@ -495,7 +458,7 @@ Other HTTP-layer errors:
 | 403    | `CSRF_REJECTED`     | CSRF validation failed                                |
 | 429    | `TOO_MANY_ATTEMPTS` | Login throttling is active                            |
 
-Add corresponding localization keys to `src/i18n/locales/{en,id}/common.json`. Add a `cookieAuth` security scheme (`type: apiKey`, `in: cookie`, `name: zk_at`) to the HTTP OpenAPI definitions.
+Add corresponding localization keys to `packages/i18n/locales/{en,id}/common.json`. Add a `cookieAuth` security scheme (`type: apiKey`, `in: cookie`, `name: zk_at`) to the HTTP OpenAPI definitions.
 
 ### Middleware Composition
 
@@ -604,7 +567,7 @@ The web implementation uses React, TypeScript, and Jotai.
 
 ### Authentication Gateway
 
-Define `AuthGateway` in `web/src/application/ports/`:
+Define `AuthGateway` in `apps/web/src/application/ports/`:
 
 ```ts
 interface AuthGateway {
@@ -761,7 +724,7 @@ Also test:
 
 ## Implementation Plan
 
-The current `TODO.md` ends at P10. Feature Flag (P11) and CLI First (P12) come first; this feature is **P13 — HTTP Authentication and Authorization**.
+This plan is historical. Feature Flag (P11) and CLI First (P12) came first; this feature is **P13 — HTTP Authentication and Authorization**.
 Each phase should be implemented incrementally, with tests added before moving to the next phase. `pnpm check` must pass before proceeding.
 
 ### P13.1 — Identity Domain

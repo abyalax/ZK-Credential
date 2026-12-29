@@ -25,7 +25,7 @@ Replay protection addresses the following security requirements:
 
 ### Domain Model
 
-The challenge system is implemented as pure domain logic in `src/domain/verification/challenge.ts`:
+The challenge system is implemented as pure domain logic in `packages/core/src/domain/verification/challenge.ts`:
 
 ```typescript
 export type ChallengeValue = Brand<string, 'ChallengeValue'>;
@@ -132,7 +132,7 @@ export type ChallengeRejection =
    - Stores with verifier ID and expiration
    - Returns challenge to holder
 
-2. **Holder creates presentation:**
+2. **Holder creates proof:**
    - Generates a Groth16 proof with the challenge and verifier ID as public inputs
    - Submits the proof and public signals to the verifier
 
@@ -151,19 +151,18 @@ export type ChallengeRejection =
 **Critical security property:** The challenge is consumed only after the proof verifies successfully.
 
 ```typescript
-// In verification use case (simplified)
-const challengeResult = evaluateChallenge({ stored, expectedVerifierId, now });
-if (!challengeResult.ok) return challengeResult;
+// packages/core/src/application/use-cases/verify-credential.ts (excerpt)
+const preconditions = evaluatePreconditions({ claims: proof.publicSignals, policy, trustedIssuers, stored, now });
+if (!preconditions.ok) return preconditions;
 
-const proofResult = await verifyProof(proof, publicInputs);
-if (!proofResult.ok) {
-  // Do NOT consume challenge - allow retry with same challenge
-  return proofResult;
-}
+if (!(await deps.proofEngine.verify(proof))) return err('PROOF_INVALID');
 
-// Only consume after successful verification
-await challengeStore.consume(challengeValue);
+// Consume only after a valid proof, so a forged proof cannot burn someone else's challenge.
+const consumed = await deps.challenges.markConsumed(preconditions.value.challenge.value, now);
+if (!consumed) return err('CHALLENGE_ALREADY_USED');
 ```
+
+Challenges are stored, consumed and expired off-chain. No contract keeps challenge state; `CredentialVerifier` only checks the issuer registry and the Groth16 proof.
 
 This prevents an attacker from burning a valid challenge by submitting invalid proofs.
 
@@ -181,9 +180,9 @@ Tests use an in-memory challenge store for fast execution without persistence ov
 
 The CLI persists challenges as JSON under `.zk-state/` through file stores, following the local-first operating model.
 
-### SQLite (Future HTTP)
+### HTTP Server
 
-The HTTP authentication architecture proposes SQLite persistence for challenges (see `docs/architecture/authentication.md`), though this is not yet implemented.
+The HTTP server uses the same file-based challenge store as the CLI. SQLite holds identity data only.
 
 ## Security Properties
 
@@ -309,9 +308,9 @@ it('does not burn the challenge when the proof is invalid', async () => {
 
 Replay protection follows the repository's layered architecture:
 
-- **Domain layer:** Pure challenge evaluation rules (`src/domain/verification/challenge.ts`)
+- **Domain layer:** Pure challenge evaluation rules (`packages/core/src/domain/verification/challenge.ts`)
 - **Application layer:** Use cases orchestrate challenge lifecycle
-- **Infrastructure layer:** Storage adapters (in-memory, file, SQLite)
+- **Infrastructure layer:** Storage adapters (in-memory, file)
 - **Interface layer:** CLI and HTTP endpoints expose challenge operations
 
 ### Dependencies
@@ -319,7 +318,7 @@ Replay protection follows the repository's layered architecture:
 The domain layer has no dependencies on:
 - I/O operations
 - Clock (time is injected as a parameter)
-- Randomness (nonce is generated in infrastructure)
+- Randomness (the nonce comes from the `Randomness` port)
 - Storage (challenge lookup is injected)
 
 This keeps the core rules testable and deterministic.
@@ -339,22 +338,17 @@ export interface CreateChallengeParams {
 
 This follows the architecture convention that time and randomness never come from globals in the core.
 
-## Comparison with Signature Binding
+## Binding the Challenge to the Proof
 
-Replay protection and signature binding work together but address different threats:
+Challenge state tracking and cryptographic binding work together:
 
-| Aspect | Replay Protection | Signature Binding |
-| ------ | ----------------- | ----------------- |
-| **Purpose** | Prevent reuse of presentations | Bind presentation to parameters |
-| **Mechanism** | Challenge state tracking | Cryptographic signature |
-| **Scope** | System-level enforcement | Presentation-level enforcement |
-| **Threat** | Proof replay across time/verifier | Parameter tampering/leakage |
-| **State** | Requires state storage | Stateless verification |
+| Aspect      | Challenge state (domain)                  | Circuit binding (`full` variant)                  |
+| ----------- | ----------------------------------------- | ------------------------------------------------- |
+| Purpose     | Single use, verifier scope, expiry        | A proof cannot be relabelled or relayed           |
+| Mechanism   | `ChallengeStore` and `evaluateChallenge`  | `challenge` and `verifierId` as public inputs     |
+| State       | Stored off-chain                          | Stateless                                         |
 
-**Combined security model:**
-1. Replay protection ensures the presentation is fresh and single-use
-2. Signature binding ensures the presentation is cryptographically bound to the challenge
-3. Together, they prevent both state-based and cryptographic-based replay attacks
+The SD-JWT baseline gets the same property from the `nonce` and `aud` claims signed in its key-binding JWT (see [signature-binding.md](signature-binding.md)).
 
 ### Combined Security Model
 
@@ -367,7 +361,7 @@ Replay protection and signature binding work together but address different thre
 - Use cryptographically secure random number generation
 - Ensure sufficient entropy (minimum 128 bits recommended)
 - Never reuse challenge values
-- Generate challenges in the infrastructure layer through the `Randomness` port
+- Generate challenge values through the `Randomness` port
 
 ### TTL Selection
 
@@ -395,9 +389,9 @@ This prevents unbounded storage growth while maintaining audit trails.
 
 ## References
 
-- **Domain model:** `src/domain/verification/challenge.ts`
+- **Domain model:** `packages/core/src/domain/verification/challenge.ts`
 - **Security tests:** `tests/security/replay-protection.test.ts`
 - **Test harness:** `tests/support/harness.ts`
-- **Architecture overview:** `docs/architecture/overview.md` (line 32-33)
+- **Architecture overview:** `docs/architecture/overview.md`
 - **Signature binding:** `docs/architecture/signature-binding.md`
 - **Holder key binding:** `docs/architecture/holder-key-binding.md`

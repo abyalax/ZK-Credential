@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildSignificance, buildStability } from '../../../experiments/analysis/significance.js';
 import type { WorkerResult } from '../../../experiments/benchmarks/worker.js';
 
-const REPORT = join(import.meta.dirname, '../../../experiments/results/2026-11-22-081902/gas/p6-benchmark.json');
+const REPORT = join(import.meta.dirname, '../../fixtures/p6-reference/p6-benchmark.json');
 const raw = (JSON.parse(readFileSync(REPORT, 'utf8')) as { raw: WorkerResult[] }).raw;
 
 describe('P6 significance on the committed run', () => {

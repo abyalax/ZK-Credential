@@ -1,8 +1,13 @@
-# Signature Binding
+# Signature Binding (presentation signing, SD-JWT baseline)
 
 > **Security Feature:** Presentation parameter binding through cryptographic signatures
-> **Implementation:** SD-JWT key-binding JWT, ZK circuit public inputs
+> **Implementation:** SD-JWT key-binding JWT. The ZK system has no presentation signature.
 > **Status:** Implemented
+
+> **Not the same as "issuer signature binding".** In the thesis, issuer signature binding means the circuit
+> verifies the issuer's EdDSA-Poseidon signature over the credential commitment
+> (`circuits/src/templates/issuer.circom`, [protocol.md](../protocol/protocol.md)). This document is about the
+> holder signing a presentation, which only the SD-JWT baseline does.
 
 ## Overview
 
@@ -27,7 +32,7 @@ Signature binding addresses the following security requirements:
 
 The SD-JWT baseline implements signature binding through a key-binding JWT that the holder signs over the presentation.
 
-**Key-Binding JWT Structure** (`src/infrastructure/sd-jwt/sd-jwt.ts`):
+**Key-Binding JWT Structure** (`packages/cryptography/src/sd-jwt/sd-jwt.ts`):
 
 ```typescript
 const keyBinding = signJwt(
@@ -75,18 +80,13 @@ The verifier performs these checks:
 
 ![Key-Binding JWT Structure](../diagrams/key-binding-jwt-structure.svg)
 
-### ZK Credential Implementation
+### How the ZK System Binds a Presentation
 
-In the zero-knowledge credential system, signature binding is enforced through circuit public inputs:
+The holder signs nothing. The `full` circuit binds the proof to the presentation context instead:
 
-**Public Input Binding:**
-
-The circuit includes the following as public inputs:
-- Issuer public key (enforces issuer signature binding)
-- Challenge nonce (enforces freshness binding)
-- Optional verifier-specific parameters
-
-The holder's private key is a private input, and the circuit enforces that the signature (or proof) was generated with knowledge of that key while binding to the public inputs.
+- `challenge` and `verifierId` are public inputs, each used in a constraint, so changing either one breaks verification.
+- `issuerKeyHash` is a public output and `gpaThreshold` a public input.
+- Holder possession is proven inside the circuit with `Poseidon(holderPrivateKey) === holderPublicKey`.
 
 ### Selective Disclosure Protection
 
@@ -112,7 +112,7 @@ This prevents an attacker from:
 - Swapping disclosure order
 - Reordering the presentation structure
 
-### Selective Disclosure Protection
+### Selective Disclosure Diagram
 
 ![Selective Disclosure Protection](../diagrams/selective-disclosure-protection.svg)
 
@@ -153,7 +153,7 @@ Signature binding works in conjunction with challenge-based replay protection:
 2. **Holder binds presentation:** Signs key-binding JWT with the nonce
 3. **Verifier validates:** Checks nonce exists, is unused, not expired, and matches signature
 
-The challenge system (`src/domain/verification/challenge.ts`) enforces:
+The challenge system (`packages/core/src/domain/verification/challenge.ts`) enforces:
 - Single-use (consumed after successful verification)
 - Verifier-scoped (cannot be used at another verifier)
 - Time-limited (expires after TTL)
@@ -234,7 +234,7 @@ it('rejects a proof replayed at a different verifier', async () => {
 
 ### Algorithm Choice
 
-**EdDSA (Ed25519):**
+**EdDSA (Ed25519), SD-JWT baseline only** (the ZK system uses EdDSA-Poseidon over BabyJubJub for the issuer):
 
 - **Signature size:** 64 bytes
 - **Public key size:** 32 bytes
@@ -280,16 +280,16 @@ Payload:
 | Aspect | ZK Credential | SD-JWT Baseline |
 | ------ | ------------- | --------------- |
 | Binding mechanism | Circuit public inputs | Key-binding JWT |
-| Signature | Zero-knowledge proof | EdDSA signature |
+| Holder authentication | Zero-knowledge proof of key preimage | EdDSA signature |
 | Disclosure protection | Circuit constraints | Hash over disclosures |
 | Privacy | Full (no key revelation) | Reveals holder public key |
 | Verification cost | Higher (ZK verification) | Lower (signature verify) |
 
 ## References
 
-- **SD-JWT implementation:** `src/infrastructure/sd-jwt/sd-jwt.ts`
+- **SD-JWT implementation:** `packages/cryptography/src/sd-jwt/sd-jwt.ts`
 - **Unit tests:** `tests/unit/infrastructure/sd-jwt.test.ts`
 - **Security tests:** `tests/security/replay-protection.test.ts`
-- **Challenge system:** `src/domain/verification/challenge.ts`
+- **Challenge system:** `packages/core/src/domain/verification/challenge.ts`
 - **Holder key binding:** `docs/architecture/holder-key-binding.md`
 - **Replay protection:** `docs/architecture/replay-protection.md`

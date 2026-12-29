@@ -16,7 +16,7 @@ import { percentile, summarize } from '../../../experiments/benchmarks/stats.js'
 const A = [1.1, 2.2, 2.2, 3.3, 4.4, 5.0];
 const B = [2.2, 3.3, 6.1, 7.2, 8.3, 9.4, 3.3];
 
-const RAW = join(import.meta.dirname, '../../../experiments/results/2026-11-22-081902/gas/p6-benchmark-raw.csv');
+const RAW = join(import.meta.dirname, '../../fixtures/p6-reference/p6-benchmark-raw.csv');
 const prove = (configuration: string): number[] =>
   readFileSync(RAW, 'utf8')
     .trim()
@@ -41,7 +41,7 @@ describe('Mann-Whitney U', () => {
     expect(result.pValue).toBeCloseTo(0.09667054340670089, 6);
   });
 
-  it('matches scipy on the committed P6 prove times (B2 vs B3, B3 vs B4)', () => {
+  it('matches scipy on the reference P6 prove times (B2 vs B3, B3 vs B4)', () => {
     expect(mannWhitneyU(prove('B2'), prove('B3')).pValue).toBeCloseTo(2.87897208006701e-6, 10);
     expect(mannWhitneyU(prove('B3'), prove('B4')).pValue).toBeCloseTo(0.0162848089481173, 6);
   });
@@ -73,7 +73,7 @@ describe('time-series diagnostics', () => {
     expect(halfShift([100, 101, 99, 100, 100, 101, 99, 100])).toBeCloseTo(0, 1);
   });
 
-  it('shows the committed B3 and B4 prove times shift during the run, which breaks the i.i.d. assumption', () => {
+  it('shows the reference run B3 and B4 prove times shift during the run, which breaks the i.i.d. assumption', () => {
     expect(halfShift(prove('B3'))).toBeGreaterThan(0.25);
     expect(halfShift(prove('B4'))).toBeGreaterThan(0.25);
   });

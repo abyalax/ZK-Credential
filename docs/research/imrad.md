@@ -6,13 +6,13 @@ Naskah IMRaD. Semua angka berasal dari hasil yang tersimpan di `experiments/resu
 
 Verifikasi ijazah konvensional memaksa pemegang membuka seluruh dokumen, padahal verifier sering hanya perlu tahu satu fakta, misalnya IPK memenuhi ambang tertentu. Zero-knowledge proof (ZKP) dapat membuktikan fakta itu tanpa membuka nilainya, tetapi ZKP saja tidak membuktikan bahwa nilai tersebut berasal dari kredensial yang diterbitkan institusi sah, tidak mencegah salinan kredensial dipakai pihak lain, dan tidak mencegah proof yang sudah diterima diputar ulang. Penelitian ini membangun dan mengevaluasi prototipe berbasis Groth16 (Circom 2, snarkjs) yang menggabungkan tiga mekanisme dalam satu circuit: _issuer signature binding_ (EdDSA-Poseidon di dalam circuit), _holder-key binding_ (pengetahuan preimage Poseidon dari kunci yang tercantum di kredensial), dan _challenge-based replay protection_ (challenge dan identitas verifier sebagai public input yang terikat). Evaluasi memakai empat konfigurasi ablation (B1 sampai B4), dua pembanding non-ZKP (tanda tangan digital terbuka dan SD-JWT), 22 skenario serangan dengan proof Groth16 sungguhan, dan pengukuran performa.
 
-Model usulan (10.313 constraint) menolak 22 dari 22 serangan, sedangkan tiga konfigurasi ablation menolak 13, 16, dan 19 serangan. Biaya terbesar muncul pada langkah issuer binding: membuktikan tanda tangan di dalam circuit menaikkan constraint dari 62 menjadi 9.896 dan waktu pembuktian median sekitar 0,6 detik (interval bootstrap 95%: 572 sampai 630 ms). Holder binding dan replay protection menambah 415 dan 2 constraint. Selisih waktu untuk kedua langkah itu tidak dapat dibedakan dari derau pengukuran: waktu B3 dan B4 bergeser selama pengukuran (autokorelasi lag-1 0,87 dan 0,88) dan urutan keduanya terbalik pada dua run yang tersimpan. Audit juga menemukan celah privasi yang tidak tertangkap oleh katalog serangan: klaim "verifier hanya tahu ambang $T$" berlaku per proof, tetapi verifier yang memilih $T$ secara adaptif dapat memulihkan IPK persis dalam $\lceil \log_2 401 \rceil = 9$ permintaan. Kontrol pengungkapan kumulatif di sisi holder (grid ambang dan himpunan anonimitas minimum) menjaga himpunan anonimitas di atas 50 nilai terhadap penyerang yang mengetahui IPK, dengan biaya ambang di atas 3,50 tidak dapat dibuktikan. Kami juga menunjukkan dan memperbaiki beberapa cacat pada artefak eksperimen yang memengaruhi validitas pengukuran. Kontribusi dan batasan: prototipe memakai data sintetis, ceremony satu kontributor, dan tidak mencakup revocation.
+Model usulan (10.313 constraint) menolak 22 dari 22 serangan, sedangkan tiga konfigurasi ablation menolak 13, 16, dan 19 serangan. Biaya terbesar muncul pada langkah issuer binding: membuktikan tanda tangan di dalam circuit menaikkan constraint dari 62 menjadi 9.896 dan waktu pembuktian median sekitar 0,39 detik (interval bootstrap 95%: 382 sampai 398 ms). Holder binding dan replay protection menambah 415 dan 2 constraint. Selisih waktu untuk kedua langkah itu kecil (di bawah 20 ms) dan tidak konsisten: holder binding terbedakan hanya pada dua dari empat run, replay protection tidak pernah. Audit juga menemukan celah privasi yang tidak tertangkap oleh katalog serangan: klaim "verifier hanya tahu ambang $T$" berlaku per proof, tetapi verifier yang memilih $T$ secara adaptif dapat memulihkan IPK persis dalam $\lceil \log_2 401 \rceil = 9$ permintaan. Kontrol pengungkapan kumulatif di sisi holder (grid ambang dan himpunan anonimitas minimum) menjaga himpunan anonimitas di atas 50 nilai terhadap penyerang yang mengetahui IPK, dengan biaya ambang di atas 3,50 tidak dapat dibuktikan. Kami juga menunjukkan dan memperbaiki beberapa cacat pada artefak eksperimen yang memengaruhi validitas pengukuran. Kontribusi dan batasan: prototipe memakai data sintetis, ceremony satu kontributor, dan tidak mencakup revocation.
 
 **Kata kunci:** zk-SNARK, Groth16, kredensial akademik, selective disclosure, holder binding, replay protection, EdDSA-Poseidon, ablation.
 
 ## Abstract
 
-Conventional diploma verification forces the holder to reveal the whole document, although a verifier often needs a single fact, such as a GPA above a threshold. Zero-knowledge proofs can show that fact without revealing the value, but a proof alone does not show that the value comes from a credential issued by a legitimate institution, does not stop a copied credential from being used by someone else, and does not stop an accepted proof from being replayed. We build and evaluate a Groth16 prototype (Circom 2, snarkjs) that combines three mechanisms in one circuit: issuer signature binding (EdDSA-Poseidon verified in the circuit), holder-key binding (knowledge of a Poseidon preimage of the key committed in the credential), and challenge-based replay protection (challenge and verifier identity as bound public inputs). The evaluation uses four ablation configurations, two non-ZKP comparators (an open digital signature and SD-JWT), 22 attack scenarios run with real Groth16 proofs, and performance measurements. The proposed model (10,313 constraints) rejects 22 of 22 attacks, against 13, 16 and 19 for the ablation configurations. The issuer step dominates the cost (62 to 9,896 constraints, about 0.6 s more median proving time, 95% bootstrap interval 572 to 630 ms); the holder and replay steps add 415 and 2 constraints, and their time differences cannot be separated from measurement noise. An audit also found a privacy gap that the attack catalogue does not contain: the claim that the verifier learns only the threshold $T$ holds per proof, but a verifier choosing $T$ adaptively recovers the exact GPA in 9 requests. A holder-side cumulative disclosure control keeps the anonymity set at 50 values or more against an adversary that knows the GPA, at the price of thresholds above 3.50. We also report and fix defects in the experiment harness that affect measurement validity. The prototype uses synthetic data, a single-contributor setup ceremony, and excludes revocation.
+Conventional diploma verification forces the holder to reveal the whole document, although a verifier often needs a single fact, such as a GPA above a threshold. Zero-knowledge proofs can show that fact without revealing the value, but a proof alone does not show that the value comes from a credential issued by a legitimate institution, does not stop a copied credential from being used by someone else, and does not stop an accepted proof from being replayed. We build and evaluate a Groth16 prototype (Circom 2, snarkjs) that combines three mechanisms in one circuit: issuer signature binding (EdDSA-Poseidon verified in the circuit), holder-key binding (knowledge of a Poseidon preimage of the key committed in the credential), and challenge-based replay protection (challenge and verifier identity as bound public inputs). The evaluation uses four ablation configurations, two non-ZKP comparators (an open digital signature and SD-JWT), 22 attack scenarios run with real Groth16 proofs, and performance measurements. The proposed model (10,313 constraints) rejects 22 of 22 attacks, against 13, 16 and 19 for the ablation configurations. The issuer step dominates the cost (62 to 9,896 constraints, about 0.39 s more median proving time, 95% bootstrap interval 382 to 398 ms); the holder and replay steps add 415 and 2 constraints, and their time differences are under 20 ms and inconsistent across runs. An audit also found a privacy gap that the attack catalogue does not contain: the claim that the verifier learns only the threshold $T$ holds per proof, but a verifier choosing $T$ adaptively recovers the exact GPA in 9 requests. A holder-side cumulative disclosure control keeps the anonymity set at 50 values or more against an adversary that knows the GPA, at the price of thresholds above 3.50. We also report and fix defects in the experiment harness that affect measurement validity. The prototype uses synthetic data, a single-contributor setup ceremony, and excludes revocation.
 
 **Keywords:** zk-SNARK, Groth16, academic credentials, selective disclosure, holder binding, replay protection, EdDSA-Poseidon, ablation.
 
@@ -112,7 +112,7 @@ Karena katalog disusun penulis dan hasil B1 sampai B3 ditetapkan lebih dulu, kat
 
 Protokol: 5 warm-up dan 30 pengukuran per konfigurasi (keputusan D5), hanya di Node. Metrik: waktu prove (termasuk pembangkitan witness lewat `snarkjs.groth16.fullProve`), waktu verifikasi, ukuran proof dan payload, peak RSS, jumlah constraint, dan gas (`estimateGas` `verifyCredential` pada Hardhat in-process, hanya B4).
 
-Run yang tersimpan (`experiments/results/2026-11-22-081902/gas/`) dijalankan di Intel Core i5-13420H, 12 core, 23,7 GB RAM, Windows 10.0.26300, Node 22.23.5, snarkjs 0.7.6, circomlibjs 0.1.7, circom 2.2.3.
+Run utama (`experiments/results/2026-12-28-222815/gas/`, profil `core`, 3 ronde berselang-seling, satu proses per konfigurasi) dijalankan di Intel Core i5-13420H, 12 core, 23,7 GB RAM, Windows 10.0.26300, Node 22.23.5, snarkjs 0.7.6, circomlibjs 0.1.7, circom 2.2.3. Tiga run lain dipakai sebagai ulangan (Bagian 3.4).
 
 **Analisis statistik.** Selain mean, median, dan simpangan baku, kami menghitung p95 (interpolasi linear), selisih median dengan interval bootstrap persentil 95% (10.000 resample, PRNG berbenih), uji Mann-Whitney $U$ dua sisi (pendekatan normal dengan koreksi ties dan kontinuitas), koreksi Holm atas tiga langkah ablation per metrik, dan Cliff's $\delta$. Implementasi divalidasi terhadap scipy dan numpy pada data kecil dan pada run yang tersimpan. Uji-uji ini mengandaikan sampel yang dapat dipertukarkan, sehingga kami juga melaporkan autokorelasi lag-1 dan pergeseran paruh-kedua terhadap paruh-pertama:
 
@@ -147,11 +147,11 @@ Sebelum menjalankan ulang apa pun, repositori diperiksa: `pnpm typecheck`, `pnpm
 | B3          | 10.311     | +415 (+4,2%) (holder binding)    |
 | B4          | 10.313     | +2 (replay binding)              |
 
-Issuer binding mendominasi: langkah B1 → B2 menyumbang 95,4% dari constraint B4 (verifikasi EdDSA-Poseidon dan komitmen Poseidon sembilan masukan). Replay binding hanya dua constraint kuadrat (`challenge * challenge` dan `verifierId * verifierId`). `estimateGas` `verifyCredential` pada B4 adalah 251.374 gas; pemeriksaan challenge off-chain tidak memakai gas.
+Issuer binding mendominasi: langkah B1 → B2 menyumbang 95,4% dari constraint B4 (verifikasi EdDSA-Poseidon dan komitmen Poseidon sembilan masukan). Replay binding hanya dua constraint kuadrat (`challenge * challenge` dan `verifierId * verifierId`). `estimateGas` `verifyCredential` pada B4 adalah 251.386 gas; pemeriksaan challenge off-chain tidak memakai gas.
 
 ### 3.2 Keamanan: serangan dan skenario jujur
 
-Run P5 (`experiments/results/2026-11-22-212627/scenarios/`), proof Groth16 sungguhan:
+Run P5 (`experiments/results/2026-12-28-212520/scenarios/`), proof Groth16 sungguhan:
 
 | Konfigurasi | Skenario jujur diterima | Serangan ditolak (dari 22) | Tingkat penolakan | Serangan yang lolos                                                                                                                                              |
 | ----------- | ----------------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,36 +162,51 @@ Run P5 (`experiments/results/2026-11-22-212627/scenarios/`), proof Groth16 sungg
 
 Tiap mekanisme menutup kelompok serangan yang berbeda dan tidak tumpang tindih: issuer binding menutup manipulasi atribut dan tanda tangan tidak sah (tiga serangan), holder binding menutup penggunaan salinan tanpa kunci (tiga serangan), replay binding menutup relabel challenge, relay, dan encoding di luar field (tiga serangan). Pembanding SD-JWT menolak 16 dari 16 serangan yang berlaku bagi format itu; serangan khusus encoding ZK dikeluarkan dari perbandingan, jadi penyebutnya lebih kecil daripada B1 sampai B4.
 
-**Uji mutasi.** Test `tests/security/mutation-soundness.test.ts` sudah ditulis (sekitar 50 mutan: setiap koordinat proof $+1$ dan $0$, setiap public signal $+1$, $-1$, $0$, pertukaran pasangan signal, signal ditambah dan dibuang). **Belum dijalankan dengan proof sungguhan**, karena setup Groth16 tidak selesai di lingkungan penulisan naskah ini. Isi bagian ini dengan hasil `pnpm test:security` sebelum naskah dipakai; sampai itu dilakukan, tidak ada klaim yang dibuat dari uji mutasi.
+**Uji mutasi.** `tests/security/mutation-soundness.test.ts` dijalankan dengan proof sungguhan (`experiments/results/2026-12-28-224057/`): proof jujur diterima, 44 dari 44 mutan ditolak, dan 2 klaim yang salah ditolak. Hasil ini hanya mencakup perubahan satu elemen atau satu pertukaran pada satu proof.
 
 ### 3.3 Performa
 
-Run 2026-11-22 (30 pengukuran per konfigurasi, satu blok per konfigurasi):
+Run utama, 30 pengukuran per konfigurasi:
 
 | Konfigurasi | Prove ms (mean ± std) | Prove median | Prove p95 | Verify ms (mean ± std) | Verify median | Payload B | Peak RSS MB |
 | ----------- | --------------------- | ------------ | --------- | ---------------------- | ------------- | --------- | ----------- |
-| A           | 0,0 ± 0,0             | 0,03         | 0,05      | 21,19 ± 3,71           | 20,46         | 580       | 350,6       |
-| B1          | 48,1 ± 6,3            | 46,6         | 58,6      | 10,80 ± 1,75           | 10,64         | 757       | 448,4       |
-| B2          | 651,4 ± 85,3          | 649,3        | 780,5     | 474,98 ± 73,94         | 489,41        | 835       | 823,2       |
-| B3          | 1173,3 ± 448,1        | 1216,7       | 1803,6    | 630,67 ± 130,39        | 663,91        | 836       | 849,2       |
-| B4          | 884,2 ± 349,3         | 734,4        | 1591,2    | 546,87 ± 138,63        | 533,00        | 920       | 849,2       |
+| A           | 0,0 ± 0,0             | 0,01         | 0,07      | 18,05 ± 0,58           | 17,95         | 580       | 364,7       |
+| SD          | 0,1 ± 0,0             | 0,05         | 0,07      | 0,21 ± 0,03            | 0,20          | 1.204     | 151,2       |
+| B1          | 42,6 ± 3,3            | 42,1         | 47,4      | 10,08 ± 1,97           | 10,13         | 755       | 490,3       |
+| B2          | 436,3 ± 18,4          | 431,9        | 462,8     | 8,46 ± 1,19            | 8,06          | 834       | 762,2       |
+| B3          | 453,7 ± 21,0          | 451,0        | 492,7     | 8,54 ± 1,20            | 8,08          | 834       | 769,0       |
+| B4          | 446,9 ± 15,3          | 445,3        | 472,3     | 8,58 ± 1,46            | 8,00          | 919       | 753,5       |
 
-Ukuran proof (JSON) hampir konstan pada 722 sampai 725 byte (Groth16: ukuran proof tidak bergantung pada ukuran circuit); payload B4 adalah 920 byte, 340 byte lebih besar dari A. Baseline A sendiri hanya memverifikasi tanda tangan di luar circuit (sekitar 20 ms) tanpa pembuktian.
+Ukuran proof (JSON) B1 sampai B4 hampir konstan pada 721 sampai 724 byte (Groth16: ukuran proof tidak bergantung pada ukuran circuit); payload B4 adalah 919 byte, 339 byte lebih besar dari A.
 
 ### 3.4 Keandalan selisih antar-konfigurasi
 
-Selisih median dengan interval bootstrap 95% (`p6-statistics.md`):
+Selisih median run utama dengan interval bootstrap 95% (`p6-statistics.md`):
 
-| Langkah | Metrik | Selisih median (ms) | CI 95%          | Cliff $\delta$ | Putusan                           |
-| ------- | ------ | ------------------- | --------------- | -------------- | --------------------------------- |
-| B1 → B2 | prove  | +602,7              | [571,9; 630,5]  | 1,00           | terbedakan                        |
-| B1 → B2 | verify | +478,8              | [417,7; 491,6]  | 1,00           | terbedakan                        |
-| B2 → B3 | prove  | +567,4              | [172,5; 851,1]  | 0,70           | tidak andal (sampel tidak stabil) |
-| B3 → B4 | prove  | −482,2              | [−766,1; −74,8] | −0,36          | tidak andal (sampel tidak stabil) |
-| B1 → B4 | prove  | +687,8              | [643,3; 746,5]  | 1,00           | terbedakan                        |
-| A → B4  | verify | +512,5              | [409,8; 583,1]  | 1,00           | terbedakan                        |
+| Langkah | Metrik | Selisih median (ms) | CI 95%          | Cliff $\delta$ | Putusan          |
+| ------- | ------ | ------------------- | --------------- | -------------- | ---------------- |
+| B1 → B2 | prove  | +389,8              | [382,4; 397,9]  | 1,00           | terbedakan       |
+| B1 → B2 | verify | −2,07               | [−3,13; −0,54]  | −0,55          | terbedakan       |
+| B2 → B3 | prove  | +19,1               | [6,6; 28,8]     | 0,51           | terbedakan       |
+| B3 → B4 | prove  | −5,8                | [−15,7; 5,5]    | −0,16          | tidak terbedakan |
+| B1 → B4 | prove  | +403,1              | [396,8; 407,9]  | 1,00           | terbedakan       |
+| A → B4  | verify | −9,96               | [−10,14; −9,44] | −1,00          | terbedakan       |
 
-Uji naif akan menyatakan langkah B3 → B4 (dua constraint tambahan) "signifikan" dengan $p = 0{,}016$ dan bahkan lebih cepat 482 ms. Hasil itu tidak masuk akal secara fisik dan merupakan artefak. Diagnosis stabilitas menunjukkan sebabnya: waktu prove B3 punya autokorelasi lag-1 0,87 dan paruh kedua 118% lebih lambat dari paruh pertama; B4 memiliki 0,88 dan +30%. Dua run yang tersimpan juga saling bertentangan: median prove B3 1217 ms dan B4 734 ms pada run pertama, tetapi B3 869 ms dan B4 1125 ms pada run kedua. Kedua run dibangkitkan berselang 18 detik padahal satu run memakan menit, sehingga keduanya hampir pasti berjalan bersamaan dan bukan replikasi pada mesin tenang. Hanya langkah B1 → B2 yang bertahan pada kedua run.
+Selisih median (ms) pada empat run tersimpan; tanda \* berarti terbedakan setelah koreksi Holm. Run
+`222815` dan `223445` memakai profil `core`; `223746` (gas) dan `224039` (tanpa gas) dijalankan dengan
+flag `simulation`, `manual-flow`, dan `api-docs` aktif, yang tidak masuk jalur komputasi benchmark.
+
+| Metrik | Langkah | 222815   | 223445   | 223746   | 224039   |
+| ------ | ------- | -------- | -------- | -------- | -------- |
+| prove  | B1 → B2 | +389,8\* | +398,1\* | +398,4\* | +396,1\* |
+| prove  | B2 → B3 | +19,1\*  | +3,2     | +6,8     | +9,0\*   |
+| prove  | B3 → B4 | −5,8     | −0,4     | −0,3     | +5,4     |
+| verify | B1 → B2 | −2,07\*  | −2,62\*  | −1,94\*  | −2,04\*  |
+| verify | B2 → B3 | +0,02    | −0,05    | +0,03    | −0,54    |
+| verify | B3 → B4 | −0,08    | +0,30    | +0,24    | +0,17    |
+
+Pada run `224039` waktu verifikasi B2 ditandai tidak stabil (lag-1 0,51), sehingga dua baris verify
+yang melibatkan B2 di run itu hanya indikatif.
 
 ### 3.5 Kebocoran kumulatif dan kontrol pengungkapan
 
@@ -209,7 +224,7 @@ Tanpa kontrol, penyerang bisection memulihkan seluruh 401 nilai IPK dalam sembil
 
 ### 3.6 Biaya privasi terhadap pembanding
 
-A membuka 8 atribut dan SD-JWT membuka 1 atribut (nilai IPK persis); B1 sampai B4 membuka 0 atribut dan hanya $T$. Biayanya: verifikasi B4 sekitar 533 ms median pada Node dengan snarkjs, dibandingkan sekitar 20 ms untuk A. Waktu SD-JWT belum diukur pada run yang tersimpan.
+A membuka 8 atribut dan SD-JWT membuka 1 atribut (nilai IPK persis); B1 sampai B4 membuka 0 atribut dan hanya $T$. Biayanya: B4 butuh pembuktian sekitar 445 ms median pada Node dengan snarkjs. Verifikasinya (8,0 ms median) lebih cepat daripada A (18,0 ms), tetapi jauh lebih lambat daripada SD-JWT (0,20 ms; penyusunan presentasi SD 0,05 ms).
 
 ### 3.7 Cacat artefak yang ditemukan dan diperbaiki
 
@@ -223,7 +238,7 @@ A membuka 8 atribut dan SD-JWT membuka 1 atribut (nilai IPK persis); B1 sampai B
 | Dua konfigurasi Biome dengan root ganda (`web/biome.json`); dua `void` pada handler UI                                               | `pnpm lint` merah                                                                                            | `web/biome.json` memperluas konfigurasi root; hapus `void`                  |
 | Komentar urutan public signal pada `variants/issuer.circom` salah; salah ketik hasil find-and-replace pada `protocol.md`             | Dokumentasi menyesatkan (urutan sebenarnya `[issuerKeyHash, gpaThreshold]`)                                  | Perbaiki komentar dan teks                                                  |
 
-Hasil P5 dan P6 yang tersimpan dibangkitkan sebelum commit terakhir dan karenanya tidak terpengaruh oleh cacat `Promise.all`; cacat in-process dan blok berurutan memengaruhi mereka dan dijelaskan di Bagian 4.4.
+Hasil P5 dan P6 yang dilaporkan di naskah ini dijalankan ulang pada 2026-12-28 setelah perbaikan di atas. Hasil lama sudah dihapus dari repositori (tersedia di riwayat git).
 
 ---
 
@@ -237,13 +252,13 @@ Hasil P5 dan P6 yang tersimpan dibangkitkan sebelum commit terakhir dan karenany
 
 **RQ3.** Replay protection dikerjakan dengan mengikat `challenge` dan `verifierId` ke circuit (2 constraint) dan menegakkan sisanya (penerbitan, kedaluwarsa, konsumsi satu kali, kesesuaian verifier) di luar rantai. Batasnya: konsumsi satu kali atomik hanya di dalam satu proses, sehingga dua proses CLI yang memverifikasi proof yang sama pada saat yang sama bisa sama-sama lolos. Replay diuji di level domain dan circuit, bukan di kontrak.
 
-**RQ4.** Biaya dominan ada pada issuer binding (62 → 9.896 constraint, +0,6 detik median prove, +0,5 detik median verifikasi). Proof sekitar 720 byte, payload 920 byte, gas verifikasi 251.374. Waktu absolut dipengaruhi snarkjs di Node dan tidak boleh digeneralisasi ke mesin lain.
+**RQ4.** Biaya dominan ada pada issuer binding (62 → 9.896 constraint, +0,39 detik median prove, tanpa kenaikan waktu verifikasi). Proof sekitar 720 byte, payload 919 byte, gas verifikasi 251.386. Waktu absolut dipengaruhi snarkjs di Node dan tidak boleh digeneralisasi ke mesin lain.
 
-**RQ5.** Kontribusi keamanan tiap mekanisme jelas dan terpisah (Bagian 3.2). Kontribusi biayanya hanya terukur untuk issuer binding. Biaya holder binding dan replay binding secara constraint kecil (4,2% dan 0,02%), tetapi biaya waktunya tidak dapat dibedakan dari derau pada data yang ada (Bagian 3.4). Klaim yang dapat dipertahankan: dua mekanisme tambahan menambah keamanan besar untuk biaya constraint kecil; klaim bahwa keduanya menambah (atau mengurangi) detik tertentu tidak dapat dipertahankan.
+**RQ5.** Kontribusi keamanan tiap mekanisme jelas dan terpisah (Bagian 3.2). Kontribusi biaya waktunya hanya besar dan konsisten untuk issuer binding. Biaya holder binding dan replay binding secara constraint kecil (4,2% dan 0,02%), dan biaya waktunya kecil serta tidak konsisten antar-run (Bagian 3.4). Klaim yang dapat dipertahankan: dua mekanisme tambahan menambah keamanan besar untuk biaya constraint kecil; klaim bahwa keduanya menambah (atau mengurangi) detik tertentu tidak dapat dipertahankan.
 
-### 4.2 Mengapa temuan B3 dan B4 penting
+### 4.2 Mengapa ulangan penting
 
-Tabel overhead per langkah di laporan awal (B2 → B3 +80,1%, B3 → B4 −24,6%) mengundang tafsir seperti "holder binding menambah 80% waktu" dan "replay binding mempercepat". Keduanya keliru: dua constraint tidak mempercepat apa pun. Pelajaran metodologisnya umum: pada benchmark kriptografis dengan blok sekuensial per konfigurasi, perbedaan antar-blok tercampur dengan keadaan mesin, dan uji hipotesis yang mengandaikan sampel i.i.d. memberi $p$ kecil pada artefak. Pengaman yang kami pakai (diagnosis stabilitas dan syarat keandalan) murah dan dapat diterapkan pada penelitian serupa.
+Satu run dapat menyatakan langkah B2 → B3 "terbedakan" (+19,1 ms), tetapi dua dari tiga run lain tidak. Nilai $p$ dari satu run hanya menggambarkan keadaan mesin pada run itu. Versi awal harness, yang mengukur tiap konfigurasi sebagai satu blok dalam satu proses, bahkan menghasilkan selisih ratusan milidetik yang tidak dapat dijelaskan oleh circuit (data lama ada di riwayat git). Isolasi proses, ronde berselang-seling, diagnosis stabilitas, dan ulangan run adalah pengaman yang murah.
 
 ### 4.3 Privasi versus kegunaan
 
@@ -252,22 +267,22 @@ Kontrol pengungkapan mengubah titik operasi: dengan $s = 25$ dan $k = 50$, penye
 ### 4.4 Ancaman terhadap validitas
 
 - **Katalog serangan disusun penulis** dan hasil B1 sampai B3 ditetapkan lebih dulu lewat `openIn`. Tingkat penolakan 100% pada B4 hanya berlaku untuk serangan di katalog. Uji mutasi mengurangi ketergantungan ini tetapi hanya menguji perubahan satu-elemen pada satu proof.
-- **Run P6 tersimpan tidak dijalankan dengan isolasi proses**, diukur sebagai blok sekuensial, dan dua run-nya tumpang tindih. Angka B1 → B2 dan perbandingan A → B4 dapat dipercaya (sampel terpisah penuh); peak RSS B3 dan B4 adalah batas atas yang mencakup konfigurasi sebelumnya; selisih B2 → B3 → B4 tidak dapat dipakai. Run ulang dengan harness baru (`pnpm experiment:p6 --runs=30 --rounds=3`) pada mesin yang tenang belum dilakukan.
+- **Run P6 berasal dari satu mesin.** Empat run tersimpan adalah ulangan pada perangkat keras yang sama. Selisih di bawah 20 ms (B2 → B3 → B4) tidak konsisten antar-run.
 - **Ceremony satu kontributor.** Siapa pun yang menjalankan `pnpm setup:zk` memegang toxic waste; klaim soundness berlaku di bawah asumsi setup jujur dan kunci tidak boleh dipakai untuk kredensial nyata.
 - **Data sintetis** dengan satu atribut numerik; kredensial nyata menambah ukuran komitmen dan kerja witness.
 - **Gadget tanda tangan.** `EdDSAPoseidonVerifier` dari circomlib memeriksa $S$ di bawah orde subgrup dan menolak kunci publik berorde kecil, tetapi tidak memeriksa $A$ atau $R_8$ berada pada kurva. $A$ tercakup registry; $R_8$ disuplai prover. Tidak ada serangan yang ditemukan, dan pemeriksaan on-curve untuk $R_8$ adalah langkah penguatan opsional yang tidak diterapkan karena mengubah jumlah constraint dan verifier yang dihasilkan.
 - **Autentikasi kanal.** `verifierId` dipilih holder saat membuat proof; relay hanya digagalkan bila holder mengisinya dari pihak yang benar-benar berbicara dengannya. Antarmuka holder harus menampilkan identitas verifier.
 - **Berbagi secret.** `holderSK` adalah secret statis; siapa pun yang diberi secret itu dapat menyajikan kredensial.
-- **Pembanding SD-JWT** adalah implementasi minimal dan waktunya belum diukur di run yang tersimpan.
+- **Pembanding SD-JWT** adalah implementasi minimal.
 - **Tanpa revocation** (D7), sehingga kredensial yang dicabut tetap dapat dibuktikan.
 
 ### 4.5 Posisi terhadap karya terkait
 
-Dibanding ZKBAR-V yang berfokus pada arsitektur sistem dan interoperabilitas ([Sensors 2025](https://doi.org/10.3390/s25113450)), kontribusi di sini lebih sempit tetapi terukur: tiap mekanisme keamanan diisolasi dalam tangga ablation, dan klaim keamanan diuji dengan proof sungguhan. Perbandingan atas fitur DIAR, VeriZKP, dan karya lintas negara ditunda sampai sumbernya dibaca ulang **[verifikasi]**. Dibanding SD-JWT, pendekatan ZKP menukar biaya waktu (ratusan milidetik hingga detik versus mikro hingga milidetik) dengan privasi yang berbeda secara kualitatif: nilai IPK tidak pernah terungkap. Perbedaan itu adalah sifat format dan tidak berasal dari pengukuran.
+Dibanding ZKBAR-V yang berfokus pada arsitektur sistem dan interoperabilitas ([Sensors 2025](https://doi.org/10.3390/s25113450)), kontribusi di sini lebih sempit tetapi terukur: tiap mekanisme keamanan diisolasi dalam tangga ablation, dan klaim keamanan diuji dengan proof sungguhan. Perbandingan atas fitur DIAR, VeriZKP, dan karya lintas negara ditunda sampai sumbernya dibaca ulang **[verifikasi]**. Dibanding SD-JWT, pendekatan ZKP menukar biaya waktu (ratusan milidetik pembuktian versus di bawah satu milidetik) dengan privasi yang berbeda secara kualitatif: nilai IPK tidak pernah terungkap. Perbedaan itu adalah sifat format dan tidak berasal dari pengukuran.
 
 ### 4.6 Implikasi dan pekerjaan lanjutan
 
-1. Ulang P6 pada mesin tenang dengan harness baru, laporkan median dan interval, dan ukur SD-JWT.
+1. Ulang P6 pada perangkat keras lain untuk menguji generalisasi.
 2. Tetapkan kebijakan disclosure default (saat ini mati) dan tampilkan di antarmuka simulasi, termasuk identitas verifier.
 3. Evaluasi kebijakan sadar-prior atas distribusi IPK nyata.
 4. Pertimbangkan pemeriksaan on-curve untuk $R_8$, lalu ulang P5 dan P6.
@@ -277,19 +292,20 @@ Dibanding ZKBAR-V yang berfokus pada arsitektur sistem dan interoperabilitas ([S
 
 ## 5. Kesimpulan
 
-Menggabungkan issuer binding, holder binding, dan replay protection dalam satu circuit Groth16 menutup 22 dari 22 serangan pada katalog, sedangkan tiap tingkat ablation meninggalkan celah yang sebanding dengan mekanisme yang belum ada. Biaya sebagian besar berasal dari verifikasi tanda tangan di dalam circuit (62 → 9.896 constraint, sekitar 0,6 detik tambahan pembuktian); holder binding dan replay protection menambah 415 dan 2 constraint dengan biaya waktu yang tidak dapat dipisahkan dari derau pada data yang ada. Dua temuan metodologis dan satu temuan privasi memengaruhi cara hasil dibaca: selisih benchmark antar-blok harus diperiksa stabilitasnya sebelum diuji, harness yang menjalankan konfigurasi di proses yang sama atau bersamaan tidak memberi pengukuran per-konfigurasi, dan klaim "hanya $T$ yang terungkap" berlaku per proof, bukan untuk rangkaian permintaan adaptif yang memulihkan IPK dalam sembilan langkah. Kontrol kumulatif di sisi holder menjaga himpunan anonimitas pada ukuran yang ditetapkan dengan mengorbankan ambang tertinggi.
+Menggabungkan issuer binding, holder binding, dan replay protection dalam satu circuit Groth16 menutup 22 dari 22 serangan pada katalog, sedangkan tiap tingkat ablation meninggalkan celah yang sebanding dengan mekanisme yang belum ada. Biaya sebagian besar berasal dari verifikasi tanda tangan di dalam circuit (62 → 9.896 constraint, sekitar 0,39 detik tambahan pembuktian); holder binding dan replay protection menambah 415 dan 2 constraint dengan biaya waktu yang kecil dan tidak konsisten antar-run. Dua temuan metodologis dan satu temuan privasi memengaruhi cara hasil dibaca: selisih benchmark yang kecil harus diperiksa stabilitasnya dan diulang, harness yang menjalankan konfigurasi di proses yang sama atau bersamaan tidak memberi pengukuran per-konfigurasi, dan klaim "hanya $T$ yang terungkap" berlaku per proof, bukan untuk rangkaian permintaan adaptif yang memulihkan IPK dalam sembilan langkah. Kontrol kumulatif di sisi holder menjaga himpunan anonimitas pada ukuran yang ditetapkan dengan mengorbankan ambang tertinggi.
 
 ---
 
 ## Ketersediaan data dan reproduksibilitas
 
-| Hasil                           | Perintah                                                                    | Berkas                                                                |
-| ------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Serangan (P5)                   | `pnpm experiment:p5`                                                        | `experiments/results/2026-11-22-212627/scenarios/`                    |
-| Performa (P6), harness baru     | `pnpm experiment:p6 --runs=30 --rounds=3` lalu `pnpm experiment:p6:analyze` | `experiments/results/<timestamp>/{gas,no-gas}/`                       |
-| Statistik P6 pada run tersimpan | `pnpm experiment:p6:analyze -- --timestamp=2026-11-22-081902`               | `.../gas/p6-statistics.md`, `p6-significance.csv`, `p6-stability.csv` |
-| Kebocoran kumulatif (P10)       | `pnpm experiment:privacy`                                                   | `experiments/results/2026-12-02-051203/privacy/`                      |
-| Uji mutasi                      | `pnpm test:security`                                                        | `tests/security/mutation-soundness.test.ts`                           |
+| Hasil                           | Perintah                                                                    | Berkas                                                |
+| ------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Serangan (P5)                   | `pnpm experiment:p5`                                                        | `experiments/results/2026-12-28-212520/scenarios/` |
+| Performa (P6)                   | `pnpm experiment:p6 --runs=30 --rounds=3` lalu `pnpm experiment:p6:analyze` | `experiments/results/<timestamp>/{gas,no-gas}/`       |
+| Statistik P6 pada run tersimpan | `pnpm experiment:p6:analyze -- --timestamp=2026-12-28-222815`               | `.../gas/p6-statistics.md`, `p6-significance.csv`     |
+| Gas deploy dan `addIssuer`      | `pnpm experiment:chain-gas --issuers=10`                                    | `experiments/results/2026-12-28-220033/`              |
+| Kebocoran kumulatif (P10)       | `pnpm experiment:privacy`                                                   | `experiments/results/2026-12-28-220248/privacy/`  |
+| Uji mutasi                      | `pnpm test:security`                                                        | `experiments/results/2026-12-28-224057/`              |
 
 Seluruh data kredensial bersifat sintetis dan tidak memuat data pribadi mahasiswa nyata.
 

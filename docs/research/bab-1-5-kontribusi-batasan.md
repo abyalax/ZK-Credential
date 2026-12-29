@@ -7,12 +7,12 @@ siap dipindahkan ke naskah.
 
 ### Batasan antarmuka (D4)
 
-Sistem yang dibangun berupa pustaka inti, antarmuka baris perintah (CLI), dan test suite. Penelitian ini
-tidak membangun API HTTP, basis data, maupun antarmuka web. React atau Next.js yang disebut pada
-proposal awal tidak dikerjakan, karena klaim penelitian (keamanan dan biaya mekanisme zk-SNARK)
-dapat dibuktikan sepenuhnya lewat CLI dan test suite. Penyimpanan challenge dan kredensial memakai
-berkas JSON lokal di `.zk-state/` (CLI) atau memori (test dan benchmark) melalui antarmuka repository,
-sehingga dapat diganti basis data pada pengembangan lanjutan tanpa mengubah lapisan inti.
+Objek penelitian adalah pustaka inti, circuit, kontrak, antarmuka baris perintah (CLI), dan test
+suite. Repositori juga memuat server HTTP (Express), UI web (React dengan Vite), dan penyimpanan
+identitas SQLite sebagai sarana demonstrasi. Ketiganya tidak termasuk objek evaluasi: klaim penelitian
+(keamanan dan biaya mekanisme zk-SNARK) dibuktikan lewat CLI, test suite, dan eksperimen. Penyimpanan
+challenge dan kredensial memakai berkas JSON lokal di `.zk-state/` (CLI dan server) atau memori (test
+dan benchmark) melalui antarmuka repository.
 
 ### Batasan lain yang dicatat di Bab 1
 
@@ -64,12 +64,12 @@ Jawaban per rumusan masalah, dengan angka dari hasil P5 dan P6 (lihat
 - **RQ4.** Biaya terbesar berasal dari verifikasi tanda tangan di dalam circuit (B1 → B2: +9.834
   constraint). Holder binding menambah 415 constraint dan replay binding 2 constraint.
 - **RQ5.** Attack rejection rate naik monoton B1 (59,1%) → B2 (72,7%) → B3 (86,4%) → B4 (100%)
-  pada katalog 22 serangan. Selisih waktu antar langkah B2 → B3 → B4 tidak dapat dibaca sebagai biaya
-  per mekanisme karena standar deviasi besar (lihat Bab 4 dan threats to validity).
+  pada katalog 22 serangan. Selisih waktu antar langkah B2 → B3 → B4 kecil dan
+  tidak konsisten antar-run (lihat Bab 4 dan threats to validity).
 
 Batasan penelitian (Bab 5): revocation di luar cakupan (D7); katalog serangan disusun penulis dan
 tidak menjamin kelengkapan; trusted setup lokal; data sintetis; hasil kinerja terikat pada satu mesin
-dan Node saja; alur challenge hybrid (off-chain) berbeda dari opsi D2 (registrasi on-chain).
+dan Node saja; challenge disimpan dan dikonsumsi off-chain (alur hybrid), berbeda dari opsi D2 (registrasi on-chain).
 
-Saran pengembangan: adapter Express dan penyimpanan basis data (menutup celah atomicity
+Saran pengembangan: penyimpanan challenge di basis data (menutup celah atomicity
 `markConsumed` antar proses), ceremony ptau multi-kontributor, revocation, dan pembanding BBS+.
