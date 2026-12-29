@@ -231,7 +231,9 @@ const main = async (): Promise<void> => {
   const summary = buildSummary(results, gas);
 
   // G3: Record features in the environment section
-  const envForFeatures = options.allowFeatures ? process.env : { ...process.env, ZK_FEATURES: 'profile:core', ZK_FEATURES_FILE: '' };
+  const envForFeatures = options.allowFeatures
+    ? process.env
+    : { ...process.env, ZK_FEATURES: 'profile:core', ZK_FEATURES_FILE: '' };
   const { features } = loadFeatures(envForFeatures);
 
   const report = buildReport({

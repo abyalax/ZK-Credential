@@ -18,9 +18,7 @@ const WORKER = join(REPOSITORY_ROOT, 'experiments', 'benchmarks', 'worker.ts');
 
 /** One configuration, one fresh Node process, no other configuration running at the same time. */
 export const runIsolated = async (id: string, runs: number, warmup: number, allowFeatures = false): Promise<WorkerResult> => {
-  const env = allowFeatures
-    ? process.env
-    : { ...process.env, ZK_FEATURES: 'profile:core', ZK_FEATURES_FILE: '' };
+  const env = allowFeatures ? process.env : { ...process.env, ZK_FEATURES: 'profile:core', ZK_FEATURES_FILE: '' };
   const { stdout } = await execFileAsync(
     process.execPath,
     ['--import', 'tsx', WORKER, id, String(runs), String(warmup), String(allowFeatures)],
